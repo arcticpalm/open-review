@@ -12,6 +12,8 @@ In the finding's front matter, name what the script reads:
 datasets: pantheon-plus-distances, pantheon-plus-covariance
 ```
 
+After adding any new pins, run `python3 checker/check.py --print-lock findings/FND-0001-yourhandle.md` with your actual finding path. Paste the entire `dataset_hashes` line into the finding front matter. The gate and review helper check it against the registry. If a source changes, give the new data a new slug.
+
 ## What the gate's machine has
 
 Python 3.12 with numpy, scipy, pandas, sympy, mpmath, astropy and pdg (the Particle Data Group's values, offline). Versions are pinned in `checker/runtime/requirements.txt`. Six gigabytes of memory, twenty minutes, no network.

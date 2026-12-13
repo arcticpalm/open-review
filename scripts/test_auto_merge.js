@@ -21,6 +21,7 @@ function world(prs) {
       : prs[a.pull_number].files,
     rest: {
       pulls,
+      git: { getTree: async () => ({ data: { tree: [] } }) },
       users: { getByUsername: async ({ username }) => ({ data: { created_at: username === 'newbie' ? '2026-11-20T00:00:00Z' : '2020-01-01T00:00:00Z' } }) },
       actions: { listWorkflowRuns: async a => { assert.strictEqual(a.workflow_id, 'gate.yml'); return { data: { workflow_runs: prs[+a.head_sha.slice(3)].runs || [] } }; } },
     },
@@ -60,6 +61,20 @@ function world(prs) {
   assert.ok(log.some(l => l.startsWith('#11 not merged: account is 23 days old')));
   assert.ok(log.some(l => l.startsWith('#16 could not be merged')));
   assert.strictEqual(log.length, 18);
+  const race = world({
+    1: { files: added('datasets/survey--alice.yml'), runs: [run()] },
+    2: { files: added('datasets/survey--bob.yml'), runs: [run()] },
+    3: { files: added('reviews/REV-FND-0001-lee--Bob.md'), runs: [run()] }
+  });
+  race.github.rest.git.getTree = async ({ tree_sha }) => {
+    assert.strictEqual(tree_sha, 'main');
+    const tree = [{ path: 'reviews/REV-FND-0001-lee--bob.md' }];
+    if (race.merged.length) tree.push({ path: 'datasets/survey--alice.yml' });
+    return { data: { tree } };
+  };
+  assert.deepStrictEqual(await autoMerge(race.github, repo, NOW, () => {}), [1]);
+  race.github.rest.git.getTree = async () => ({ data: { truncated: true } });
+  assert.deepStrictEqual(await autoMerge(race.github, repo, NOW, () => {}), []);
   console.log('autoMerge: all tests passed');
 
   // a task proposal is merged the same way

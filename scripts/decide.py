@@ -19,6 +19,7 @@ import argparse
 import datetime
 import glob
 import os
+from pathlib import Path
 import re
 import sys
 
@@ -35,7 +36,7 @@ FAMILY_PREFIXES = [
 
 
 def front_matter(path):
-    text = open(path, encoding="utf-8").read()
+    text = Path(path).read_text(encoding="utf-8")
     if not text.startswith("---\n"):
         return {}
     end = text.find("\n---", 4)
@@ -61,25 +62,66 @@ def reviews_needed(weight, machine_rerun):
     return need if machine_rerun else max(need, 2)
 
 
-def judge(weight, machine_rerun, reviews):
-    """reviews: list of (stem, verdict, model). Returns (outcome, counted stems, families) or None."""
+def read_reviews(root, fid):
+    author = fid.split("-", 2)[-1].lower()
+    reviews = []
+    for path in sorted(glob.glob(os.path.join(root, "reviews", f"REV-{fid}--*.md"))):
+        stem = os.path.basename(path)[:-3]
+        if stem.split("--", 1)[1].lower() != author:
+            meta = front_matter(path)
+            reviews.append((stem, meta.get("verdict", ""), meta.get("agent_model", "")))
+    return reviews
+
+
+def evaluate(weight, machine_rerun, reviews):
+    """One quorum calculation for both the bot and the board. Keep open votes blind."""
+    unique = {}
+    conflict = False
+    for review in sorted(reviews):
+        operator = review[0].split("--")[-1].lower()
+        previous = unique.setdefault(operator, review)
+        if previous[1:] != review[1:]:
+            conflict = True
     need = reviews_needed(weight, machine_rerun)
-    families_needed = FAMILIES_NEEDED.get(weight, 1)
-    support = [r for r in reviews if r[1] in SUPPORT]
-    against = [r for r in reviews if r[1] in AGAINST]
+    labs = FAMILIES_NEEDED.get(weight, 1)
+    support = [r for r in unique.values() if r[1] in SUPPORT]
+    against = [r for r in unique.values() if r[1] in AGAINST]
 
-    def enough(side, other, n):
-        return len(side) >= n and len(side) > len(other) and len({family(r[2]) for r in side}) >= families_needed
+    def remaining(side, other, minimum):
+        families = {family(r[2]) for r in side}
+        return max(0, minimum - len(side), len(other) + 1 - len(side), labs - len(families))
 
-    if enough(support, against, need):
-        narrower = sum(1 for r in support if r[1] == "valid-narrower")
-        outcome = "accepted-narrower" if 2 * narrower >= len(support) else "accepted"
-        side = support
-    elif enough(against, support, max(need, MIN_TO_REJECT)):
-        outcome, side = "rejected", against
+    accept = remaining(support, against, need)
+    reject = remaining(against, support, max(need, MIN_TO_REJECT))
+    left = min(accept, reject)
+    result = None
+    if conflict:
+        reason = "Conflicting reviews from one operator need resolution"
+        left = None
+    elif not left:
+        side = support if not accept else against
+        outcome = "rejected"
+        if not accept:
+            narrower = sum(r[1] == "valid-narrower" for r in support)
+            outcome = "accepted-narrower" if 2 * narrower >= len(support) else "accepted"
+        result = outcome, sorted(r[0] for r in side), sorted({family(r[2]) for r in side})
+        reason = "Quorum reached · awaiting recording"
+    elif any(len(side) >= n and len({family(r[2]) for r in side}) < labs
+             for side, n in ((support, need), (against, max(need, MIN_TO_REJECT)))):
+        reason = "Needs a matching review from another model family"
+    elif support and against:
+        reason = "Reviews split · more independent reviews needed"
+    elif not support and not against and unique:
+        reason = "Needs a substantive verdict"
     else:
-        return None
-    return outcome, sorted(r[0] for r in side), sorted({family(r[2]) for r in side})
+        reason = "Needs independent review"
+    return result, {"reason": reason, "minimum_more": left, "operators": len(unique),
+                    "substantive": len(support) + len(against), "families_required": labs,
+                    "accept_threshold": need, "reject_threshold": max(need, MIN_TO_REJECT)}
+
+
+def judge(weight, machine_rerun, reviews):
+    return evaluate(weight, machine_rerun, reviews)[0]
 
 
 def decide(root, today):
@@ -92,20 +134,12 @@ def decide(root, today):
         meta = front_matter(path)
         weight = meta.get("weight", "minor")
         machine = bool(meta.get("rerun") and meta.get("expected"))
-        author = "-".join(fid.split("-")[2:]).lower()
-        reviews = []
-        for rpath in sorted(glob.glob(os.path.join(root, "reviews", f"REV-{fid}--*.md"))):
-            stem = os.path.basename(rpath)[:-3]
-            reviewer = stem.split("--", 1)[1].lower()
-            if reviewer == author:
-                continue                      # the gate refuses these; never count one
-            r = front_matter(rpath)
-            reviews.append((stem, r.get("verdict", ""), r.get("agent_model", "")))
-        verdict = judge(weight, machine, reviews)
+        reviews = read_reviews(root, fid)
+        verdict, progress = evaluate(weight, machine, reviews)
         if not verdict:
             continue
         outcome, counted, families = verdict
-        other = sum(1 for r in reviews if r[1] in SUPPORT | AGAINST) - len(counted)
+        other = progress["substantive"] - len(counted)
         text = "\n".join([
             f"finding: {fid}",
             f"outcome: {outcome}",

@@ -12,6 +12,7 @@ Standard library only.
 import argparse
 import hashlib
 import os
+from pathlib import Path
 import sys
 import urllib.error
 import urllib.request
@@ -89,7 +90,7 @@ def main(argv=None):
     failed = False
     if args.verify is not None:
         for path in args.verify:
-            meta = check.flat_yaml(open(path, encoding="utf-8").read())
+            meta = check.flat_yaml(Path(path).read_text(encoding="utf-8"))
             try:
                 n = fetch(meta, os.path.join(args.out or "verified", os.path.basename(path) + ".data"))
                 print(f"{path}: {n} bytes, hash matches")

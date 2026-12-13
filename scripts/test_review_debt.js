@@ -49,4 +49,7 @@ assert.strictEqual(debt(['FND-0001-alice.md', 'FND-0002-bob.md', 'FND-0003-carol
 // Templates and READMEs are ignored.
 assert.strictEqual(debt(['_template.md', 'README.md'], ['_template.md'], ['README.md'], 'alice').owed, 0);
 
+assert.strictEqual(debt(['FND-0001-alice.md', 'FND-0002-bob.md', 'FND-0003-carol.md'],
+  ['REV-FND-0002-bob--alice.md', 'REV-FND-0002-bob--Alice.md'], [], 'alice').owed, 1);
+
 console.log('reviewDebt: all tests passed');

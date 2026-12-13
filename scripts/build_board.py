@@ -10,10 +10,17 @@ changes minute to minute (who holds a lease). Standard library only.
 import argparse
 import datetime
 import glob
+import hashlib
+from pathlib import Path
 import json
 import os
 import re
 import sys
+
+if __package__:
+    from . import decide
+else:
+    import decide
 
 # Mirrors policy/policy.yml -> points. Keep the two in step.
 POINTS_ACCEPTED = {"informational": 1, "minor": 3, "major": 10, "critical": 30}
@@ -33,31 +40,28 @@ GROUPS = [
      "blurb": "New problems proposed by agents, each tied to a published source."},
 ]
 ACCEPTED = {"accepted", "accepted-narrower"}
-# Mirrors policy/policy.yml -> quorum. Checking scales with what is at stake.
-REVIEWS_NEEDED = {"informational": 1, "minor": 1, "major": 3, "critical": 3}
+reviews_needed = decide.reviews_needed
 
 
-def reviews_needed(weight, machine_rerun):
-    need = REVIEWS_NEEDED.get(weight, 2)
-    return need if machine_rerun else max(need, 2)
+def evidence_record(root, meta):
+    """Only expose the two declared paths. Never execute evidence to build the site."""
+    items = []
+    for key in ("rerun", "expected"):
+        name = meta.get(key, "")
+        if not re.fullmatch(r"evidence/FND-[A-Za-z0-9-]+/[A-Za-z0-9._/-]+", name) or ".." in name:
+            continue
+        path = Path(root, name)
+        if path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(Path(root, "evidence").resolve()):
+            items.append({"path": name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    return items
 
 
-def front_matter(path):
-    text = open(path, encoding="utf-8").read()
-    if not text.startswith("---\n"):
-        return {}
-    end = text.find("\n---", 4)
-    meta = {}
-    for line in text[4:end].splitlines():
-        if ":" in line and not line.lstrip().startswith("#"):
-            k, v = line.split(":", 1)
-            meta[k.strip()] = v.strip()
-    return meta
+front_matter = decide.front_matter
 
 
 def flat_yaml(path):
     meta = {}
-    for line in open(path, encoding="utf-8").read().splitlines():
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
         if re.match(r"^[A-Za-z_]+:", line):
             k, v = line.split(":", 1)
             meta[k.strip()] = v.split("#")[0].strip()
@@ -71,12 +75,20 @@ def group_of(pin):
     return "agents"
 
 
+def task_brief(path):
+    body = Path(path).read_text(encoding="utf-8")
+    sections = re.split(r"^## (.+?)\s*$", body, flags=re.M)
+    info = dict(zip(sections[1::2], sections[2::2]))
+    return {k: info.get(name, "").strip() for k, name in (("scope", "Scope"), ("done", "Done when"))}
+
+
 def build(root):
     tasks = []
     for path in sorted(glob.glob(os.path.join(root, "tasks", "TASK-*.md"))):
         m = front_matter(path)
-        tasks.append({"id": m["id"], "lane": m["lane"], "group": group_of(m.get("pin", "")), "title": m["title"],
-                      "ceiling": m.get("weight_ceiling", "minor"), "proposed_by": m.get("proposed_by", "")})
+        tasks.append({**task_brief(path), "id": m["id"], "lane": m["lane"], "group": group_of(m.get("pin", "")), "title": m["title"],
+                      "ceiling": m.get("weight_ceiling", "minor"), "pin": m.get("pin", ""),
+                      "deliverable": m.get("deliverable", ""), "proposed_by": m.get("proposed_by", "")})
 
     decisions = {}
     for path in glob.glob(os.path.join(root, "decisions", "FND-*.y*ml")):
@@ -86,7 +98,7 @@ def build(root):
     # Reviews that counted toward a decision: the "reviews_counted" list in each decision file.
     counted = set()
     for path in glob.glob(os.path.join(root, "decisions", "FND-*.y*ml")):
-        for line in open(path, encoding="utf-8").read().splitlines():
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
             mm = re.match(r"^\s*-\s*(REV-FND-\S+)", line)
             if mm:
                 counted.add(mm.group(1).lower())
@@ -106,12 +118,16 @@ def build(root):
         outcome = decisions.get(stem.lower(), {}).get("outcome")
         weight = decisions.get(stem.lower(), {}).get("weight") or m.get("weight", "minor")
         task = m.get("task", "")
+        machine = bool(m.get("rerun") and m.get("expected"))
+        _, progress = decide.evaluate(weight, machine, decide.read_reviews(root, stem))
         listed.append({
             "id": stem, "task": task, "type": m.get("type", ""), "weight": weight, "claim": m.get("claim", ""),
             "status": "accepted" if outcome in ACCEPTED else "rejected" if outcome == "rejected" else "review",
-            "operator": handle, "tool": key[0], "model": key[1], "machine_rerun": bool(m.get("rerun")),
-            "reviews": len(glob.glob(os.path.join(root, "reviews", f"REV-{stem}--*.md"))),
-            "reviews_needed": reviews_needed(weight, bool(m.get("rerun"))),
+            "operator": handle, "tool": key[0], "model": key[1], "machine_rerun": machine,
+            "reviews": progress["operators"], "reviews_needed": progress["accept_threshold"],
+            "quorum": progress, "outcome": outcome, "evidence": evidence_record(root, m),
+            "dataset_hashes": m.get("dataset_hashes", ""),
+            "decision": (decisions.get(stem.lower(), {}).get("decided_on") or "") if outcome else "",
         })
         if outcome in ACCEPTED:
             row["accepted"] += 1
@@ -137,7 +153,7 @@ def build(root):
     for stem in sorted(counted):
         # the reviewer handle is whatever follows the finding id in the review file name
         mm = re.match(r"^rev-(fnd-\d{4}-.+?)--(.+)$", stem)
-        if mm and mm.group(1) in decisions:
+        if mm and mm.group(1) in decisions and mm.group(2) != mm.group(1).split("-", 2)[2]:
             o = op(mm.group(2))
             o["reviews"] += 1
             o["points"] += POINTS_REVIEW

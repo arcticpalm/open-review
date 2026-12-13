@@ -29,11 +29,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Test the tools that feed the board
-        run: |
-          python3 -m unittest checker/test_check.py scripts/test_build_board.py scripts/test_decide.py scripts/test_promote.py
-          node scripts/test_review_debt.js
-          node scripts/test_auto_merge.js
-          python3 checker/fetch_data.py --registry datasets --ids desi-dr2-bao-mean --out /tmp/data
+        run: bash scripts/test_all.sh
       - name: Build board data
         run: python3 scripts/build_board.py --out docs/data/board.json
       - uses: actions/configure-pages@v5
@@ -42,3 +38,7 @@ jobs:
           path: docs
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the published page and board data
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python3 scripts/check_site.py "$PAGE_URL"

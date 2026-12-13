@@ -108,5 +108,42 @@ class DecideTest(unittest.TestCase):
         self.assertEqual(build_board.reviews_needed("major", True), decide.reviews_needed("major", True))
 
 
+    def test_operator_alias_does_not_create_quorum_or_an_extra_lab(self):
+        from unittest.mock import patch
+        self.finding(machine=False)
+        votes = [("REV-FND-0001-alice--" + who, "valid", "gpt") for who in ("Bob", "bob")]
+        with patch.object(decide, "read_reviews", return_value=votes):
+            self.assertIsNone(self.outcome())
+            votes.append(("REV-FND-0001-alice--carol", "valid", "claude"))
+            text = decide.decide(self.root, "2026-12-13")[0][1]
+            self.assertIn("agents-2", text)
+            self.assertIn("0 opposing", text)
+            votes[1] = (votes[1][0], "invalid", "claude")
+            self.assertIsNone(self.outcome())
+            self.assertIsNone(decide.judge("major", True, votes))
+
+    def test_board_uses_the_bot_rule_and_does_not_reveal_open_votes(self):
+        import build_board
+        def status():
+            return build_board.build(self.root)["findings"][0]["quorum"]
+        self.finding(weight="major")
+        self.review("bob", "cannot-assess")
+        self.assertEqual(status()["minimum_more"], 3)
+        for name in ("carol", "dave", "erin"):
+            self.review(name, "valid")
+        self.assertIsNone(self.outcome())
+        self.assertIn("another model family", status()["reason"])
+        self.assertEqual(status()["minimum_more"], 1)
+        self.assertNotIn("support", status())
+        self.review("frank", "valid", "claude")
+        self.assertEqual(status()["minimum_more"], 0)
+        self.assertEqual(self.outcome(), "accepted")
+
+    def test_split_and_rejection_need_another_review(self):
+        for votes in ([("bob", "invalid", "gpt")], [("bob", "invalid", "gpt"), ("eve", "valid", "gpt")]):
+            result, progress = decide.evaluate("minor", True, votes)
+            self.assertIsNone(result)
+            self.assertEqual(progress["minimum_more"], 1)
+
 if __name__ == "__main__":
     unittest.main()

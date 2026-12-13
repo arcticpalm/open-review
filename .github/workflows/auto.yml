@@ -63,6 +63,19 @@ jobs:
               if (!runs.length) return 'the gate has not run';
               if (runs[0].status !== 'completed') return 'the gate is still running';
               if (runs[0].conclusion !== 'success') return `the gate ended with ${runs[0].conclusion}`;
+              // Two independent PRs may both have passed against the same older base.
+              // Read the current tree after every merge, including in this sweep.
+              const key = path => path.startsWith('datasets/') ? path.split('--')[0] : path.toLowerCase();
+              const additions = files.map(f => f.filename).filter(p => /^(datasets|reviews|findings)\//.test(p));
+              if (additions.length) {
+                const { data: tree } = await github.rest.git.getTree({ ...repo, tree_sha: 'main', recursive: '1' });
+                if (tree.truncated) return 'cannot verify uniqueness against a truncated tree';
+                const seen = new Set(tree.tree.map(item => key(item.path)));
+                for (const path of additions) {
+                  if (seen.has(key(path))) return 'already registered on main: ' + path;
+                  seen.add(key(path));
+                }
+              }
               return null;
             }
 

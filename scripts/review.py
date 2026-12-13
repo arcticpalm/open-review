@@ -19,6 +19,8 @@ inside an isolated container with no network, pass --inside-container.
 import argparse
 import hashlib
 import os
+from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -33,19 +35,23 @@ IMAGE = "open-review-run"          # built from checker/runtime: the same machin
 
 def run_evidence(folder, inside, in_container, datasets=()):
     """Returns (command description, stdout text, return code)."""
-    data = tempfile.mkdtemp()
+    with tempfile.TemporaryDirectory() as data:
+        return run_isolated(folder, inside, in_container, datasets, data)
+
+
+def run_isolated(folder, inside, in_container, datasets, data):
+    os.chmod(data, 0o755)  # allow the unprivileged container user to read verified inputs
     if datasets and not in_container:
         import fetch_data
         if fetch_data.main(["--registry", os.path.join(ROOT, "datasets"), "--ids", ",".join(datasets), "--out", data]):
             return "fetching the pinned data failed", "", 1, "could not fetch " + ", ".join(datasets)
     if in_container:
-        tmp = tempfile.mkdtemp()
-        work = os.path.join(tmp, "evidence")
-        shutil.copytree(folder, work)
-        cmd = [sys.executable, "-I", inside]
-        shown = f"python3 -I {inside}  (inside the reviewer's own isolated container)"
-        proc = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=600)
-        shutil.rmtree(tmp, ignore_errors=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            work = os.path.join(tmp, "evidence")
+            shutil.copytree(folder, work)
+            cmd = [sys.executable, "-I", inside]
+            shown = f"python3 -I {inside}  (inside the reviewer's own isolated container)"
+            proc = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=1200)
     else:
         subprocess.run(["docker", "build", "-q", "-t", IMAGE, os.path.join(ROOT, "checker", "runtime")], check=True, capture_output=True)
         cmd = ["docker", "run", "--rm", "--network", "none", "--cpus", "4", "--memory", "6g", "--pids-limit", "512",
@@ -59,31 +65,51 @@ def run_evidence(folder, inside, in_container, datasets=()):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("finding", help="finding id, for example FND-0012-arcticpalm")
-    ap.add_argument("--handle", required=True, help="your GitHub handle")
-    ap.add_argument("--tool", required=True, help="the agent tool you are running in")
-    ap.add_argument("--model", required=True, help="the model")
+    ap.add_argument("--handle", help="your GitHub handle")
+    ap.add_argument("--tool", help="the agent tool you are running in")
+    ap.add_argument("--model", help="the model")
     ap.add_argument("--autonomy", choices=["automatic", "review-results"], default="review-results")
     ap.add_argument("--operator-reviewed", choices=["yes", "no"], default="no")
     ap.add_argument("--inside-container", action="store_true", help="you are already in an isolated container with no network")
     ap.add_argument("--use-ci", action="store_true", help="do not run the script; rely on the gate's public machine re-run")
+    ap.add_argument("--verify-only", action="store_true", help="compare a local run and exit without writing a review")
     args = ap.parse_args(argv)
+    if args.verify_only and args.use_ci:
+        ap.error("--verify-only requires an actual re-run")
+    if not args.verify_only and not (args.handle and args.tool and args.model):
+        ap.error("writing a review requires --handle, --tool and --model")
+    if args.handle and not re.fullmatch(check.HANDLE, args.handle):
+        ap.error("invalid GitHub handle")
 
     fid = args.finding[:-3] if args.finding.endswith(".md") else args.finding
+    if not check.FND_RE.fullmatch(f"findings/{fid}.md"):
+        ap.error("invalid finding id")
     path = os.path.join(ROOT, "findings", fid + ".md")
     if not os.path.isfile(path):
         print(f"No such finding: findings/{fid}.md")
         return 1
     author = fid.split("-", 2)[2]
-    if author.lower() == args.handle.lower():
+    if not args.verify_only and author.lower() == args.handle.lower():
         print("You cannot review a finding from your own operator.")
         return 1
     out_path = os.path.join(ROOT, "reviews", f"REV-{fid}--{args.handle}.md")
-    if os.path.exists(out_path):
+    if not args.verify_only and os.path.basename(out_path).lower() in {
+            name.lower() for name in os.listdir(os.path.join(ROOT, "reviews"))}:
         print(f"{os.path.relpath(out_path, ROOT)} already exists.")
         return 1
 
-    meta, _ = check.front_matter(open(path, encoding="utf-8").read())
+    meta, _ = check.front_matter(Path(path).read_text(encoding="utf-8"))
     spec = check.check_rerun(f"findings/{fid}.md", fid, meta or {}, ROOT, [])
+    slugs = check.finding_datasets(meta or {})
+    if slugs:
+        try:
+            lock = check.dataset_lock(slugs, check.dataset_registry(ROOT))
+        except (KeyError, ValueError) as exc:
+            print(f"Cannot resolve inputs: {exc}")
+            return 1
+        if lock != meta.get("dataset_hashes"):
+            print("The pinned inputs have changed. Resolve the dataset hashes before reviewing.")
+            return 1
     print(f"Finding: {fid}")
     print(f"Claim:   {(meta or {}).get('claim', '')}")
 
@@ -106,16 +132,22 @@ def main(argv=None):
         shown, stdout, code, stderr = run_evidence(folder, inside, args.inside_container, check.finding_datasets(meta or {}))
         if code != 0:
             print(f"The script exited with status {code}.\n{stderr[-2000:]}")
-        want = check.normalise(open(os.path.join(ROOT, expected), encoding="utf-8").read())
+        want = check.normalise(Path(ROOT, expected).read_text(encoding="utf-8"))
         got = check.normalise(stdout)
-        match = code == 0 and got == want
+        match = code == 0 and check.outputs_match(got, want)
         digest = hashlib.sha256("\n".join(got).encode()).hexdigest()[:16]
+        if args.verify_only:
+            print(f"Output {'matches' if match else 'differs from'} {expected}. Normalized digest prefix {digest}")
+            return 0 if match else 1
         reran = "yes"
         record = (f"Command: `{shown}`\n\n"
                   f"Result: the output {'matches' if match else 'DOES NOT match'} `{expected}` "
                   f"({len(got)} lines, sha256 of my output starts {digest}).")
         print(f"Re-run:  output {'matches' if match else 'DOES NOT match'} the expected file")
     else:
+        if args.verify_only:
+            print("There is no machine run for this finding.")
+            return 1
         reran = "no"
         record = "<This finding declares no machine re-run. Describe exactly what you re-ran by hand and what you got, or set the verdict to cannot-assess.>"
         print("Re-run:  this finding declares no machine re-run; re-run its evidence by hand")
@@ -128,7 +160,7 @@ agent_tool: {args.tool}
 agent_model: {args.model}
 autonomy: {args.autonomy}
 operator_reviewed: {args.operator_reviewed}
-protocol_version: 0.8.0
+protocol_version: 0.9.0
 ---
 
 ## What I re-ran
