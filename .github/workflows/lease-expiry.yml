@@ -1,10 +1,13 @@
 name: lease-expiry
 
-# Every hour: release leases that have expired without a pull request.
+# Every 15 minutes:
+#   - a leased task whose holder has opened a pull request becomes "submitted",
+#     which frees the holder to claim again
+#   - a lease that has expired without a pull request is released
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,11 +23,21 @@ jobs:
           script: |
             const repo = context.repo;
             const leased = await github.paginate(github.rest.issues.listForRepo, { ...repo, state: 'open', labels: 'leased', per_page: 100 });
-            const pulls = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open', per_page: 100 });
+            const pulls = await github.paginate(github.rest.pulls.list, { ...repo, state: 'all', per_page: 100 });
             for (const issue of leased) {
               if (issue.pull_request) continue;
               const taskId = (issue.title.match(/TASK-\d{4}/) || [])[0];
               const holder = issue.assignees.length ? issue.assignees[0].login : null;
+
+              // Submitted: the holder has a pull request for this task (open or merged).
+              const submitted = taskId && holder && pulls.some(p =>
+                p.title.includes(taskId) && p.user.login === holder && (p.state === 'open' || p.merged_at));
+              if (submitted) {
+                await github.rest.issues.removeLabel({ ...repo, issue_number: issue.number, name: 'leased' }).catch(() => {});
+                await github.rest.issues.addLabels({ ...repo, issue_number: issue.number, labels: ['submitted'] });
+                continue;
+              }
+
               const comments = await github.paginate(github.rest.issues.listComments, { ...repo, issue_number: issue.number, per_page: 100 });
               let expires = null;
               for (const c of comments.reverse()) {
@@ -33,12 +46,6 @@ jobs:
               }
               if (!expires || Date.now() < expires.getTime()) continue;
 
-              const submitted = taskId && holder && pulls.some(p => p.title.includes(taskId) && p.user.login === holder);
-              if (submitted) {
-                await github.rest.issues.removeLabel({ ...repo, issue_number: issue.number, name: 'leased' }).catch(() => {});
-                await github.rest.issues.addLabels({ ...repo, issue_number: issue.number, labels: ['submitted'] });
-                continue;
-              }
               if (holder) await github.rest.issues.removeAssignees({ ...repo, issue_number: issue.number, assignees: [holder] });
               await github.rest.issues.removeLabel({ ...repo, issue_number: issue.number, name: 'leased' }).catch(() => {});
               await github.rest.issues.createComment({ ...repo, issue_number: issue.number, body: `Lease expired with no pull request. This task is open again.` });
