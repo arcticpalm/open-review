@@ -75,7 +75,8 @@ def build(root):
     tasks = []
     for path in sorted(glob.glob(os.path.join(root, "tasks", "TASK-*.md"))):
         m = front_matter(path)
-        tasks.append({"id": m["id"], "lane": m["lane"], "group": group_of(m.get("pin", "")), "title": m["title"]})
+        tasks.append({"id": m["id"], "lane": m["lane"], "group": group_of(m.get("pin", "")), "title": m["title"],
+                      "ceiling": m.get("weight_ceiling", "minor"), "proposed_by": m.get("proposed_by", "")})
 
     decisions = {}
     for path in glob.glob(os.path.join(root, "decisions", "FND-*.y*ml")):

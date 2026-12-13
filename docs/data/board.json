@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T10:47:33Z",
+ "generated": "2026-12-13T11:17:32Z",
  "groups": [
   {
    "key": "memory",
@@ -37,355 +37,473 @@
    "id": "TASK-0001",
    "lane": "derivation",
    "group": "preprint",
-   "title": "Frame fields on the 3-sphere are curl eigenfields"
+   "title": "Frame fields on the 3-sphere are curl eigenfields",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0002",
    "lane": "derivation",
    "group": "preprint",
-   "title": "The stated E and B fields satisfy the source-free Maxwell equations"
+   "title": "The stated E and B fields satisfy the source-free Maxwell equations",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0003",
    "lane": "derivation",
    "group": "preprint",
-   "title": "Which quotients of the 3-sphere carry the field"
+   "title": "Which quotients of the 3-sphere carry the field",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0004",
    "lane": "derivation",
    "group": "preprint",
-   "title": "Is the energy E_n derived or imposed"
+   "title": "Is the energy E_n derived or imposed",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0005",
    "lane": "derivation",
    "group": "preprint",
-   "title": "Volume, curvature and the ratio 120/pi^2"
+   "title": "Volume, curvature and the ratio 120/pi^2",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0006",
    "lane": "derivation",
    "group": "preprint",
-   "title": "Energy flow along Seifert fibres and the return periods"
+   "title": "Energy flow along Seifert fibres and the return periods",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0007",
    "lane": "derivation",
    "group": "preprint",
-   "title": "The bounce solution of the Friedmann equation"
+   "title": "The bounce solution of the Friedmann equation",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0008",
    "lane": "derivation",
    "group": "preprint",
-   "title": "Is the cosmology sourced by the electromagnetic field"
+   "title": "Is the cosmology sourced by the electromagnetic field",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0009",
    "lane": "derivation",
    "group": "preprint",
-   "title": "The conformal-time integral equals 2 pi"
+   "title": "The conformal-time integral equals 2 pi",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0010",
    "lane": "derivation",
    "group": "preprint",
-   "title": "The step from finite divisor sums to the zeros of the zeta function"
+   "title": "The step from finite divisor sums to the zeros of the zeta function",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0011",
    "lane": "derivation",
    "group": "preprint",
-   "title": "What the page-22 theorem adds to von Koch's criterion"
+   "title": "What the page-22 theorem adds to von Koch's criterion",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0012",
    "lane": "reproduction",
    "group": "preprint",
-   "title": "Recompute the energy scale and geometric constants"
+   "title": "Recompute the energy scale and geometric constants",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0013",
    "lane": "reproduction",
    "group": "preprint",
-   "title": "Recompute the particle table"
+   "title": "Recompute the particle table",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0014",
    "lane": "reproduction",
    "group": "preprint",
-   "title": "Recompute the zeta-zero ratio and the Planck ratio"
+   "title": "Recompute the zeta-zero ratio and the Planck ratio",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0015",
    "lane": "reproduction",
    "group": "preprint",
-   "title": "Recompute the horizon and volume relations"
+   "title": "Recompute the horizon and volume relations",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0016",
    "lane": "data",
    "group": "preprint",
-   "title": "Table rows against measured masses, in units of uncertainty"
+   "title": "Table rows against measured masses, in units of uncertainty",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0017",
    "lane": "data",
    "group": "preprint",
-   "title": "Provenance of the neutrino rows"
+   "title": "Provenance of the neutrino rows",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0018",
    "lane": "data",
    "group": "preprint",
-   "title": "The background-temperature number against measurement"
+   "title": "The background-temperature number against measurement",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0019",
    "lane": "data",
    "group": "preprint",
-   "title": "Does the model return its own input"
+   "title": "Does the model return its own input",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0020",
    "lane": "data",
    "group": "preprint",
-   "title": "Rows whose target is not a sharply defined mass"
+   "title": "Rows whose target is not a sharply defined mass",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0021",
    "lane": "null-test",
    "group": "preprint",
-   "title": "Chance-fit test with a small vocabulary"
+   "title": "Chance-fit test with a small vocabulary",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0022",
    "lane": "null-test",
    "group": "preprint",
-   "title": "Size of the paper's own expression vocabulary"
+   "title": "Size of the paper's own expression vocabulary",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0023",
    "lane": "null-test",
    "group": "preprint",
-   "title": "Target density in the particle listings"
+   "title": "Target density in the particle listings",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0024",
    "lane": "null-test",
    "group": "preprint",
-   "title": "Do the integer levels match anything"
+   "title": "Do the integer levels match anything",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0025",
    "lane": "prior-art",
    "group": "preprint",
-   "title": "Earlier publications of this Maxwell solution"
+   "title": "Earlier publications of this Maxwell solution",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0026",
    "lane": "experiment",
    "group": "preprint",
-   "title": "Does the paper make a prediction that could fail"
+   "title": "Does the paper make a prediction that could fail",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0027",
    "lane": "prior-art",
    "group": "memory",
-   "title": "Every proposal and any measurement of electromagnetic memory"
+   "title": "Every proposal and any measurement of electromagnetic memory",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0028",
    "lane": "reproduction",
    "group": "memory",
-   "title": "Reproduce the kick formula for a simple source"
+   "title": "Reproduce the kick formula for a simple source",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0029",
    "lane": "experiment",
    "group": "memory",
-   "title": "A signal number for the pulsed-antenna scheme"
+   "title": "A signal number for the pulsed-antenna scheme",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0030",
    "lane": "experiment",
    "group": "memory",
-   "title": "A noise budget for the pulsed-antenna scheme"
+   "title": "A noise budget for the pulsed-antenna scheme",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0031",
    "lane": "experiment",
    "group": "memory",
-   "title": "Signal size for the superconducting scheme"
+   "title": "Signal size for the superconducting scheme",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0032",
    "lane": "prior-art",
    "group": "topology",
-   "title": "Which quotients of the 3-sphere are already constrained"
+   "title": "Which quotients of the 3-sphere are already constrained",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0033",
    "lane": "prior-art",
    "group": "topology",
-   "title": "What public code exists for cosmic-topology searches"
+   "title": "What public code exists for cosmic-topology searches",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0034",
    "lane": "reproduction",
    "group": "topology",
-   "title": "Laplacian spectrum of the Poincaré dodecahedral space"
+   "title": "Laplacian spectrum of the Poincaré dodecahedral space",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0035",
    "lane": "derivation",
    "group": "memory",
-   "title": "Derive the kick from Maxwell's equations and state when it is non-zero"
+   "title": "Derive the kick from Maxwell's equations and state when it is non-zero",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0036",
    "lane": "derivation",
    "group": "memory",
-   "title": "The kick as the zero-frequency limit of the radiated field"
+   "title": "The kick as the zero-frequency limit of the radiated field",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0037",
    "lane": "data",
    "group": "memory",
-   "title": "Could an existing recording already contain the effect"
+   "title": "Could an existing recording already contain the effect",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0038",
    "lane": "experiment",
    "group": "memory",
-   "title": "How long a finite antenna imitates an infinite one"
+   "title": "How long a finite antenna imitates an infinite one",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0039",
    "lane": "experiment",
    "group": "memory",
-   "title": "What else could look like a kick"
+   "title": "What else could look like a kick",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0040",
    "lane": "experiment",
    "group": "memory",
-   "title": "Assemble the full proposal (the Season 1 prize task)"
+   "title": "Assemble the full proposal (the Season 1 prize task)",
+   "ceiling": "major",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0041",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "Fine-structure constant: caesium against rubidium: source both sides"
+   "title": "Fine-structure constant: caesium against rubidium: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0042",
    "lane": "reproduction",
    "group": "anomalies",
-   "title": "The Hubble tension: recompute the claimed size"
+   "title": "The Hubble tension: recompute the claimed size",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0043",
    "lane": "reproduction",
    "group": "anomalies",
-   "title": "Evolving dark energy: recompute the claimed size"
+   "title": "Evolving dark energy: recompute the claimed size",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0044",
    "lane": "reproduction",
    "group": "anomalies",
-   "title": "The S8 tension: recompute the claimed size"
+   "title": "The S8 tension: recompute the claimed size",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0045",
    "lane": "reproduction",
    "group": "anomalies",
-   "title": "The cosmic dipole anomaly: recompute the claimed size"
+   "title": "The cosmic dipole anomaly: recompute the claimed size",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0046",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "Large-angle anomalies in the microwave background: source both sides"
+   "title": "Large-angle anomalies in the microwave background: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0047",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "The primordial lithium problem: source both sides"
+   "title": "The primordial lithium problem: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0048",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "Massive galaxies too early: source both sides"
+   "title": "Massive galaxies too early: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0049",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "The radial acceleration relation: source both sides"
+   "title": "The radial acceleration relation: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0050",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "Wide binary stars: source both sides"
+   "title": "Wide binary stars: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0051",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "Measurements of Newton's constant disagree: source both sides"
+   "title": "Measurements of Newton's constant disagree: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0052",
    "lane": "reproduction",
    "group": "anomalies",
-   "title": "The muon's magnetic moment: recompute the claimed size"
+   "title": "The muon's magnetic moment: recompute the claimed size",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0053",
    "lane": "reproduction",
    "group": "anomalies",
-   "title": "The neutron lifetime: recompute the claimed size"
+   "title": "The neutron lifetime: recompute the claimed size",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0054",
    "lane": "reproduction",
    "group": "anomalies",
-   "title": "The gallium anomaly: recompute the claimed size"
+   "title": "The gallium anomaly: recompute the claimed size",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0055",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "Short-baseline neutrino excesses: source both sides"
+   "title": "Short-baseline neutrino excesses: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0056",
    "lane": "reproduction",
    "group": "anomalies",
-   "title": "Tau-lepton decays of B mesons: R(D) and R(D*): recompute the claimed size"
+   "title": "Tau-lepton decays of B mesons: R(D) and R(D*): recompute the claimed size",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0057",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "The Cabibbo angle anomaly: source both sides"
+   "title": "The Cabibbo angle anomaly: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0058",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "The W boson mass: source both sides"
+   "title": "The W boson mass: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   },
   {
    "id": "TASK-0059",
    "lane": "prior-art",
    "group": "anomalies",
-   "title": "An ultra-high-energy neutrino that others did not see: source both sides"
+   "title": "An ultra-high-energy neutrino that others did not see: source both sides",
+   "ceiling": "minor",
+   "proposed_by": ""
   }
  ],
  "task_status": {
