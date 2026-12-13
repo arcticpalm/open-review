@@ -9,7 +9,7 @@ name: auto
 # This workflow runs from the default branch with a write token, so it never
 # checks out or runs pull request code. It reads each pull request through the
 # API, and merges it only if every file is ADDED under findings/, reviews/,
-# evidence/ or proposals/. A pull request that touches anything else, including the gate
+# evidence/, proposals/ or datasets/. A pull request that touches anything else, including the gate
 # itself, is left for a maintainer.
 
 on:
@@ -33,7 +33,7 @@ concurrency:
 jobs:
   close-the-loop:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Merge every pull request the gate has passed
         id: merge
@@ -42,7 +42,7 @@ jobs:
           script: |
             // AUTO-MERGE-BEGIN
             const MIN_AGE_DAYS = 90, MAX_FILES = 20;
-            const ALLOWED = /^(findings|reviews|evidence|proposals)\/[A-Za-z0-9._\/-]+$/;
+            const ALLOWED = /^(findings|reviews|evidence|proposals|datasets)\/[A-Za-z0-9._\/-]+$/;
 
             // Why a pull request is, or is not, merged by the bot. Returns null when it may be merged.
             async function refusal(github, repo, pr, now) {
@@ -110,13 +110,13 @@ jobs:
           done
           exit 1
 
-      - name: Open an issue for every task that has none
+      - name: Open an issue for every task that has none, and keep the others in step
         id: issues
         uses: actions/github-script@v7
         with:
           script: |
             // TASK-ISSUES-BEGIN
-            const MAX_PER_RUN = 30;
+            const MAX_PER_RUN = 30, MAX_UPDATES = 120;
             // The issue for a task file: its title, labels and body. Text from a proposal is data, and is marked as such.
             function issueFor(name, text) {
               const parts = text.split(/^---$/m);
@@ -134,24 +134,35 @@ jobs:
             }
             async function openIssues(github, repo, files, pause, log) {
               const all = await github.paginate(github.rest.issues.listForRepo, { ...repo, state: 'all', labels: 'task', per_page: 100 });
-              const have = new Set(all.filter(i => !i.pull_request).map(i => i.title.split(':')[0]));
+              const have = new Map(all.filter(i => !i.pull_request).map(i => [i.title.split(':')[0], i]));
               const made = [];
+              let updated = 0;
               for (const name of Object.keys(files).filter(n => /^TASK-\d{4}\.md$/.test(n)).sort()) {
-                if (made.length >= MAX_PER_RUN) break;
                 const issue = issueFor(name, files[name]);
-                if (!issue.id || issue.id + '.md' !== name || have.has(issue.id)) continue;
-                await github.rest.issues.create({ ...repo, title: issue.title, labels: issue.labels, body: issue.body });
-                made.push(issue.id);
-                log('opened ' + issue.title);
-                await pause();
+                if (!issue.id || issue.id + '.md' !== name) continue;
+                const old = have.get(issue.id);
+                if (!old) {
+                  if (made.length >= MAX_PER_RUN) continue;
+                  await github.rest.issues.create({ ...repo, title: issue.title, labels: issue.labels, body: issue.body });
+                  made.push(issue.id);
+                  log('opened ' + issue.title);
+                  await pause();
+                } else if (old.state === 'open' && updated < MAX_UPDATES && (old.title !== issue.title || (old.body || '').trim() !== issue.body.trim())) {
+                  // The task file is the truth. Keep the state labels the bots set; replace only the lane.
+                  const keep = (old.labels || []).map(l => l.name || l).filter(n => !n.startsWith('lane:') && n !== 'task');
+                  await github.rest.issues.update({ ...repo, issue_number: old.number, title: issue.title, body: issue.body, labels: issue.labels.concat(keep) });
+                  updated++;
+                  log('updated ' + issue.title);
+                  await pause();
+                }
               }
-              return made;
+              return made.concat(updated ? ['updated ' + updated] : []);
             }
             // TASK-ISSUES-END
             const fs = require('fs');
             const files = {};
             for (const name of fs.readdirSync('tasks')) files[name] = fs.readFileSync('tasks/' + name, 'utf8');
-            const made = await openIssues(github, context.repo, files, () => new Promise(r => setTimeout(r, 1500)), m => core.info(m));
+            const made = await openIssues(github, context.repo, files, () => new Promise(r => setTimeout(r, 1200)), m => core.info(m));
             core.setOutput('count', made.length);
 
       - name: Rebuild the board

@@ -3,27 +3,27 @@ id: LEDGER-0019
 name: The W boson mass
 domain: particles
 status: easing
-checked: no
+checked: partly
 pinned_on: 2026-12-13
 stage: seed
 ---
 
 ## The disagreement
 
-- **One side.** Standard Model prediction, and measurements by ATLAS, CMS and LHCb
-- **Other side.** CDF (2022) measured a significantly higher value (from memory; to be sourced)
+- **One side.** CMS (2024): 80 360.2 +/- 9.9 MeV, in line with the Standard Model prediction
+- **Other side.** CDF (2022) measured a significantly higher value (its figure is from memory; to be sourced)
 
-**Claimed size.** About 7 sigma for CDF alone against the prediction
+**Claimed size.** About 7 sigma for CDF alone against the prediction (from memory; to be sourced)
 
 **Status.** Easing: newer results reduce it.
 
-**How far to trust this entry.** Written from memory; every figure is still to be sourced. Nothing here has been re-run by this project.
+**How far to trust this entry.** Some figures read from the linked source; the rest from memory and still to be sourced. Nothing here has been re-run by this project.
 
 Later measurements agree with the prediction, which leaves one outlier to explain.
 
 ## Sources
 
-- None yet. Sourcing this entry is its first task.
+- https://arxiv.org/abs/2412.13872
 
 ## Public data
 

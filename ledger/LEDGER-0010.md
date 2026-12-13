@@ -3,7 +3,7 @@ id: LEDGER-0010
 name: The radial acceleration relation
 domain: gravity and dynamics
 status: open
-checked: no
+checked: partly
 pinned_on: 2026-12-13
 stage: seed
 ---
@@ -17,13 +17,14 @@ stage: seed
 
 **Status.** Open: the disagreement stands.
 
-**How far to trust this entry.** Written from memory; every figure is still to be sourced. Nothing here has been re-run by this project.
+**How far to trust this entry.** Some figures read from the linked source; the rest from memory and still to be sourced. Nothing here has been re-run by this project.
 
 Claimed by both modified-gravity and dark-matter camps.
 
 ## Sources
 
-- None yet. Sourcing this entry is its first task.
+- https://arxiv.org/abs/1609.05917
+- https://arxiv.org/abs/1610.08981
 
 ## Public data
 

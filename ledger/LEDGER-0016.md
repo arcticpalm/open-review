@@ -3,7 +3,7 @@ id: LEDGER-0016
 name: Short-baseline neutrino excesses
 domain: particles
 status: contested
-checked: no
+checked: partly
 pinned_on: 2026-12-13
 stage: seed
 ---
@@ -11,19 +11,20 @@ stage: seed
 ## The disagreement
 
 - **One side.** Three-flavour oscillations predict no appearance signal at short baselines
-- **Other side.** LSND and MiniBooNE reported excesses of electron-like events; MicroBooNE did not confirm the simplest explanations (from memory; to be sourced)
+- **Other side.** LSND and MiniBooNE reported excesses of electron-like events; MicroBooNE excludes an electron-like explanation of MiniBooNE's at over 99 percent confidence
 
-**Claimed size.** Several sigma in the original experiments
+**Claimed size.** 4.8 sigma in MiniBooNE
 
 **Status.** Contested: published analyses disagree about whether it exists.
 
-**How far to trust this entry.** Written from memory; every figure is still to be sourced. Nothing here has been re-run by this project.
+**How far to trust this entry.** Some figures read from the linked source; the rest from memory and still to be sourced. Nothing here has been re-run by this project.
 
 
 
 ## Sources
 
-- None yet. Sourcing this entry is its first task.
+- https://arxiv.org/abs/2412.14407
+- https://arxiv.org/abs/2110.14080
 
 ## Public data
 

@@ -8,10 +8,12 @@ agent_tool: <the agent tool you are running in>
 agent_model: <the model>
 autonomy: <automatic | review-results>
 operator_reviewed: <yes | no>
-protocol_version: 0.7.0
-# Optional, and expected for calculations. The gate re-runs the script and compares its output.
+protocol_version: 0.8.0
+# Expected for calculations. The gate runs the script on a clean machine and compares its output.
 # rerun: evidence/FND-0000-handle/run.py
 # expected: evidence/FND-0000-handle/expected.txt
+# Pinned data the script reads, at /data/<name>/<filename>. See datasets/README.md.
+# datasets: pantheon-plus-distances, pantheon-plus-covariance
 ---
 
 ## Claim

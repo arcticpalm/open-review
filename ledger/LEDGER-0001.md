@@ -13,7 +13,7 @@ stage: seed
 - **One side.** Atom-recoil measurement with caesium (Berkeley, 2018): 1/alpha = 137.035999046(27)
 - **Other side.** Atom-recoil measurement with rubidium (Paris, 2020): 1/alpha = 137.035999206(11)
 
-**Claimed size.** More than 5 sigma between the two measurements (figure from memory; to be sourced)
+**Claimed size.** More than 5 standard deviations, as stated in the rubidium paper
 
 **Status.** Open: the disagreement stands.
 
@@ -23,7 +23,8 @@ The two most precise direct measurements of how strongly light couples to matter
 
 ## Sources
 
-- https://www.scientificamerican.com/article/physicists-achieve-best-ever-measurement-of-fine-structure-constant/
+- https://doi.org/10.1038/s41586-020-2964-7
+- https://arxiv.org/abs/2409.03787
 
 ## Public data
 

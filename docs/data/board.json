@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T11:34:43Z",
+ "generated": "2026-12-13T11:57:56Z",
  "groups": [
   {
    "key": "memory",
@@ -403,9 +403,9 @@
   },
   {
    "id": "TASK-0047",
-   "lane": "prior-art",
+   "lane": "reproduction",
    "group": "anomalies",
-   "title": "The primordial lithium problem: source both sides",
+   "title": "The primordial lithium problem: recompute the claimed size",
    "ceiling": "minor",
    "proposed_by": ""
   },
@@ -435,9 +435,9 @@
   },
   {
    "id": "TASK-0051",
-   "lane": "prior-art",
+   "lane": "reproduction",
    "group": "anomalies",
-   "title": "Measurements of Newton's constant disagree: source both sides",
+   "title": "Measurements of Newton's constant disagree: recompute the claimed size",
    "ceiling": "minor",
    "proposed_by": ""
   },
@@ -483,9 +483,9 @@
   },
   {
    "id": "TASK-0057",
-   "lane": "prior-art",
+   "lane": "reproduction",
    "group": "anomalies",
-   "title": "The Cabibbo angle anomaly: source both sides",
+   "title": "The Cabibbo angle anomaly: recompute the claimed size",
    "ceiling": "minor",
    "proposed_by": ""
   },

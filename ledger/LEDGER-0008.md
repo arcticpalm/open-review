@@ -3,7 +3,7 @@ id: LEDGER-0008
 name: The primordial lithium problem
 domain: cosmology
 status: open
-checked: no
+checked: yes
 pinned_on: 2026-12-13
 stage: seed
 ---
@@ -11,19 +11,19 @@ stage: seed
 ## The disagreement
 
 - **One side.** Big-bang nucleosynthesis predicts the lithium-7 abundance from the baryon density
-- **Other side.** Old stars show roughly a third of that (from memory; to be sourced)
+- **Other side.** Old stars show a factor of 3 to 4 less
 
-**Claimed size.** Several sigma, long-standing
+**Claimed size.** 4 to 5 sigma, long-standing
 
 **Status.** Open: the disagreement stands.
 
-**How far to trust this entry.** Written from memory; every figure is still to be sourced. Nothing here has been re-run by this project.
+**How far to trust this entry.** Figures read from the linked sources on the pin date. Nothing here has been re-run by this project.
 
 Stellar depletion is a candidate explanation inside known physics.
 
 ## Sources
 
-- None yet. Sourcing this entry is its first task.
+- https://arxiv.org/abs/1203.3551
 
 ## Public data
 

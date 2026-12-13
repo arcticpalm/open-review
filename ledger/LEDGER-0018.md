@@ -3,7 +3,7 @@ id: LEDGER-0018
 name: The Cabibbo angle anomaly
 domain: particles
 status: open
-checked: no
+checked: yes
 pinned_on: 2026-12-13
 stage: seed
 ---
@@ -11,19 +11,20 @@ stage: seed
 ## The disagreement
 
 - **One side.** The first row of the quark-mixing matrix should sum to exactly one
-- **Other side.** Measured sum falls slightly short (from memory; to be sourced)
+- **Other side.** Measured sum falls slightly short
 
-**Claimed size.** About 2 to 3 sigma
+**Claimed size.** About 3 sigma
 
 **Status.** Open: the disagreement stands.
 
-**How far to trust this entry.** Written from memory; every figure is still to be sourced. Nothing here has been re-run by this project.
+**How far to trust this entry.** Figures read from the linked sources on the pin date. Nothing here has been re-run by this project.
 
 Linked to the neutron lifetime entry: one feeds the other.
 
 ## Sources
 
-- None yet. Sourcing this entry is its first task.
+- https://arxiv.org/abs/2212.06862
+- https://arxiv.org/abs/2207.10492
 
 ## Public data
 

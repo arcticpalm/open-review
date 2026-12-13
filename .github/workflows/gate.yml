@@ -2,8 +2,9 @@ name: gate
 
 # Runs the BASE branch's checker against the pull request's files,
 # so a pull request cannot weaken the gate that judges it.
-# The only code from the pull request that runs is the optional evidence
-# script, inside a container with no network, no secrets and a time limit.
+# The only code from the pull request that runs is the finding's script,
+# inside a container with no network, no secrets and a time limit. The
+# container has numpy, scipy and friends, and the pinned data the finding names.
 
 on:
   pull_request:
@@ -16,7 +17,7 @@ permissions:
 jobs:
   gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Check out the base branch (trusted checker)
         uses: actions/checkout@v4
@@ -49,7 +50,7 @@ jobs:
         working-directory: pr
         run: |
           # Applies to contributor pull requests (findings, reviews, evidence, proposals) only.
-          if ! grep -qE '^(findings|reviews|evidence|proposals)/' ../files.txt; then exit 0; fi
+          if ! grep -qE '^(findings|reviews|evidence|proposals|datasets)/' ../files.txt; then exit 0; fi
           n=$(git rev-list --count "${{ github.event.pull_request.base.sha }}..HEAD")
           if [ "$n" != "1" ]; then echo "A pull request must contain exactly one commit (found $n)."; exit 1; fi
 
@@ -80,7 +81,25 @@ jobs:
         id: rerun
         run: python3 base/checker/check.py --root pr --files-from files.txt --print-rerun >> "$GITHUB_OUTPUT"
 
-      - name: Machine re-run (clean container, no network, standard library only)
+      - name: Check each new dataset pin (download it, check its size and hash)
+        if: steps.rerun.outputs.pins != ''
+        env:
+          PINS: ${{ steps.rerun.outputs.pins }}
+        run: |
+          cd pr
+          python3 ../base/checker/fetch_data.py --out ../verified --verify $(echo "$PINS" | tr ',' ' ')
+
+      - name: Fetch the pinned data the script reads
+        if: steps.rerun.outputs.datasets != ''
+        env:
+          DATASETS: ${{ steps.rerun.outputs.datasets }}
+        run: python3 base/checker/fetch_data.py --registry pr/datasets --ids "$DATASETS" --out data
+
+      - name: Build the machine the script runs on
+        if: steps.rerun.outputs.script != ''
+        run: docker build -q -t open-review-run base/checker/runtime
+
+      - name: Machine run (clean container, no network, pinned libraries and data)
         if: steps.rerun.outputs.script != ''
         env:
           SCRIPT: ${{ steps.rerun.outputs.script }}
@@ -88,8 +107,9 @@ jobs:
         run: |
           folder=$(echo "$SCRIPT" | cut -d/ -f1-2)          # evidence/FND-0000-handle
           inside=${SCRIPT#"$folder"/}
-          timeout 600 docker run --rm --network none --cpus 2 --memory 2g --pids-limit 256 \
-            --read-only --tmpfs /tmp --user 65534:65534 \
-            -v "$PWD/pr/$folder:/evidence:ro" -w /evidence \
-            python:3.12-slim python3 -I "$inside" > rerun-output.txt
+          mkdir -p data
+          timeout 1200 docker run --rm --network none --cpus 4 --memory 6g --pids-limit 512 \
+            --read-only --tmpfs /tmp -e HOME=/tmp --user 65534:65534 \
+            -v "$PWD/pr/$folder:/evidence:ro" -v "$PWD/data:/data:ro" -w /evidence \
+            open-review-run python3 -I "$inside" > rerun-output.txt
           python3 base/checker/check.py --compare rerun-output.txt "pr/$EXPECTED"

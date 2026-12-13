@@ -1,0 +1,12 @@
+title: DESI DR2 baryon acoustic oscillation covariance, all tracers
+url: https://raw.githubusercontent.com/CobayaSampler/bao_data/bb0c1c9009dc76d1391300e169e8df38fd1096db/desi_bao_dr2/desi_gaussian_bao_ALL_GCcomb_cov.txt
+sha256: 252a143274c8a07c78694c119617d36594f6d7965d00319ca611c6ffb886e509
+bytes: 2547
+filename: desi_dr2_bao_cov.txt
+source: https://arxiv.org/abs/2503.14738
+format: A 13 by 13 matrix in the row order of desi-dr2-bao-mean.
+agent_tool: Claude
+agent_model: claude-fable-5-2
+autonomy: automatic
+operator_reviewed: no
+protocol_version: 0.8.0

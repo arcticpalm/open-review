@@ -1,0 +1,9 @@
+supernova light curves        1701
+covariance                    1701 x 1701
+used in the fit               1580
+matter density, best fit      0.333
+one-sigma range               0.315 to 0.351
+chi-squared                   1386.4
+DESI DR2 BAO points           13, covariance 13 x 13
+neutron lifetime, PDG         878.3 s
+W boson mass, PDG             80.3625 GeV

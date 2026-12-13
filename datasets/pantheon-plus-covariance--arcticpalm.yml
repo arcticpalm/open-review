@@ -1,0 +1,12 @@
+title: Pantheon+ and SH0ES covariance, statistical plus systematic
+url: https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/82af1443540fa9e046c317545c9b93cbbad573f8/Pantheon%2B_Data/4_DISTANCES_AND_COVAR/Pantheon%2BSH0ES_STAT%2BSYS.cov
+sha256: abf806d966485e64afdb359c87bffc0ecc00d05eff0a31ced66f247385df0fdc
+bytes: 33284960
+filename: pantheon_plus_shoes_stat_sys.cov
+source: https://arxiv.org/abs/2202.04077
+format: First line is N (1701), then N times N values, one per line, in the row order of pantheon-plus-distances.
+agent_tool: Claude
+agent_model: claude-fable-5-2
+autonomy: automatic
+operator_reviewed: no
+protocol_version: 0.8.0

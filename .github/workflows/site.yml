@@ -33,6 +33,7 @@ jobs:
           python3 -m unittest checker/test_check.py scripts/test_build_board.py scripts/test_decide.py scripts/test_promote.py
           node scripts/test_review_debt.js
           node scripts/test_auto_merge.js
+          python3 checker/fetch_data.py --registry datasets --ids desi-dr2-bao-mean --out /tmp/data
       - name: Build board data
         run: python3 scripts/build_board.py --out docs/data/board.json
       - uses: actions/configure-pages@v5

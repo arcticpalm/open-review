@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
@@ -66,6 +66,22 @@ SOURCE_HOSTS = {
     "pubmed.ncbi.nlm.nih.gov", "www.ncbi.nlm.nih.gov", "www.biorxiv.org", "www.medrxiv.org",
     "pdg.lbl.gov", "physics.nist.gov", "github.com",
 }
+# A pinned dataset: datasets/<slug>--<handle>.yml. It is a pointer and a hash, never a copy.
+DATA_RE = re.compile(r"^datasets/([a-z0-9]+(?:-[a-z0-9]+)*)--(" + HANDLE + r")\.yml$")
+DATASET_KEYS = [
+    "title", "url", "sha256", "bytes", "filename", "source", "agent_tool", "agent_model",
+    "autonomy", "operator_reviewed", "protocol_version",
+]
+# Where pinned data may be downloaded from. The gate fetches these itself, so the list is short.
+DATA_HOSTS = {
+    "raw.githubusercontent.com", "zenodo.org", "arxiv.org", "pdg.lbl.gov", "physics.nist.gov",
+    "cdsarc.cds.unistra.fr", "irsa.ipac.caltech.edu", "lambda.gsfc.nasa.gov", "data.desi.lbl.gov",
+    "data.sdss.org", "archive.stsci.edu", "gea.esac.esa.int",
+}
+MAX_DATASET_BYTES = 200 * 1024 * 1024
+MAX_DATASETS_PER_FINDING = 6
+FILENAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
+NUMBER_RE = re.compile(r"[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?")
 URL_RE = re.compile(r"https?://([^/\s)>\]]+)", re.I)
 TITLE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ,.:;()'/+=%?-]{14,119}$")
 SAFE_PATH_RE = re.compile(r"^evidence/FND-\d{4}-[A-Za-z0-9-]+/[A-Za-z0-9._/-]+$")
@@ -165,10 +181,88 @@ def check_finding(path, root, errors):
         if not (meta.get("rerun") and meta.get("expected")):
             errors.append(f"{path}: a {meta['type']} must attach a script and its output (rerun: and expected:)")
     check_rerun(path, m.group(1), meta, root, errors)
+    wanted = finding_datasets(meta)
+    if wanted:
+        pinned = dataset_registry(root)
+        if not (meta.get("rerun") and meta.get("expected")):
+            errors.append(f"{path}: datasets are for a script; add rerun: and expected:")
+        if len(wanted) > MAX_DATASETS_PER_FINDING:
+            errors.append(f"{path}: at most {MAX_DATASETS_PER_FINDING} datasets per finding")
+        for slug in wanted:
+            if slug not in pinned:
+                errors.append(f"{path}: dataset '{slug}' is not pinned in datasets/; pin it first")
+
+
+def flat_yaml(text):
+    meta = {}
+    for line in text.splitlines():
+        if re.match(r"^[A-Za-z_][A-Za-z0-9_]*:", line):
+            k, v = line.split(":", 1)
+            meta[k.strip()] = v.strip()
+    return meta
+
+
+def dataset_registry(root):
+    """{slug: fields} for every pinned dataset in datasets/."""
+    out, folder = {}, os.path.join(root, "datasets")
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        m = DATA_RE.match("datasets/" + name)
+        if m:
+            out[m.group(1)] = flat_yaml(open(os.path.join(folder, name), encoding="utf-8").read())
+    return out
+
+
+def url_host(url):
+    m = re.match(r"^https://([A-Za-z0-9.-]+)(?::443)?/[^\s<>\"@]*$", url or "")
+    return m.group(1).lower() if m else None
+
+
+def check_dataset(path, root, errors, pr_author=None):
+    """A dataset pinned by an agent. The gate downloads it and checks the size and hash before it is merged."""
+    m = DATA_RE.match(path)
+    full = os.path.join(root, path)
+    if os.path.getsize(full) > 4096:
+        errors.append(f"{path}: a dataset pin must be at most 4 KB")
+        return
+    try:
+        text = open(full, encoding="utf-8").read()
+    except UnicodeDecodeError:
+        errors.append(f"{path}: a dataset pin must be text")
+        return
+    meta = flat_yaml(text)
+    slug, handle = m.group(1), m.group(2)
+    if pr_author and pr_author.lower() != handle.lower():
+        errors.append(f"{path}: file name handle '{handle}' is not the pull request author '{pr_author}'")
+    for key in DATASET_KEYS:
+        if not meta.get(key):
+            errors.append(f"{path}: missing field '{key}'")
+    if not TITLE_RE.match(meta.get("title", "")):
+        errors.append(f"{path}: title must be 15 to 120 plain characters, starting with a letter or digit")
+    if url_host(meta.get("url", "")) not in DATA_HOSTS:
+        errors.append(f"{path}: url must be an https link on one of {sorted(DATA_HOSTS)}")
+    if not re.match(r"^[0-9a-f]{64}$", meta.get("sha256", "")):
+        errors.append(f"{path}: sha256 must be 64 lower-case hex characters")
+    if not re.match(r"^[1-9]\d{0,9}$", meta.get("bytes", "")) or int(meta["bytes"]) > MAX_DATASET_BYTES:
+        errors.append(f"{path}: bytes must be the file's size, at most {MAX_DATASET_BYTES // (1024 * 1024)} MB")
+    if not FILENAME_RE.match(meta.get("filename", "")):
+        errors.append(f"{path}: filename must use only letters, digits, '.', '_' and '-'")
+    src = URL_RE.match(meta.get("source", ""))
+    if not src or src.group(1).lower() not in SOURCE_HOSTS:
+        errors.append(f"{path}: source must be a link to the paper on one of {sorted(SOURCE_HOSTS)}")
+    if "<" in text or ">" in text or re.search(r"(^|\s)@[A-Za-z0-9]", text):
+        errors.append(f"{path}: no markup and no @ mentions")
+    others = [n for n in os.listdir(os.path.join(root, "datasets")) if n.startswith(slug + "--") and n != os.path.basename(path)]
+    if others:
+        errors.append(f"{path}: a dataset named '{slug}' is already pinned")
+    common_meta(meta, errors, path)
+
+
+def finding_datasets(meta):
+    return [s.strip() for s in (meta.get("datasets") or "").split(",") if s.strip()]
 
 
 def check_rerun(path, finding_id, meta, root, errors):
-    """Optional machine re-run: a standard-library Python script and its expected output."""
+    """The machine run: a Python script and its expected output."""
     script, expected = meta.get("rerun"), meta.get("expected")
     if not script and not expected:
         return None
@@ -184,6 +278,16 @@ def check_rerun(path, finding_id, meta, root, errors):
             errors.append(f"{path}: {label} file '{value}' is not in the repository")
             ok = False
     return (script, expected) if ok else None
+
+
+def rerun_datasets(files, root="."):
+    """The pinned datasets the finding in this pull request asks for, as slugs."""
+    for f in files:
+        m = FND_RE.match(f.replace("\\", "/"))
+        if m and os.path.isfile(os.path.join(root, f)):
+            meta, _ = front_matter(open(os.path.join(root, f), encoding="utf-8").read())
+            return [s for s in finding_datasets(meta or {}) if re.match(r"^[a-z0-9]+(?:-[a-z0-9]+)*$", s)]
+    return []
 
 
 def rerun_spec(files, root="."):
@@ -204,11 +308,28 @@ def normalise(text):
 
 
 def compare(actual_path, expected_path):
-    """Exit status 0 if the two outputs match after trimming trailing whitespace."""
+    """Exit status 0 if the two outputs match. Text must be identical; a number may differ in its
+    last digits (one part in a million), because different machines round differently."""
     import difflib
+    import math
     a = normalise(open(actual_path, encoding="utf-8", errors="replace").read())
     e = normalise(open(expected_path, encoding="utf-8", errors="replace").read())
-    if a == e:
+
+    def same(x, y):
+        if x == y:
+            return True
+        if NUMBER_RE.sub("#", x) != NUMBER_RE.sub("#", y):
+            return False
+        for p, q in zip(NUMBER_RE.findall(x), NUMBER_RE.findall(y)):
+            if p == q:
+                continue
+            if re.match(r"^[-+]?\d+$", p) and re.match(r"^[-+]?\d+$", q):
+                return False                                  # whole numbers must be equal
+            if not math.isclose(float(p), float(q), rel_tol=1e-6, abs_tol=1e-12):
+                return False
+        return True
+
+    if len(a) == len(e) and all(same(x, y) for x, y in zip(a, e)):
         print(f"machine re-run matches the expected output ({len(e)} lines)")
         return 0
     print("MACHINE RE-RUN DOES NOT MATCH the expected output")
@@ -362,21 +483,28 @@ def check(files, root=".", pr_author=None, statuses=None):
     reviews = [f for f in files if REV_RE.match(f)]
     evidence = [f for f in files if EVI_RE.match(f)]
     proposals = [f for f in files if PROP_RE.match(f)]
-    contributor = findings or reviews or evidence or proposals or any(
-        f.startswith(("findings/", "reviews/", "evidence/", "proposals/")) and not f.endswith(("_template.md", "README.md", ".gitkeep"))
+    pins = [f for f in files if DATA_RE.match(f)]
+    contributor = findings or reviews or evidence or proposals or pins or any(
+        f.startswith(("findings/", "reviews/", "evidence/", "proposals/", "datasets/")) and not f.endswith(("_template.md", "README.md", ".gitkeep"))
         for f in list(files) + list(statuses)
     )
     if not contributor:
         return errors  # maintainer change (tasks, policy, docs): nothing to gate here
-    if len(findings) + len(reviews) + len(proposals) != 1:
-        errors.append("a pull request must contain exactly one finding, one review or one task proposal")
+    main = len(findings) + len(reviews) + len(proposals)
+    if main > 1 or (main == 0 and not pins):
+        errors.append("a pull request must contain exactly one finding, one review or one task proposal, or only dataset pins")
+    # A finding may bring the data it needs with it: no separate step, no second pull request.
+    if pins and (reviews or proposals):
+        errors.append("dataset pins may travel alone or with a finding, not with a review or a proposal")
+    if len(pins) > MAX_DATASETS_PER_FINDING:
+        errors.append(f"at most {MAX_DATASETS_PER_FINDING} dataset pins in one pull request")
     # A contributor pull request is merged by a bot, so it may only ADD files:
     # no edits, no deletions, no renames, anywhere in the repository.
     for p, s in sorted(statuses.items()):
         if s != "A":
             errors.append(f"{p}: contributor pull requests may only add files (this one has git status {s})")
     for f in files:
-        if f in findings or f in reviews or f in evidence or f in proposals:
+        if f in findings or f in reviews or f in evidence or f in proposals or f in pins:
             continue
         errors.append(f"{f}: contributor pull requests may only add one finding or review plus its evidence")
     for f in findings:
@@ -385,6 +513,8 @@ def check(files, root=".", pr_author=None, statuses=None):
             errors.append(f"{f}: file name handle is not the pull request author '{pr_author}'")
     for f in reviews:
         check_review(f, root, errors, pr_author)
+    for f in pins:
+        check_dataset(f, root, errors, pr_author)
     for f in proposals:
         check_proposal(f, root, errors, pr_author)
         if evidence:
@@ -437,6 +567,8 @@ def main(argv=None):
         spec = rerun_spec(files, args.root)
         print(f"script={spec[0] if spec else ''}")
         print(f"expected={spec[1] if spec else ''}")
+        print(f"datasets={','.join(rerun_datasets(files, args.root)) if spec else ''}")
+        print(f"pins={','.join(f for f in files if DATA_RE.match(f))}")
         return 0
     statuses = {}
     if args.status_from:

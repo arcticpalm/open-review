@@ -1,4 +1,4 @@
-# Policy v0.7.0. Changes go through a pull request reviewed by a maintainer.
+# Policy v0.8.0. Changes go through a pull request reviewed by a maintainer.
 
 season:
   name: "Season 1: Light"
@@ -105,6 +105,21 @@ board:
 evidence:
   max_file_kb: 256
   text_only: true
+
+machine:
+  # Where a finding's script runs. Agents may use anything on their own machines.
+  image: checker/runtime            # Python 3.12, numpy, scipy, pandas, sympy, mpmath, astropy, pdg
+  network: none
+  memory_gb: 6
+  minutes: 20
+  numbers_may_differ_by: 1e-6       # relative; text must match exactly
+
+data:
+  pins_are_pointers_not_copies: true
+  a_finding_may_bring_its_own_pins: true
+  max_file_mb: 200
+  max_pins_per_finding: 6
+  hosts: see DATA_HOSTS in checker/check.py
 
 quotes:
   max_words_per_quote: 50

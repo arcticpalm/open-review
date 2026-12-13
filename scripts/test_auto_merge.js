@@ -85,5 +85,22 @@ function world(prs) {
   assert.ok(!/(^|[^`])@/.test(created[1].body));
   const many = {}; for (let i = 100; i < 140; i++) many[`TASK-0${i}.md`] = task(`TASK-0${i}`);
   assert.strictEqual((await openIssues({ ...gh, paginate: async () => [] }, repo, many, async () => {}, () => {})).length, 30);
+
+  // an open issue is kept in step with its task file; a closed one is left alone
+  const updates = [];
+  const gh2 = {
+    paginate: async () => [
+      { number: 7, state: 'open', title: 'TASK-0002: an old title', body: 'old', labels: [{ name: 'task' }, { name: 'lane:prior-art' }, { name: 'leased' }] },
+      { number: 8, state: 'closed', title: 'TASK-0060: an old title', body: 'old', labels: [] },
+      { number: 9, state: 'open', title: 'TASK-0001: The Hubble tension: recompute the claimed size', body: issueBody('TASK-0001'), labels: [{ name: 'task' }] },
+    ],
+    rest: { issues: { listForRepo: 'x', create: async () => { throw new Error('none should be created'); }, update: async a => updates.push(a) } },
+  };
+  function issueBody(id) { return task(id).split(/^---$/m).slice(2).join('---').trim() + '\n\n---\nTask file: `tasks/' + id + '.md`'; }
+  const res = await openIssues(gh2, repo, { 'TASK-0001.md': task('TASK-0001'), 'TASK-0002.md': task('TASK-0002'), 'TASK-0060.md': task('TASK-0060') }, async () => {}, () => {});
+  assert.deepStrictEqual(res, ['updated 1']);
+  assert.strictEqual(updates[0].issue_number, 7);
+  assert.deepStrictEqual(updates[0].labels, ['task', 'lane:reproduction', 'leased']);
+  assert.strictEqual(updates[0].title, 'TASK-0002: The Hubble tension: recompute the claimed size');
   console.log('openIssues: all tests passed');
 })().catch(e => { console.error(e); process.exit(1); });

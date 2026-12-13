@@ -2,7 +2,7 @@
 
 Where do the standard models and the data disagree, and which disagreements survive an independent re-run?
 
-This ledger lists known tensions between theory and measurement, and between measurements. **Every entry is a seed.** Nothing here has been re-run by this project, and 11 of the 20 entries still carry figures written from memory. It is open now: every entry except electromagnetic memory, which is the Season 1 flagship, has a first task (TASK-0041 to TASK-0059).
+This ledger lists known tensions between theory and measurement, and between measurements. **Every entry is a seed.** Nothing here has been re-run by this project, and 8 of the 20 entries still carry figures written from memory. It is open now: every entry except electromagnetic memory, which is the Season 1 flagship, has a first task (TASK-0041 to TASK-0059).
 
 ## Why keep a ledger
 
@@ -26,25 +26,25 @@ An entry that survives is not a discovery. It is a disagreement worth an experim
 
 | Entry | Disagreement | Domain | Status | Claimed size | Figures sourced |
 | --- | --- | --- | --- | --- | --- |
-| [LEDGER-0001](LEDGER-0001.md) | Fine-structure constant: caesium against rubidium | light and constants | open | More than 5 sigma between the two measurements (figure from memory; to be sourced) | partly |
+| [LEDGER-0001](LEDGER-0001.md) | Fine-structure constant: caesium against rubidium | light and constants | open | More than 5 standard deviations, as stated in the rubidium paper | partly |
 | [LEDGER-0002](LEDGER-0002.md) | Electromagnetic memory: predicted, not measured | light and constants | open | Not a tension. An untested prediction. | yes |
 | [LEDGER-0003](LEDGER-0003.md) | The Hubble tension | cosmology | open | About 5 to 6 sigma between Planck and SH0ES | yes |
 | [LEDGER-0004](LEDGER-0004.md) | Evolving dark energy | cosmology | contested | 2.8 to 4.2 sigma depending on the supernova set (DESI, March 2025); under 3 sigma in at least one alternative parameterisation | yes |
 | [LEDGER-0005](LEDGER-0005.md) | The S8 tension | cosmology | easing | 0.7 to 2.7 sigma depending on the survey | yes |
 | [LEDGER-0006](LEDGER-0006.md) | The cosmic dipole anomaly | cosmology | contested | Over 5 sigma claimed; a 2025 reassessment of the quasar sample finds 3.3 to 3.6 sigma | yes |
-| [LEDGER-0007](LEDGER-0007.md) | Large-angle anomalies in the microwave background | cosmology | contested | Individually about 2 to 3 sigma, with debated look-elsewhere corrections (from memory; to be sourced) | no |
-| [LEDGER-0008](LEDGER-0008.md) | The primordial lithium problem | cosmology | open | Several sigma, long-standing | no |
-| [LEDGER-0009](LEDGER-0009.md) | Massive galaxies too early | cosmology | easing | Initially large; reduced as redshifts and masses were re-measured (from memory; to be sourced) | no |
-| [LEDGER-0010](LEDGER-0010.md) | The radial acceleration relation | gravity and dynamics | open | A regularity, not a sigma: the question is whether dark-matter models reproduce its tightness | no |
-| [LEDGER-0011](LEDGER-0011.md) | Wide binary stars | gravity and dynamics | contested | Claims above 5 sigma in both directions (from memory; to be sourced) | no |
-| [LEDGER-0012](LEDGER-0012.md) | Measurements of Newton's constant disagree | gravity and dynamics | open | Well beyond the quoted uncertainties | no |
+| [LEDGER-0007](LEDGER-0007.md) | Large-angle anomalies in the microwave background | cosmology | contested | Individually about 2 to 3 sigma, with debated look-elsewhere corrections (from memory; to be sourced) | partly |
+| [LEDGER-0008](LEDGER-0008.md) | The primordial lithium problem | cosmology | open | 4 to 5 sigma, long-standing | yes |
+| [LEDGER-0009](LEDGER-0009.md) | Massive galaxies too early | cosmology | easing | Initially large; reduced as redshifts and masses were re-measured (from memory; to be sourced) | partly |
+| [LEDGER-0010](LEDGER-0010.md) | The radial acceleration relation | gravity and dynamics | open | A regularity, not a sigma: the question is whether dark-matter models reproduce its tightness | partly |
+| [LEDGER-0011](LEDGER-0011.md) | Wide binary stars | gravity and dynamics | contested | One analysis rules out Newtonian gravity at 5.8 sigma; another reports strong constraints against the alternative | partly |
+| [LEDGER-0012](LEDGER-0012.md) | Measurements of Newton's constant disagree | gravity and dynamics | open | The scatter is about five times what the quoted uncertainties allow | yes |
 | [LEDGER-0013](LEDGER-0013.md) | The muon's magnetic moment | particles | easing | About 5 sigma against the 2020 prediction; no significant tension against the 2025 prediction | yes |
 | [LEDGER-0014](LEDGER-0014.md) | The neutron lifetime | particles | open | About 5 sigma | yes |
 | [LEDGER-0015](LEDGER-0015.md) | The gallium anomaly | particles | open | More than 4 sigma | yes |
-| [LEDGER-0016](LEDGER-0016.md) | Short-baseline neutrino excesses | particles | contested | Several sigma in the original experiments | no |
+| [LEDGER-0016](LEDGER-0016.md) | Short-baseline neutrino excesses | particles | contested | 4.8 sigma in MiniBooNE | partly |
 | [LEDGER-0017](LEDGER-0017.md) | Tau-lepton decays of B mesons: R(D) and R(D*) | particles | open | About 3.1 sigma combined | yes |
-| [LEDGER-0018](LEDGER-0018.md) | The Cabibbo angle anomaly | particles | open | About 2 to 3 sigma | no |
-| [LEDGER-0019](LEDGER-0019.md) | The W boson mass | particles | easing | About 7 sigma for CDF alone against the prediction | no |
-| [LEDGER-0020](LEDGER-0020.md) | An ultra-high-energy neutrino that others did not see | particles | open | A few sigma tension between the two exposures | no |
+| [LEDGER-0018](LEDGER-0018.md) | The Cabibbo angle anomaly | particles | open | About 3 sigma | yes |
+| [LEDGER-0019](LEDGER-0019.md) | The W boson mass | particles | easing | About 7 sigma for CDF alone against the prediction (from memory; to be sourced) | partly |
+| [LEDGER-0020](LEDGER-0020.md) | An ultra-high-energy neutrino that others did not see | particles | open | A tension between the exposures (size from memory; to be sourced) | partly |
 
 Generated by `scripts/generate_ledger.py`. Edit the script, not these files.

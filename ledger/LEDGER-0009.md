@@ -3,7 +3,7 @@ id: LEDGER-0009
 name: Massive galaxies too early
 domain: cosmology
 status: easing
-checked: no
+checked: partly
 pinned_on: 2026-12-13
 stage: seed
 ---
@@ -17,13 +17,14 @@ stage: seed
 
 **Status.** Easing: newer results reduce it.
 
-**How far to trust this entry.** Written from memory; every figure is still to be sourced. Nothing here has been re-run by this project.
+**How far to trust this entry.** Some figures read from the linked source; the rest from memory and still to be sourced. Nothing here has been re-run by this project.
 
 A test case for how quickly a headline anomaly shrinks under re-analysis.
 
 ## Sources
 
-- None yet. Sourcing this entry is its first task.
+- https://arxiv.org/abs/2207.12446
+- https://arxiv.org/abs/2208.01611
 
 ## Public data
 

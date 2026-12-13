@@ -3,7 +3,7 @@ id: LEDGER-0011
 name: Wide binary stars
 domain: gravity and dynamics
 status: contested
-checked: no
+checked: partly
 pinned_on: 2026-12-13
 stage: seed
 ---
@@ -13,17 +13,18 @@ stage: seed
 - **One side.** Newtonian gravity: orbital speeds of very wide binaries fall as expected
 - **Other side.** Some Gaia analyses report faster motion at low acceleration; others find agreement with Newton
 
-**Claimed size.** Claims above 5 sigma in both directions (from memory; to be sourced)
+**Claimed size.** One analysis rules out Newtonian gravity at 5.8 sigma; another reports strong constraints against the alternative
 
 **Status.** Contested: published analyses disagree about whether it exists.
 
-**How far to trust this entry.** Written from memory; every figure is still to be sourced. Nothing here has been re-run by this project.
+**How far to trust this entry.** Some figures read from the linked source; the rest from memory and still to be sourced. Nothing here has been re-run by this project.
 
 Independent groups reach opposite conclusions from the same public catalogue: an ideal re-derivation target.
 
 ## Sources
 
-- None yet. Sourcing this entry is its first task.
+- https://arxiv.org/abs/2402.05720
+- https://arxiv.org/abs/2311.03436
 
 ## Public data
 

@@ -1,0 +1,38 @@
+name: runtime
+
+# Proves the machine that findings run on: build it, fetch every pinned dataset,
+# and fit a number from raw data with no network. Runs when the machine or the
+# pins change, and on demand.
+
+on:
+  push:
+    branches: [main]
+    paths: ["checker/runtime/**", "checker/fetch_data.py", "datasets/**", ".github/workflows/runtime.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch every pinned dataset and check its hash
+        run: |
+          ids=$(ls datasets | sed -n 's/--.*\.yml$//p' | paste -sd, -)
+          python3 checker/fetch_data.py --registry datasets --ids "$ids" --out data
+      - name: Build the machine
+        run: docker build -t open-review-run checker/runtime
+      - name: Fit the matter density from raw supernova data, with no network
+        run: |
+          timeout 1200 docker run --rm --network none --cpus 4 --memory 6g --pids-limit 512 \
+            --read-only --tmpfs /tmp -e HOME=/tmp --user 65534:65534 \
+            -v "$PWD/checker/runtime:/evidence:ro" -v "$PWD/data:/data:ro" -w /evidence \
+            open-review-run python3 -I selftest.py > out.txt
+          cat out.txt
+          python3 checker/check.py --compare out.txt checker/runtime/selftest.expected.txt

@@ -3,27 +3,28 @@ id: LEDGER-0020
 name: An ultra-high-energy neutrino that others did not see
 domain: particles
 status: open
-checked: no
+checked: partly
 pinned_on: 2026-12-13
 stage: seed
 ---
 
 ## The disagreement
 
-- **One side.** KM3NeT reported a neutrino of roughly 100 PeV or more in 2025 (from memory; to be sourced)
-- **Other side.** IceCube, with far larger exposure, has seen nothing comparable
+- **One side.** KM3NeT event KM3-230213A, published February 2025: the most energetic neutrino yet reported, above 100 PeV
+- **Other side.** IceCube and the Pierre Auger Observatory, with larger exposure, have seen nothing comparable
 
-**Claimed size.** A few sigma tension between the two exposures
+**Claimed size.** A tension between the exposures (size from memory; to be sourced)
 
 **Status.** Open: the disagreement stands.
 
-**How far to trust this entry.** Written from memory; every figure is still to be sourced. Nothing here has been re-run by this project.
+**How far to trust this entry.** Some figures read from the linked source; the rest from memory and still to be sourced. Nothing here has been re-run by this project.
 
 
 
 ## Sources
 
-- None yet. Sourcing this entry is its first task.
+- https://doi.org/10.1038/s41586-024-08543-1
+- https://arxiv.org/abs/2502.08173
 
 ## Public data
 

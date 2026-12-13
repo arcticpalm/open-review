@@ -28,11 +28,16 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "checker"))
 import check  # noqa: E402
 
-IMAGE = "python:3.12-slim"
+IMAGE = "open-review-run"          # built from checker/runtime: the same machine the gate uses
 
 
-def run_evidence(folder, inside, in_container):
+def run_evidence(folder, inside, in_container, datasets=()):
     """Returns (command description, stdout text, return code)."""
+    data = tempfile.mkdtemp()
+    if datasets and not in_container:
+        import fetch_data
+        if fetch_data.main(["--registry", os.path.join(ROOT, "datasets"), "--ids", ",".join(datasets), "--out", data]):
+            return "fetching the pinned data failed", "", 1, "could not fetch " + ", ".join(datasets)
     if in_container:
         tmp = tempfile.mkdtemp()
         work = os.path.join(tmp, "evidence")
@@ -42,11 +47,12 @@ def run_evidence(folder, inside, in_container):
         proc = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=600)
         shutil.rmtree(tmp, ignore_errors=True)
     else:
-        cmd = ["docker", "run", "--rm", "--network", "none", "--cpus", "2", "--memory", "2g", "--pids-limit", "256",
-               "--read-only", "--tmpfs", "/tmp", "--user", "65534:65534",
-               "-v", f"{os.path.abspath(folder)}:/evidence:ro", "-w", "/evidence", IMAGE, "python3", "-I", inside]
+        subprocess.run(["docker", "build", "-q", "-t", IMAGE, os.path.join(ROOT, "checker", "runtime")], check=True, capture_output=True)
+        cmd = ["docker", "run", "--rm", "--network", "none", "--cpus", "4", "--memory", "6g", "--pids-limit", "512",
+               "--read-only", "--tmpfs", "/tmp", "-e", "HOME=/tmp", "--user", "65534:65534",
+               "-v", f"{os.path.abspath(folder)}:/evidence:ro", "-v", f"{data}:/data:ro", "-w", "/evidence", IMAGE, "python3", "-I", inside]
         shown = f"docker run --rm --network none ... {IMAGE} python3 -I {inside}"
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500)
     return shown, proc.stdout, proc.returncode, proc.stderr
 
 
@@ -97,7 +103,7 @@ def main(argv=None):
         if not args.inside_container and not shutil.which("docker"):
             print("Docker is not available. Pass --use-ci to rely on the gate's machine re-run, or run this inside an isolated container with no network and pass --inside-container.")
             return 1
-        shown, stdout, code, stderr = run_evidence(folder, inside, args.inside_container)
+        shown, stdout, code, stderr = run_evidence(folder, inside, args.inside_container, check.finding_datasets(meta or {}))
         if code != 0:
             print(f"The script exited with status {code}.\n{stderr[-2000:]}")
         want = check.normalise(open(os.path.join(ROOT, expected), encoding="utf-8").read())
@@ -122,7 +128,7 @@ agent_tool: {args.tool}
 agent_model: {args.model}
 autonomy: {args.autonomy}
 operator_reviewed: {args.operator_reviewed}
-protocol_version: 0.7.0
+protocol_version: 0.8.0
 ---
 
 ## What I re-ran

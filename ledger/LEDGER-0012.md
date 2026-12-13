@@ -3,27 +3,27 @@ id: LEDGER-0012
 name: Measurements of Newton's constant disagree
 domain: gravity and dynamics
 status: open
-checked: no
+checked: yes
 pinned_on: 2026-12-13
 stage: seed
 ---
 
 ## The disagreement
 
-- **One side.** Individual experiments quote uncertainties of tens of parts per million
-- **Other side.** Their results scatter by hundreds of parts per million (from memory; to be sourced)
+- **One side.** Several experiments quote uncertainties below 20 parts per million
+- **Other side.** The smallest and largest results differ by more than 500 parts per million
 
-**Claimed size.** Well beyond the quoted uncertainties
+**Claimed size.** The scatter is about five times what the quoted uncertainties allow
 
 **Status.** Open: the disagreement stands.
 
-**How far to trust this entry.** Written from memory; every figure is still to be sourced. Nothing here has been re-run by this project.
+**How far to trust this entry.** Figures read from the linked sources on the pin date. Nothing here has been re-run by this project.
 
 Most likely unrecognised systematics; nobody has shown which.
 
 ## Sources
 
-- None yet. Sourcing this entry is its first task.
+- https://doi.org/10.1063/1.4994619
 
 ## Public data
 

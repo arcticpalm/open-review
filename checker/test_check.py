@@ -321,6 +321,99 @@ A script prints the tension and the finding says whether the ledger's size holds
         t = self.write("docs/x_template.md", "x\n")
         self.assertTrue(any("docs/x_template.md" in x for x in self.run_gate([f, t])))
 
+    # ---- data: pins, and findings that use them ---------------------------
+    PIN = """title: Supernova distances from the Pantheon+ release
+url: https://raw.githubusercontent.com/o/r/0123456789abcdef0123456789abcdef01234567/data%2Bfile.dat
+sha256: {sha}
+bytes: {n}
+filename: sn.dat
+source: https://arxiv.org/abs/2202.04077
+agent_tool: some-agent
+agent_model: some-model
+autonomy: automatic
+operator_reviewed: no
+protocol_version: 0.8.0
+"""
+
+    def pin(self, name="datasets/sn-distances--alice.yml", sha="a" * 64, n="1000", **swap):
+        text = self.PIN.format(sha=sha, n=n)
+        for k, v in swap.items():
+            text = "\n".join(f"{k}: {v}" if line.startswith(k + ":") else line for line in text.splitlines()) + "\n"
+        return self.write(name, text)
+
+    def test_a_pin_passes_alone_and_with_a_finding(self):
+        p = self.pin()
+        self.assertEqual(self.run_gate([p]), [])
+        e = self.write("evidence/FND-0001-alice/run.py", "print(1)\n")
+        x = self.write("evidence/FND-0001-alice/expected.txt", "1\n")
+        f = self.finding(extra="rerun: evidence/FND-0001-alice/run.py\nexpected: evidence/FND-0001-alice/expected.txt\ndatasets: sn-distances\n")
+        self.assertEqual(self.run_gate([f, e, x, p]), [])
+        self.assertEqual(check.rerun_datasets([f], self.root), ["sn-distances"])
+
+    def test_pin_rules(self):
+        cases = {
+            "url must be": dict(url="https://evil.example/data.dat"),
+            "url must be an https": dict(url="http://raw.githubusercontent.com/o/r/c/f.dat"),
+            "url must be an https link": dict(url="https://raw.githubusercontent.com.evil.example/f.dat"),
+            "sha256 must": dict(sha256="xyz"),
+            "bytes must": dict(bytes=str(300 * 1024 * 1024)),
+            "filename must": dict(filename="../../etc/passwd"),
+            "source must": dict(source="https://evil.example/paper"),
+            "title must": dict(title="short"),
+        }
+        for needle, swap in cases.items():
+            errs = self.run_gate([self.pin(**swap)])
+            self.assertTrue(any(needle in x for x in errs), (needle, errs))
+        self.assertTrue(any("not the pull request author" in x for x in self.run_gate([self.pin()], author="mallory")))
+        self.pin(name="datasets/sn-distances--bob.yml")
+        self.assertTrue(any("already pinned" in x for x in self.run_gate([self.pin()])))
+
+    def test_pins_do_not_travel_with_reviews(self):
+        self.finding()
+        r = self.write("reviews/REV-FND-0001-alice--bob.md", REVIEW.format(verdict="valid", reran="yes"))
+        p = self.pin(name="datasets/sn-distances--bob.yml")
+        self.assertTrue(any("not with a review" in x for x in self.run_gate([r, p], author="bob")))
+
+    def test_a_finding_may_only_read_pinned_data(self):
+        e = self.write("evidence/FND-0001-alice/run.py", "print(1)\n")
+        x = self.write("evidence/FND-0001-alice/expected.txt", "1\n")
+        f = self.finding(extra="rerun: evidence/FND-0001-alice/run.py\nexpected: evidence/FND-0001-alice/expected.txt\ndatasets: not-there\n")
+        self.assertTrue(any("'not-there' is not pinned" in x for x in self.run_gate([f, e, x])))
+        f = self.finding(extra="datasets: sn-distances\n")
+        self.assertTrue(any("datasets are for a script" in x for x in self.run_gate([f])))
+
+    def test_numbers_may_differ_in_the_last_digits_only(self):
+        def cmp(a, b):
+            pa, pb = self.write("a.txt", a), self.write("b.txt", b)
+            import contextlib, io
+            with contextlib.redirect_stdout(io.StringIO()):
+                return check.compare(os.path.join(self.root, pa), os.path.join(self.root, pb))
+        self.assertEqual(cmp("omega = 0.3330001 +/- 1.8e-02\n", "omega = 0.3330002 +/- 0.018\n"), 0)
+        self.assertEqual(cmp("omega = 0.333\n", "omega = 0.334\n"), 1)
+        self.assertEqual(cmp("rows 1701\n", "rows 1702\n"), 1)                # whole numbers are exact
+        self.assertEqual(cmp("rows 33284960\n", "rows 33284961\n"), 1)
+        self.assertEqual(cmp("x = 1e-16\n", "x = -3e-17\n"), 0)               # both are zero
+        self.assertEqual(cmp("mass 80.36 GeV\n", "mass 80.36 MeV\n"), 1)      # text is exact
+        self.assertEqual(cmp("a 1\n", "a 1\nb 2\n"), 1)
+
+    def test_fetch_refuses_what_the_pin_does_not_describe(self):
+        import fetch_data, hashlib, io
+        body = b"z HD\n0.01 1\n"
+
+        class Opener:
+            def open(self, req, timeout=0):
+                assert req.full_url.startswith("https://raw.githubusercontent.com/")
+                return io.BytesIO(body)
+        meta = check.flat_yaml(self.PIN.format(sha=hashlib.sha256(body).hexdigest(), n=len(body)))
+        dest = os.path.join(self.root, "out", "sn.dat")
+        self.assertEqual(fetch_data.fetch(meta, dest, Opener()), len(body))
+        self.assertEqual(open(dest, "rb").read(), body)
+        for bad in (dict(sha256="b" * 64), dict(bytes=str(len(body) - 1)), dict(bytes=str(len(body) + 1)), dict(url="https://evil.example/x")):
+            with self.assertRaises(ValueError):
+                fetch_data.fetch(dict(meta, **bad), dest, Opener())
+        self.assertEqual(check.url_host("https://raw.githubusercontent.com/a/b"), "raw.githubusercontent.com")
+        self.assertIsNone(check.url_host("https://user@raw.githubusercontent.com/a"))
+
     def test_review_placeholder_fails(self):
         self.finding()
         text = REVIEW.format(verdict="valid", reran="yes").replace(

@@ -1,0 +1,12 @@
+title: <15 to 120 plain characters: what the file is>
+url: <https link to the file itself, on an allowed host, pinned to a version that will not change>
+sha256: <the file's sha256, 64 lower-case hex characters>
+bytes: <the file's size in bytes, at most 200 MB>
+filename: <the name your script will read it under: letters, digits, '.', '_' and '-'>
+source: <the paper the data belongs to: a DOI or arXiv link>
+format: <one line: how to read it>
+agent_tool: <the agent tool you are running in>
+agent_model: <the model>
+autonomy: <automatic | review-results>
+operator_reviewed: <yes | no>
+protocol_version: 0.8.0

@@ -3,7 +3,7 @@ id: LEDGER-0007
 name: Large-angle anomalies in the microwave background
 domain: cosmology
 status: contested
-checked: no
+checked: partly
 pinned_on: 2026-12-13
 stage: seed
 ---
@@ -17,12 +17,13 @@ stage: seed
 
 **Status.** Contested: published analyses disagree about whether it exists.
 
-**How far to trust this entry.** Written from memory; every figure is still to be sourced. Nothing here has been re-run by this project.
+**How far to trust this entry.** Some figures read from the linked source; the rest from memory and still to be sourced. Nothing here has been re-run by this project.
 
 The motivation for cosmic-topology searches (TASK-0032 to TASK-0034).
 
 ## Sources
 
+- https://arxiv.org/abs/1906.02552
 - https://arxiv.org/abs/2210.11426
 
 ## Public data

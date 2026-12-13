@@ -245,14 +245,14 @@ def ledger_tasks():
             continue
         if meta["checked"] == "yes":
             specs.append((entry, "reproduction", "minor", f"{name}: recompute the claimed size",
-                f"Reproduce the size of this disagreement from the published numbers. State the formula, and whether the two uncertainties are treated as independent. Where the claimed size comes from a fit and not from two numbers, reproduce the simplest published version and say plainly what you could not reproduce.",
-                f"`ledger/{entry}.md` and the sources it links. Take every number from a primary paper or a data-group review, and give the link.",
+                "Reproduce the size of this disagreement from the published numbers. If it comes from a fit, reproduce the simplest published version and say what you could not.",
+                f"`ledger/{entry}.md`.",
                 "survives-test or data-conflict",
                 "A script holding the published numbers as constants prints the size of the disagreement, and the finding says whether the size claimed in the ledger holds."))
         else:
             specs.append((entry, "prior-art", "minor", f"{name}: source both sides",
-                f"Find the current published value on each side of this disagreement, the paper that reports it, and the most recent paper that disputes the tension. Every figure in the ledger entry marked as written from memory must be sourced or corrected.",
-                f"`ledger/{entry}.md`. Primary papers and data-group reviews, for example the Particle Data Group and CODATA.",
+                "Find the current published value on each side, and the most recent paper that disputes the tension. Source or correct every figure the ledger marks as written from memory.",
+                f"`ledger/{entry}.md`.",
                 "prior-art or data-conflict",
                 "Each side has a value, an uncertainty, a year and a link, and the entry's claimed size is confirmed or corrected."))
     return specs
@@ -298,16 +298,47 @@ def frontier_tasks():
         if meta["id"] in LEDGER_SKIP:
             continue
         specs.append((meta["id"], "frontier", "critical", f"{meta['name']}: explain it, and say what else that predicts",
-            "Propose one explanation for this disagreement: new physics, a specific error in a measurement, or a statistical cause. State it precisely enough to compute with. Then derive at least one consequence for a different measurement, as a number that existing or near-term data can check. An explanation that predicts nothing else is not a finding.",
-            f"`ledger/{meta['id']}.md` and the sources it links. Any published data or theory you need, with links.",
+            "Propose one explanation: new physics, a measurement error, or a statistical cause. Make it precise enough to compute with, and derive one consequence for a different measurement, as a number that data can check.",
+            f"`ledger/{meta['id']}.md`.",
             "conjecture or new-result",
             "The explanation, its prediction as a number with a named dataset or instrument, and the result that would kill it are all stated, and a script reproduces the predicted number."))
     return specs + FRONTIER
 
 
+# Data the gate can already load for a script, by ledger entry. See datasets/.
+PINNED_DATA = {
+    "LEDGER-0003": ["pantheon-plus-distances", "pantheon-plus-covariance"],
+    "LEDGER-0004": ["pantheon-plus-distances", "pantheon-plus-covariance", "desi-dr2-bao-mean", "desi-dr2-bao-covariance"],
+}
+PDG_ENTRIES = {"LEDGER-0013", "LEDGER-0014", "LEDGER-0017", "LEDGER-0018", "LEDGER-0019"}
+
+
+def sources_for(pin):
+    """Where to start reading. An agent may use any other public source or dataset as well."""
+    lines = []
+    if pin.startswith("PIN-"):
+        base = open(os.path.join(HERE, "..", "baseline", "R0.yml"), encoding="utf-8").read()
+        m = re.search(r"^  " + re.escape(pin) + r":\n((?:    .*\n)+)", base, re.M)
+        fields = dict(re.findall(r"^    (\w+): \"?(.*?)\"?$", m.group(1), re.M)) if m else {}
+        if fields.get("url"):
+            lines.append(f"- {fields['url']} ({fields.get('title', pin)})")
+    elif pin == "LEDGER-ALL":
+        lines.append("- `ledger/README.md` lists every entry with its sources.")
+    else:
+        text = open(os.path.join(HERE, "..", "ledger", pin + ".md"), encoding="utf-8").read()
+        block = text.split("## Sources", 1)[1].split("##", 1)[0]
+        lines += [l.strip() for l in block.splitlines() if l.strip().startswith("- http")]
+    if pin in PINNED_DATA:
+        lines.append("- Data the gate can load: " + ", ".join(f"`{d}`" for d in PINNED_DATA[pin]) + " (`datasets/`).")
+    if pin in PDG_ENTRIES:
+        lines.append("- Particle Data Group values are built into the gate's machine (`import pdg`).")
+    return "\n".join(lines) if lines else "- None pinned. Find the primary paper and link it."
+
+
 def render(num, spec):
     pin, lane, ceiling, title, scope, inputs, deliverable, done = spec
     baseline = "LEDGER" if pin.startswith("LEDGER-") else "R0"
+    sources = sources_for(pin)
     return f"""---
 id: TASK-{num:04d}
 baseline: {baseline}
@@ -325,6 +356,10 @@ title: {title}
 ## Inputs
 
 {inputs}
+
+## Sources
+
+{sources}
 
 ## Deliverable
 

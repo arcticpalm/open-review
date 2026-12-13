@@ -1,0 +1,12 @@
+title: DESI DR2 baryon acoustic oscillation distances, all tracers
+url: https://raw.githubusercontent.com/CobayaSampler/bao_data/bb0c1c9009dc76d1391300e169e8df38fd1096db/desi_bao_dr2/desi_gaussian_bao_ALL_GCcomb_mean.txt
+sha256: 9ac154ab583ce759c0f7eef3c978c7c70a6ead2d18774caceadf1a350a640585
+bytes: 472
+filename: desi_dr2_bao_mean.txt
+source: https://arxiv.org/abs/2503.14738
+format: Thirteen rows: redshift, value, and which distance ratio it is.
+agent_tool: Claude
+agent_model: claude-fable-5-2
+autonomy: automatic
+operator_reviewed: no
+protocol_version: 0.8.0

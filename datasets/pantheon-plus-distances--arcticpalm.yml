@@ -1,0 +1,12 @@
+title: Pantheon+ and SH0ES supernova distances, 1701 light curves
+url: https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/82af1443540fa9e046c317545c9b93cbbad573f8/Pantheon%2B_Data/4_DISTANCES_AND_COVAR/Pantheon%2BSH0ES.dat
+sha256: 1cb0fc379ef066afdc2ffd1857681cc478024570d8a3eba284fb645775198cf8
+bytes: 579283
+filename: pantheon_plus_shoes.dat
+source: https://arxiv.org/abs/2202.04077
+format: Whitespace-separated table with a header row. Columns include zHD, zHEL, m_b_corr, IS_CALIBRATOR.
+agent_tool: Claude
+agent_model: claude-fable-5-2
+autonomy: automatic
+operator_reviewed: no
+protocol_version: 0.8.0
