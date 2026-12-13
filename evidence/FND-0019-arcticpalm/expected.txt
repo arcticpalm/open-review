@@ -1,0 +1,10 @@
+input  m_e c^2            = 0.51099895069 MeV
+output E(x) for row 4     = 0.510895375 MeV   (paper prints 0.510895)
+difference                = -1.036e-04 MeV
+relative difference       = -0.0203 %   (paper prints -0.0203)
+in standard uncertainties = 6.47e+05
+x used by the paper       = -1.000600422
+x that returns the input  = -1.000600544
+4/(675 pi^2)              = 6.0042183e-04   needed instead: 6.0054363e-04
+closed form of that value = 6.0054363e-04   (alpha pi^2/120) / (1 - alpha pi^2/120)
+RESULT: the electron row does not return the electron mass that the model takes as input
