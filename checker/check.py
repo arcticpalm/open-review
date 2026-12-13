@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
@@ -42,6 +42,7 @@ FORBIDDEN_WORDS = re.compile(r"\bdiscover(y|ies|ed)\b", re.I)
 FND_RE = re.compile(r"^findings/(FND-(\d{4})-([A-Za-z0-9-]+))\.md$")
 REV_RE = re.compile(r"^reviews/REV-(FND-\d{4}-[A-Za-z0-9-]+)-([A-Za-z0-9-]+)\.md$")
 EVI_RE = re.compile(r"^evidence/(FND-\d{4}-[A-Za-z0-9-]+)/.+")
+SAFE_PATH_RE = re.compile(r"^evidence/FND-\d{4}-[A-Za-z0-9-]+/[A-Za-z0-9._/-]+$")
 
 
 def front_matter(text):
@@ -133,8 +134,59 @@ def check_finding(path, root, errors):
         for name in CHANCE_SECTIONS:
             if not has_section(body, name) or not section_text(body, name):
                 errors.append(f"{path}: chance-fit finding is missing section '{name}'")
+    check_rerun(path, m.group(1), meta, root, errors)
     if FORBIDDEN_WORDS.search(meta.get("claim", "") + "\n" + body):
         errors.append(f"{path}: do not use the word 'discovery'; say 'unverified candidate'")
+
+
+def check_rerun(path, finding_id, meta, root, errors):
+    """Optional machine re-run: a standard-library Python script and its expected output."""
+    script, expected = meta.get("rerun"), meta.get("expected")
+    if not script and not expected:
+        return None
+    if not (script and expected):
+        errors.append(f"{path}: 'rerun' and 'expected' must be given together")
+        return None
+    ok = True
+    for label, value, ext in (("rerun", script, ".py"), ("expected", expected, ".txt")):
+        if not SAFE_PATH_RE.match(value) or ".." in value or not value.startswith(f"evidence/{finding_id}/") or not value.endswith(ext):
+            errors.append(f"{path}: {label} must be a {ext} file inside evidence/{finding_id}/, using only letters, digits, '.', '_', '-' and '/'")
+            ok = False
+        elif not os.path.isfile(os.path.join(root, value)):
+            errors.append(f"{path}: {label} file '{value}' is not in the repository")
+            ok = False
+    return (script, expected) if ok else None
+
+
+def rerun_spec(files, root="."):
+    """(script, expected) for the finding in this pull request, or None."""
+    for f in files:
+        m = FND_RE.match(f.replace("\\", "/"))
+        if m and os.path.isfile(os.path.join(root, f)):
+            meta, _ = front_matter(open(os.path.join(root, f), encoding="utf-8").read())
+            return check_rerun(f, m.group(1), meta or {}, root, [])
+    return None
+
+
+def normalise(text):
+    lines = [line.rstrip() for line in text.replace("\r\n", "\n").split("\n")]
+    while lines and not lines[-1]:
+        lines.pop()
+    return lines
+
+
+def compare(actual_path, expected_path):
+    """Exit status 0 if the two outputs match after trimming trailing whitespace."""
+    import difflib
+    a = normalise(open(actual_path, encoding="utf-8", errors="replace").read())
+    e = normalise(open(expected_path, encoding="utf-8", errors="replace").read())
+    if a == e:
+        print(f"machine re-run matches the expected output ({len(e)} lines)")
+        return 0
+    print("MACHINE RE-RUN DOES NOT MATCH the expected output")
+    for line in list(difflib.unified_diff(e, a, "expected", "re-run", lineterm=""))[:80]:
+        print(line)
+    return 1
 
 
 def check_review(path, root, errors, pr_author):
@@ -227,7 +279,11 @@ def main(argv=None):
     ap.add_argument("--base")
     ap.add_argument("--root", default=".")
     ap.add_argument("--author", default=os.environ.get("PR_AUTHOR"))
+    ap.add_argument("--print-rerun", action="store_true", help="print script= and expected= lines for the workflow")
+    ap.add_argument("--compare", nargs=2, metavar=("ACTUAL", "EXPECTED"))
     args = ap.parse_args(argv)
+    if args.compare:
+        return compare(*args.compare)
     if args.files_from:
         with open(args.files_from, encoding="utf-8") as fh:
             files = [line.strip() for line in fh if line.strip()]
@@ -235,6 +291,11 @@ def main(argv=None):
         files = args.files
     else:
         files = changed_files(args.base or "origin/main")
+    if args.print_rerun:
+        spec = rerun_spec(files, args.root)
+        print(f"script={spec[0] if spec else ''}")
+        print(f"expected={spec[1] if spec else ''}")
+        return 0
     errors = check(files, args.root, args.author)
     if errors:
         print("GATE FAILED")

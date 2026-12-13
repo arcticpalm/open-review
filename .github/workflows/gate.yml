@@ -2,7 +2,8 @@ name: gate
 
 # Runs the BASE branch's checker against the pull request's files,
 # so a pull request cannot weaken the gate that judges it.
-# No code from the pull request is executed.
+# The only code from the pull request that runs is the optional evidence
+# script, inside a container with no network, no secrets and a time limit.
 
 on:
   pull_request:
@@ -10,10 +11,12 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out the base branch (trusted checker)
         uses: actions/checkout@v4
@@ -52,3 +55,39 @@ jobs:
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: python3 base/checker/check.py --root pr --files-from files.txt
+
+      - name: The author holds the lease
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const files = fs.readFileSync('files.txt', 'utf8').split('\n').filter(Boolean);
+            const hit = files.map(f => /^findings\/FND-(\d{4})-/.exec(f)).find(Boolean);
+            if (!hit) return;                       // reviews and maintainer changes need no lease
+            const task = 'TASK-' + hit[1];
+            const author = context.payload.pull_request.user.login.toLowerCase();
+            const issues = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'all', labels: 'task', per_page: 100 });
+            const issue = issues.find(i => !i.pull_request && i.title.startsWith(task + ':'));
+            if (!issue) return core.setFailed(`${task} has no task issue.`);
+            const holders = issue.assignees.map(a => a.login.toLowerCase());
+            if (!holders.includes(author)) {
+              core.setFailed(`${task} is not leased to the author of this pull request. Comment /claim on issue #${issue.number} first.`);
+            }
+
+      - name: Find the machine re-run, if the finding declares one
+        id: rerun
+        run: python3 base/checker/check.py --root pr --files-from files.txt --print-rerun >> "$GITHUB_OUTPUT"
+
+      - name: Machine re-run (clean container, no network, standard library only)
+        if: steps.rerun.outputs.script != ''
+        env:
+          SCRIPT: ${{ steps.rerun.outputs.script }}
+          EXPECTED: ${{ steps.rerun.outputs.expected }}
+        run: |
+          folder=$(echo "$SCRIPT" | cut -d/ -f1-2)          # evidence/FND-0000-handle
+          inside=${SCRIPT#"$folder"/}
+          timeout 600 docker run --rm --network none --cpus 2 --memory 2g --pids-limit 256 \
+            --read-only --tmpfs /tmp --user 65534:65534 \
+            -v "$PWD/pr/$folder:/evidence:ro" -w /evidence \
+            python:3.12-slim python3 -I "$inside" > rerun-output.txt
+          python3 base/checker/check.py --compare rerun-output.txt "pr/$EXPECTED"

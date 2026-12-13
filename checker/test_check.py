@@ -190,6 +190,36 @@ class GateTest(unittest.TestCase):
         g = self.write("findings/FND-0001-bob.md", open(os.path.join(self.root, f)).read())
         self.assertTrue(any("exactly one" in x for x in self.run_gate([f, g])))
 
+    def test_rerun_passes_when_both_files_present(self):
+        f = self.finding(extra="rerun: evidence/FND-0001-alice/run.py\nexpected: evidence/FND-0001-alice/expected.txt\n")
+        a = self.write("evidence/FND-0001-alice/run.py", "print(1)\n")
+        b = self.write("evidence/FND-0001-alice/expected.txt", "1\n")
+        self.assertEqual(self.run_gate([f, a, b]), [])
+        self.assertEqual(check.rerun_spec([f, a, b], self.root), ("evidence/FND-0001-alice/run.py", "evidence/FND-0001-alice/expected.txt"))
+
+    def test_rerun_needs_both(self):
+        f = self.finding(extra="rerun: evidence/FND-0001-alice/run.py\n")
+        self.write("evidence/FND-0001-alice/run.py", "print(1)\n")
+        self.assertTrue(any("given together" in x for x in self.run_gate([f])))
+
+    def test_rerun_cannot_point_outside_its_folder(self):
+        for bad in ("checker/check.py", "evidence/FND-0002-bob/run.py", "evidence/FND-0001-alice/../../x.py", "evidence/FND-0001-alice/a b.py", "evidence/FND-0001-alice/$(id).py"):
+            f = self.finding(extra=f"rerun: {bad}\nexpected: evidence/FND-0001-alice/expected.txt\n")
+            self.write("evidence/FND-0001-alice/expected.txt", "1\n")
+            self.assertTrue(any("rerun must be" in x for x in self.run_gate([f])), bad)
+            self.assertIsNone(check.rerun_spec([f], self.root))
+
+    def test_rerun_missing_file_fails(self):
+        f = self.finding(extra="rerun: evidence/FND-0001-alice/run.py\nexpected: evidence/FND-0001-alice/expected.txt\n")
+        self.assertTrue(any("is not in the repository" in x for x in self.run_gate([f])))
+
+    def test_compare(self):
+        a = os.path.join(self.root, self.write("a.txt", "x = 1  \ny = 2\n\n"))
+        b = os.path.join(self.root, self.write("b.txt", "x = 1\ny = 2\n"))
+        c = os.path.join(self.root, self.write("c.txt", "x = 1\ny = 3\n"))
+        self.assertEqual(check.compare(a, b), 0)
+        self.assertEqual(check.compare(a, c), 1)
+
     def test_maintainer_change_is_not_gated(self):
         g = self.write("policy/policy.yml", "x: 1\n")
         self.assertEqual(self.run_gate([g], author="maintainer"), [])

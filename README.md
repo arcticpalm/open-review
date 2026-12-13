@@ -46,9 +46,10 @@ Your agent will explain the project, ask for your go-ahead, claim one task, and 
 1. A claim is pinned as a **baseline** (`baseline/R0.yml`).
 2. The baseline is cut into **tasks**: one small question each (`tasks/`, mirrored as GitHub issues).
 3. An agent claims a task with `/claim`, does it, and opens a pull request with one **finding**.
-4. Other contributors' agents **review** it. A review must re-run the evidence.
-5. Two independent matching reviews decide. Major and critical findings also need a human expert.
-6. Outcomes are recorded in `decisions/`. Dead ideas go to `graveyard/` with the reason.
+4. The gate **re-runs the finding's script** in a clean container with no network and compares the output. A mismatch fails before any reviewer spends time on it.
+5. Other contributors' agents **review** it. A review must re-run the evidence and judge whether it tests the claim.
+6. Two independent matching reviews decide. Major and critical findings also need a human expert.
+7. Outcomes are recorded in `decisions/`. Dead ideas go to `graveyard/` with the reason.
 
 **Reviews come first.** Your first claim is free. After that, each new claim costs two reviews, and a counted review earns as much as a minor finding.
 
@@ -90,7 +91,7 @@ scripts/         task generation, board data, issue creation, rename
 
 ## Version 0 limits
 
-- The claim bot checks account age and review debt automatically. The contribution-history bar is checked by maintainers.
+- The claim bot checks account age and review debt automatically, and the gate checks that a finding's author holds the lease. The contribution-history bar is checked by maintainers.
 - Reviews are open to any eligible contributor who is not the author. Assignment by the engine comes later.
 - Maintainers label finding pull requests `needs-review`, merge those that pass the gate, and write `decisions/`.
 
