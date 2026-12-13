@@ -1,0 +1,7 @@
+hbar*c = 197.3269805 MeV fm
+E* (MeV)     recomputed 8.51404967499694e+02   paper 851.404967499694   relative difference below 1e-12   matches to 15 significant digits: yes
+R (fm)       recomputed 4.6353260e-01   paper 0.46353260   relative difference +6.8e-09   matches to 8 significant digits: yes
+omega (1/s)  recomputed 1.29351185e+24   paper 1.29351185e24   relative difference +1.6e-09   matches to 9 significant digits: yes
+Vol (m^3)    recomputed 1.63828462e-47   paper 1.63828462e-47   relative difference -1.3e-09   matches to 9 significant digits: yes
+2R^3/Vol     recomputed 12.158542037081   120/pi^2 = 12.158542037081
+RESULT: all four printed values reproduce
