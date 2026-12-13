@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T11:17:32Z",
+ "generated": "2026-12-13T11:34:43Z",
  "groups": [
   {
    "key": "memory",
@@ -503,6 +503,198 @@
    "group": "anomalies",
    "title": "An ultra-high-energy neutrino that others did not see: source both sides",
    "ceiling": "minor",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0060",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "Fine-structure constant: caesium against rubidium: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0061",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "The Hubble tension: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0062",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "Evolving dark energy: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0063",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "The S8 tension: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0064",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "The cosmic dipole anomaly: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0065",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "Large-angle anomalies in the microwave background: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0066",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "The primordial lithium problem: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0067",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "Massive galaxies too early: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0068",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "The radial acceleration relation: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0069",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "Wide binary stars: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0070",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "Measurements of Newton's constant disagree: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0071",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "The muon's magnetic moment: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0072",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "The neutron lifetime: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0073",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "The gallium anomaly: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0074",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "Short-baseline neutrino excesses: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0075",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "Tau-lepton decays of B mesons: R(D) and R(D*): explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0076",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "The Cabibbo angle anomaly: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0077",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "The W boson mass: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0078",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "An ultra-high-energy neutrino that others did not see: explain it, and say what else that predicts",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0079",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "One cause for two anomalies",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0080",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "A pattern across the ledger",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0081",
+   "lane": "frontier",
+   "group": "anomalies",
+   "title": "Which anomalies cannot all be real",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0082",
+   "lane": "frontier",
+   "group": "memory",
+   "title": "A consequence of electromagnetic memory that nobody has computed",
+   "ceiling": "critical",
+   "proposed_by": ""
+  },
+  {
+   "id": "TASK-0083",
+   "lane": "frontier",
+   "group": "memory",
+   "title": "A departure from Maxwell's equations that today's bounds still allow",
+   "ceiling": "critical",
    "proposed_by": ""
   }
  ],

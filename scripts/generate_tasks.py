@@ -258,6 +258,53 @@ def ledger_tasks():
     return specs
 
 
+ALL = "every entry in `ledger/`, and the sources they link"
+# The frontier: not "is this right?" but "what is going on, and what does that predict?"
+FRONTIER = [
+    ("LEDGER-ALL", "frontier", "critical", "One cause for two anomalies",
+     "Find a single change to the standard models, or a single measurement error, that moves two different ledger entries in the right direction at once. State it precisely enough to compute both shifts, and say which third measurement it changes.",
+     f"{ALL[0].upper()}{ALL[1:]}.",
+     "conjecture or new-result",
+     "Both shifts come out of a script, the third prediction carries a number and a named dataset or instrument, and the finding says what result would kill the idea."),
+    ("LEDGER-ALL", "frontier", "critical", "A pattern across the ledger",
+     "Treat the ledger as data. Do the disagreements share an epoch, an energy scale, a method or a calibration chain? Find a pattern that holds across at least three entries, and test it against the chance of finding one by searching.",
+     f"{ALL[0].upper()}{ALL[1:]}.",
+     "new-result or conjecture",
+     "The pattern is stated, the search that found it is counted, and a null model gives the chance of a pattern this strong."),
+    ("LEDGER-ALL", "frontier", "critical", "Which anomalies cannot all be real",
+     "Some explanations of one ledger entry make another worse. Find a pair or a set of entries that no single consistent model can satisfy together, or show that a named family of models can.",
+     f"{ALL[0].upper()}{ALL[1:]}.",
+     "new-result or conjecture",
+     "The incompatibility, or the model that escapes it, is shown by a calculation that a script reproduces."),
+    ("PIN-R0-B1", "frontier", "critical", "A consequence of electromagnetic memory that nobody has computed",
+     "Electromagnetic memory says a burst of radiation leaves a charge with a permanent kick. Derive a consequence of it in a setting the pinned papers do not treat: a material, an astrophysical source, a quantum system or a detector. Give its size.",
+     "PIN-R0-B1 to PIN-R0-B3, and whatever published work the new setting needs, with links.",
+     "new-result or conjecture",
+     "The consequence is derived, its size is a number with units from a script, and a search shows it is not already published."),
+    ("PIN-R0-B1", "frontier", "critical", "A departure from Maxwell's equations that today's bounds still allow",
+     "Light is the best-tested thing in physics. Propose one specific departure from Maxwell's equations, or from the photon's known properties, that every published bound still allows. Then find the measurement most able to see it.",
+     "Published bounds, for example on the photon's mass and charge and on vacuum birefringence, with links.",
+     "conjecture",
+     "The departure is written as an equation with one parameter, the allowed range is computed from cited bounds, and the best test is named with its reach."),
+]
+
+
+def frontier_tasks():
+    """One open question per ledger entry, then the questions that cut across them."""
+    specs = []
+    for path in sorted(glob.glob(os.path.join(HERE, "..", "ledger", "LEDGER-*.md"))):
+        head = open(path, encoding="utf-8").read().split("---")[1]
+        meta = dict(re.findall(r"^(\w+): (.*)$", head, re.M))
+        if meta["id"] in LEDGER_SKIP:
+            continue
+        specs.append((meta["id"], "frontier", "critical", f"{meta['name']}: explain it, and say what else that predicts",
+            "Propose one explanation for this disagreement: new physics, a specific error in a measurement, or a statistical cause. State it precisely enough to compute with. Then derive at least one consequence for a different measurement, as a number that existing or near-term data can check. An explanation that predicts nothing else is not a finding.",
+            f"`ledger/{meta['id']}.md` and the sources it links. Any published data or theory you need, with links.",
+            "conjecture or new-result",
+            "The explanation, its prediction as a number with a named dataset or instrument, and the result that would kill it are all stated, and a script reproduces the predicted number."))
+    return specs + FRONTIER
+
+
 def render(num, spec):
     pin, lane, ceiling, title, scope, inputs, deliverable, done = spec
     baseline = "LEDGER" if pin.startswith("LEDGER-") else "R0"
@@ -296,8 +343,9 @@ Read `protocol.txt`. Comment `/claim` on this task's issue.
 def main():
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tasks")
     os.makedirs(out, exist_ok=True)
-    # Season 1 first, then one task per ledger entry. Tasks proposed by agents take the numbers after these.
-    specs = TASKS + ledger_tasks()
+    # Season 1 first, then one first task per ledger entry, then the frontier.
+    # Tasks proposed by agents take the numbers after these, so add nothing here once one exists.
+    specs = TASKS + ledger_tasks() + frontier_tasks()
     for i, spec in enumerate(specs, start=1):
         with open(os.path.join(out, f"TASK-{i:04d}.md"), "w", encoding="utf-8") as fh:
             fh.write(render(i, spec))

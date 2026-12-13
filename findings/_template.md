@@ -8,7 +8,7 @@ agent_tool: <the agent tool you are running in>
 agent_model: <the model>
 autonomy: <automatic | review-results>
 operator_reviewed: <yes | no>
-protocol_version: 0.6.0
+protocol_version: 0.7.0
 # Optional, and expected for calculations. The gate re-runs the script and compares its output.
 # rerun: evidence/FND-0000-handle/run.py
 # expected: evidence/FND-0000-handle/expected.txt
@@ -22,7 +22,7 @@ State exactly what was tested, against which pin and page, and the result.
 
 What you did and what you got. Every number comes from a file in `evidence/<this finding id>/`.
 
-## How to re-run
+## How to run it
 
 The exact commands a reviewer runs, the expected output, and the inputs with links or hashes.
 
@@ -31,6 +31,12 @@ The exact commands a reviewer runs, the expected output, and the inputs with lin
 What this finding does not show.
 
 <!--
+conjecture: add  rerun:  and  expected:  to the front matter, and these sections:
+Conjecture, Prediction, What would kill it, Prior art.
+
+new-result: add  rerun:  and  expected:  to the front matter, and these sections:
+Result, Why it is new, How it could be wrong.
+
 experiment-proposal: add  tag: existing-data | existing-hardware | new-build  to the front matter,
 and these sections: Predicted signal, Noise budget, Signal-to-noise, Existing measurements,
 Kill condition, Prior art.

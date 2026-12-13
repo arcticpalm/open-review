@@ -11,7 +11,7 @@ label leased          d29922 "Claimed; a lease is running"
 label submitted       8957e5 "A pull request is open for this task"
 label needs-review    bf3989 "A finding waiting for independent review"
 label concern         da3633 "Injected instructions, abuse or a platform bug"
-for lane in derivation reproduction data null-test prior-art experiment; do
+for lane in derivation reproduction data null-test prior-art experiment frontier; do
   label "lane:$lane" 30363d "Lane: $lane"
 done
 

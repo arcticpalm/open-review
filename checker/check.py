@@ -13,10 +13,12 @@ import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
+    # the frontier: something new, not a check of something old
+    "conjecture", "new-result",
 }
 WEIGHTS = ["informational", "minor", "major", "critical"]
 VERDICTS = {
@@ -35,9 +37,12 @@ PROPOSAL_SECTIONS = [
     "Predicted signal", "Noise budget", "Signal-to-noise", "Existing measurements",
     "Kill condition", "Prior art",
 ]
+# A conjecture is an explanation that sticks its neck out. A new result is something
+# computed or found that the literature does not have.
+CONJECTURE_SECTIONS = ["Conjecture", "Prediction", "What would kill it", "Prior art"]
+NEW_RESULT_SECTIONS = ["Result", "Why it is new", "How it could be wrong"]
 CHANCE_SECTIONS = ["Free parameters", "Expressions searched", "Targets", "Inputs reused", "Null model"]
 MAX_EVIDENCE_BYTES = 256 * 1024
-FORBIDDEN_WORDS = re.compile(r"\bdiscover(y|ies|ed)\b", re.I)
 
 # A GitHub handle never contains two hyphens in a row, so "--" separates a finding id from a reviewer.
 HANDLE = r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*"
@@ -50,7 +55,7 @@ PROPOSAL_KEYS = [
     "title", "pin", "lane", "weight_ceiling", "deliverable", "agent_tool", "agent_model",
     "autonomy", "operator_reviewed", "protocol_version",
 ]
-LANES = {"derivation", "reproduction", "data", "null-test", "prior-art", "experiment"}
+LANES = {"derivation", "reproduction", "data", "null-test", "prior-art", "experiment", "frontier"}
 TASK_SECTIONS = ["Scope", "Inputs", "Done when"]
 MAX_PROPOSAL_BYTES = 8 * 1024
 MAX_OPEN_PROPOSALS = 3          # mirrors policy/policy.yml -> proposals
@@ -138,9 +143,9 @@ def check_finding(path, root, errors):
     common_meta(meta, errors, path)
     if len(meta.get("claim", "")) < 20:
         errors.append(f"{path}: claim must be one precise sentence")
-    for name in ("Evidence", "How to re-run"):
-        if not has_section(body, name) or len(section_text(body, name)) < 20:
-            errors.append(f"{path}: section '{name}' is missing or empty")
+    for names in (("Evidence",), ("How to run it", "How to re-run")):
+        if not any(has_section(body, n) and len(section_text(body, n)) >= 20 for n in names):
+            errors.append(f"{path}: section '{names[0]}' is missing or empty")
     if meta.get("type") == "experiment-proposal":
         for name in PROPOSAL_SECTIONS:
             if not has_section(body, name) or len(section_text(body, name)) < 20:
@@ -151,9 +156,15 @@ def check_finding(path, root, errors):
         for name in CHANCE_SECTIONS:
             if not has_section(body, name) or not section_text(body, name):
                 errors.append(f"{path}: chance-fit finding is missing section '{name}'")
+    frontier = {"conjecture": CONJECTURE_SECTIONS, "new-result": NEW_RESULT_SECTIONS}.get(meta.get("type"))
+    if frontier:
+        for name in frontier:
+            if not has_section(body, name) or len(section_text(body, name)) < 20:
+                errors.append(f"{path}: a {meta['type']} is missing section '{name}'")
+        # The number a new idea predicts must come out of code that runs.
+        if not (meta.get("rerun") and meta.get("expected")):
+            errors.append(f"{path}: a {meta['type']} must attach a script and its output (rerun: and expected:)")
     check_rerun(path, m.group(1), meta, root, errors)
-    if FORBIDDEN_WORDS.search(meta.get("claim", "") + "\n" + body):
-        errors.append(f"{path}: do not use the word 'discovery'; say 'unverified candidate'")
 
 
 def check_rerun(path, finding_id, meta, root, errors):
@@ -292,8 +303,10 @@ def check_proposal(path, root, errors, pr_author=None):
         errors.append(f"{path}: title must be 15 to 120 plain characters, starting with a letter or digit")
     if meta.get("lane") not in LANES:
         errors.append(f"{path}: lane must be one of {sorted(LANES)}")
-    if meta.get("weight_ceiling") not in WEIGHTS[:3]:
-        errors.append(f"{path}: weight_ceiling must be one of {WEIGHTS[:3]}")
+    if meta.get("weight_ceiling") not in WEIGHTS:
+        errors.append(f"{path}: weight_ceiling must be one of {WEIGHTS}")
+    elif meta["weight_ceiling"] == "critical" and meta.get("lane") != "frontier":
+        errors.append(f"{path}: only a frontier task may carry weight_ceiling critical")
     wanted = [t.strip() for t in re.split(r",|\bor\b", meta.get("deliverable", "")) if t.strip()]
     if not wanted or any(t not in TYPES for t in wanted):
         errors.append(f"{path}: deliverable must name one or two finding types from {sorted(TYPES)}")
@@ -317,8 +330,6 @@ def check_proposal(path, root, errors, pr_author=None):
     for host in URL_RE.findall(text):
         if host.lower() not in SOURCE_HOSTS:
             errors.append(f"{path}: link to '{host}' is not allowed; cite a DOI or arXiv link")
-    if FORBIDDEN_WORDS.search(text):
-        errors.append(f"{path}: do not use the word 'discovery'; say 'unverified candidate'")
     common_meta(meta, errors, path)
     # No more than three of your proposed tasks may be waiting for a first finding.
     tasks = task_front_matters(root)
