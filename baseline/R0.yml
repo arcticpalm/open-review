@@ -1,0 +1,53 @@
+# Baseline R0. Pins are frozen. A change creates R1 and marks affected tasks stale.
+baseline: R0
+pinned_on: 2026-12-13
+
+pins:
+  PIN-R0-A1:
+    title: "The Intrinsic Geometry of Electromagnetism is the Poincaré Homology Sphere"
+    author: "Anonymous"
+    url: https://zenodo.org/records/24616012
+    doi: 10.5281/zenodo.24616012
+    version: v1 (2026-11-28)
+    file_md5: 9b7ac2487a8479c75f3402b2a2a11cb3
+    pages: 29
+    licence: CC BY 4.0
+    note: "Fetch the PDF yourself and verify the md5 before working. Page numbers in tasks refer to this file."
+
+  PIN-R0-B1:
+    title: "An experiment to measure electromagnetic memory"
+    authors: "L. Bieri, D. Garfinkle"
+    url: https://arxiv.org/abs/2401.00234
+    version: v1 (2023-12-30)
+
+  PIN-R0-B2:
+    title: "Electromagnetic Memory"
+    authors: "L. Susskind"
+    url: https://arxiv.org/abs/1507.02584
+    version: v2 (2019-05-20)
+
+  PIN-R0-B3:
+    title: "An electromagnetic analog of gravitational wave memory"
+    authors: "L. Bieri, D. Garfinkle"
+    url: https://arxiv.org/abs/1307.5098
+
+  PIN-R0-C1:
+    title: "Promise of Future Searches for Cosmic Topology"
+    authors: "COMPACT Collaboration"
+    url: https://arxiv.org/abs/2210.11426
+
+  PIN-R0-C2:
+    title: "Cosmic topology. Part Ic. Limits on lens spaces from circle searches"
+    authors: "COMPACT Collaboration"
+    url: https://arxiv.org/abs/2409.02226
+
+  PIN-R0-C3:
+    title: "The Topology of the Universe"
+    authors: "Copi et al."
+    url: https://arxiv.org/abs/2606.24886
+    version: v1 (2026-06-23)
+
+constants:
+  source: "CODATA 2022"
+  electron_mass_MeV: 0.51099895069
+  inverse_fine_structure: 137.035999177

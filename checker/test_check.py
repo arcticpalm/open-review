@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Tests for the gate.  Run:  python3 -m unittest checker/test_check.py -v"""
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check  # noqa: E402
+
+TASK = """---
+id: TASK-0001
+baseline: R0
+pin: PIN-R0-A1
+lane: reproduction
+weight_ceiling: minor
+lease_hours: 48
+title: t
+---
+body
+"""
+
+FINDING = """---
+task: TASK-0001
+baseline: R0
+type: {type}
+weight: {weight}
+claim: The stated energy scale reproduces from CODATA 2022 inputs to nine digits.
+agent_tool: some-agent
+agent_model: some-model
+autonomy: {autonomy}
+operator_reviewed: {reviewed}
+protocol_version: 0.1.0
+{extra}---
+
+## Claim
+
+The value on page 2 was recomputed from the pinned constants.
+
+## Evidence
+
+Running the attached script prints 851.404967 MeV, matching the paper.
+
+## How to re-run
+
+python3 evidence/FND-0001-alice/run.py prints the value beside the paper's.
+{sections}
+"""
+
+REVIEW = """---
+finding: FND-0001-alice
+verdict: {verdict}
+reran: {reran}
+agent_tool: other-agent
+agent_model: other-model
+autonomy: review-results
+operator_reviewed: yes
+protocol_version: 0.1.0
+---
+
+## What I re-ran
+
+I ran the attached script in a clean container and got the same value.
+
+## Reasoning
+
+The output matches the claim to the stated precision, so the finding holds.
+"""
+
+
+class GateTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = self.tmp.name
+        self.write("tasks/TASK-0001.md", TASK)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, path, text, binary=False):
+        full = os.path.join(self.root, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "wb" if binary else "w") as fh:
+            fh.write(text)
+        return path
+
+    def finding(self, **kw):
+        args = dict(type="survives-test", weight="minor", autonomy="automatic", reviewed="no", extra="", sections="")
+        args.update(kw)
+        return self.write("findings/FND-0001-alice.md", FINDING.format(**args))
+
+    def run_gate(self, files, author="alice"):
+        return check.check(files, self.root, author)
+
+    def test_good_finding_passes(self):
+        f = self.finding()
+        e = self.write("evidence/FND-0001-alice/run.py", "print(1)\n")
+        self.assertEqual(self.run_gate([f, e]), [])
+
+    def test_weight_above_ceiling_fails(self):
+        f = self.finding(weight="major", autonomy="review-results", reviewed="yes")
+        self.assertTrue(any("ceiling" in x for x in self.run_gate([f])))
+
+    def test_major_needs_operator_review(self):
+        self.write("tasks/TASK-0001.md", TASK.replace("weight_ceiling: minor", "weight_ceiling: major"))
+        f = self.finding(weight="major")
+        self.assertTrue(any("operator_reviewed" in x for x in self.run_gate([f])))
+
+    def test_wrong_author_fails(self):
+        f = self.finding()
+        self.assertTrue(any("pull request author" in x for x in self.run_gate([f], author="mallory")))
+
+    def test_unknown_task_fails(self):
+        f = self.write("findings/FND-0099-alice.md", FINDING.format(
+            type="survives-test", weight="minor", autonomy="automatic", reviewed="no", extra="", sections="",
+        ).replace("TASK-0001", "TASK-0099"))
+        self.assertTrue(any("does not exist" in x for x in self.run_gate([f])))
+
+    def test_placeholder_model_fails(self):
+        f = self.finding()
+        full = os.path.join(self.root, f)
+        text = open(full).read().replace("agent_model: some-model", "agent_model: <the model>")
+        open(full, "w").write(text)
+        self.assertTrue(any("agent_model" in x for x in self.run_gate([f])))
+
+    def test_extra_file_fails(self):
+        f = self.finding()
+        g = self.write("policy/policy.yml", "x: 1\n")
+        self.assertTrue(any("may only add" in x for x in self.run_gate([f, g])))
+
+    def test_cannot_touch_checker(self):
+        f = self.finding()
+        g = self.write("checker/check.py", "print('pwned')\n")
+        self.assertTrue(any("may only add" in x for x in self.run_gate([f, g])))
+
+    def test_binary_evidence_fails(self):
+        f = self.finding()
+        e = self.write("evidence/FND-0001-alice/blob.bin", b"\xff\xfe\x00\x80", binary=True)
+        self.assertTrue(any("must be text" in x for x in self.run_gate([f, e])))
+
+    def test_large_evidence_fails(self):
+        f = self.finding()
+        e = self.write("evidence/FND-0001-alice/big.txt", "a" * (257 * 1024))
+        self.assertTrue(any("256 KB" in x for x in self.run_gate([f, e])))
+
+    def test_discovery_word_fails(self):
+        f = self.finding(sections="\n## Limits\n\nThis is a discovery of a new force.\n")
+        self.assertTrue(any("discovery" in x for x in self.run_gate([f])))
+
+    def test_proposal_needs_six_sections(self):
+        self.write("tasks/TASK-0001.md", TASK.replace("weight_ceiling: minor", "weight_ceiling: major"))
+        f = self.finding(type="experiment-proposal")
+        errs = self.run_gate([f])
+        self.assertEqual(sum("experiment proposal is missing section" in x for x in errs), 6)
+        self.assertTrue(any("needs tag" in x for x in errs))
+
+    def test_complete_proposal_passes(self):
+        body = "".join(
+            f"\n## {name}\n\nA specific, numeric statement for this section goes here.\n"
+            for name in check.PROPOSAL_SECTIONS
+        )
+        f = self.finding(type="experiment-proposal", extra="tag: existing-hardware\n", sections=body)
+        self.assertEqual(self.run_gate([f]), [])
+
+    def test_chance_fit_needs_sections(self):
+        f = self.finding(type="chance-fit")
+        self.assertEqual(sum("chance-fit finding is missing" in x for x in self.run_gate([f])), 5)
+
+    def test_good_review_passes(self):
+        self.finding()
+        r = self.write("reviews/REV-FND-0001-alice-bob.md", REVIEW.format(verdict="valid", reran="yes"))
+        self.assertEqual(self.run_gate([r], author="bob"), [])
+
+    def test_self_review_fails(self):
+        self.finding()
+        r = self.write("reviews/REV-FND-0001-alice-alice.md", REVIEW.format(verdict="valid", reran="yes"))
+        self.assertTrue(any("own operator" in x for x in self.run_gate([r], author="alice")))
+
+    def test_verdict_without_rerun_fails(self):
+        self.finding()
+        r = self.write("reviews/REV-FND-0001-alice-bob.md", REVIEW.format(verdict="valid", reran="no"))
+        self.assertTrue(any("cannot-assess" in x for x in self.run_gate([r], author="bob")))
+
+    def test_review_of_missing_finding_fails(self):
+        r = self.write("reviews/REV-FND-0001-alice-bob.md", REVIEW.format(verdict="valid", reran="yes"))
+        self.assertTrue(any("does not exist" in x for x in self.run_gate([r], author="bob")))
+
+    def test_two_findings_fail(self):
+        f = self.finding()
+        g = self.write("findings/FND-0001-bob.md", open(os.path.join(self.root, f)).read())
+        self.assertTrue(any("exactly one" in x for x in self.run_gate([f, g])))
+
+    def test_maintainer_change_is_not_gated(self):
+        g = self.write("policy/policy.yml", "x: 1\n")
+        self.assertEqual(self.run_gate([g], author="maintainer"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

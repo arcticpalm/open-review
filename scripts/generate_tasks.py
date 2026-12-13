@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Deterministically generate tasks/TASK-NNNN.md from the specs below.
+
+Run from the repository root:  python3 scripts/generate_tasks.py
+Re-running reproduces the same files, so the task list can be audited.
+"""
+import os
+import sys
+
+A = "PIN-R0-A1"
+PAPER = "the pinned paper (PIN-R0-A1)"
+
+# (pin, lane, weight_ceiling, title, scope, inputs, deliverable, done_when)
+TASKS = [
+    # ---------------- R0-A: derivation ----------------
+    (A, "derivation", "major", "Frame fields on the 3-sphere are curl eigenfields",
+     "On the round 3-sphere of radius R with the frame X_a = lambda e_a / R (page 1), check the bracket [X_a, X_b] = (2/R) eps_abc X_c, zero divergence, and curl X_a = -(2/R) X_a. State your orientation and sign conventions.",
+     f"{PAPER}, page 1.",
+     "error or survives-test",
+     "An independent derivation, a computer-algebra script, or a Lean proof is attached."),
+    (A, "derivation", "major", "The stated E and B fields satisfy the source-free Maxwell equations",
+     "With E and cB as defined on page 1 and omega = 2c/R, check all four source-free Maxwell equations on R x S^3, signs included. Do not assess any physical interpretation.",
+     f"{PAPER}, page 1. Result of the curl task if available.",
+     "error or survives-test",
+     "Each of the four equations is checked explicitly, by hand or by script."),
+    (A, "derivation", "major", "Which quotients of the 3-sphere carry the field",
+     "Determine every finite subgroup G of SU(2), acting on the left, for which the frame and therefore the field descends to S^3/G. State plainly whether the construction singles out the binary icosahedral group.",
+     f"{PAPER}, page 1 (proof paragraph).",
+     "error, survives-test or prior-art",
+     "The list of admissible groups is given with a proof or a reference."),
+    (A, "derivation", "major", "Is the energy E_n derived or imposed",
+     "The theorem states the total field energy is exactly E_n. Show how the total energy depends on the amplitude A_n and whether Maxwell's equations fix A_n. State whether E_n is an output of the construction or an input.",
+     f"{PAPER}, page 1; page 26 (the remark that n changes amplitude but not geometry).",
+     "error or survives-test",
+     "The dependence of energy on amplitude is shown explicitly."),
+    (A, "derivation", "minor", "Volume, curvature and the ratio 120/pi^2",
+     "Verify Vol = 2 pi^2 R^3 / 120, scalar curvature 6/R^2, and 2R^3/V = 120/pi^2 for S^3_R / I*.",
+     f"{PAPER}, page 1.",
+     "error or survives-test",
+     "Each value is derived or computed."),
+    (A, "derivation", "minor", "Energy flow along Seifert fibres and the return periods",
+     "Check that the Poynting vector is -c u X_3, that regular fibres close after length pi R, and the exceptional-fibre periods T/2, T/3, T/5 claimed on page 26.",
+     f"{PAPER}, pages 1 and 26.",
+     "error or survives-test",
+     "Fibre lengths are derived from the group action."),
+    (A, "derivation", "major", "The bounce solution of the Friedmann equation",
+     "For k = +1, Lambda = 0 and a fluid with u = 60 beta / (pi^2 a) and p = -2u/3, check that a(t) = c^2/A + A t^2/4 with A = 160 G beta / (pi c^2) solves the Einstein equations (page 3).",
+     f"{PAPER}, page 3.",
+     "error or survives-test",
+     "Both Friedmann equations and the conservation law are checked."),
+    (A, "derivation", "major", "Is the cosmology sourced by the electromagnetic field",
+     "Compute the pressure of the page-1 Maxwell field from its stress tensor and compare it with p = -2u/3 assumed on page 3. State whether the page-3 fluid can be the page-1 field.",
+     f"{PAPER}, pages 1 and 3.",
+     "error or survives-test",
+     "The equation of state of the Maxwell field is derived and compared."),
+    (A, "derivation", "minor", "The conformal-time integral equals 2 pi",
+     "Check the claim that the integral of c dt / a(t) over all t equals 2 pi (page 4), including units.",
+     f"{PAPER}, page 4.",
+     "error or survives-test",
+     "The integral is evaluated, by hand or script."),
+    (A, "derivation", "major", "The step from finite divisor sums to the zeros of the zeta function",
+     "Page 13 ends with: Xi(z) = 0 implies |n^z| = 1 implies Re z = 0. Identify exactly which earlier statement is used and whether the implication follows for the zeta function, as opposed to the finite sums Phi_n.",
+     f"{PAPER}, page 13.",
+     "error or survives-test",
+     "The logical dependency is written out step by step."),
+    (A, "derivation", "minor", "What the page-22 theorem adds to von Koch's criterion",
+     "Page 22 states an equivalence between the Riemann hypothesis, a bound on log lcm(1..N) - N, and a unit-circle condition. State which parts are the classical von Koch (1901) criterion restated and whether anything new is proved.",
+     f"{PAPER}, page 22.",
+     "prior-art, error or survives-test",
+     "Each equivalence is matched to a reference or shown to be elementary."),
+    # ---------------- R0-A: reproduction ----------------
+    (A, "reproduction", "minor", "Recompute the energy scale and geometric constants",
+     "From CODATA 2022 inputs in baseline/R0.yml, recompute E* = 120 m_e c^2 / (alpha pi^2), R = 2 hbar c / E*, omega and Vol(g) and compare with page 2.",
+     f"{PAPER}, page 2; baseline/R0.yml constants.",
+     "non-reproduction or survives-test",
+     "A script prints each value beside the paper's value."),
+    (A, "reproduction", "minor", "Recompute the particle table",
+     "For rows 4 to 60 of the page-2 table, recompute E(x) = E*(1 + 1/x) from the listed x and compare with the listed energy. Flag any row that differs by more than rounding.",
+     f"{PAPER}, page 2.",
+     "non-reproduction or survives-test",
+     "A script reproduces or corrects every row; the x expressions are listed in a data file."),
+    (A, "reproduction", "minor", "Recompute the zeta-zero ratio and the Planck ratio",
+     "Recompute (gamma_3 - gamma_1) / (gamma_3 - gamma_2) from the first three zeta zeros, and pi^4 / (30 zeta(3)), and compare with page 16.",
+     f"{PAPER}, page 16.",
+     "non-reproduction or survives-test",
+     "A script prints both values to nine digits."),
+    (A, "reproduction", "minor", "Recompute the horizon and volume relations",
+     "Recompute the ratio 6400/pi^2 (page 7, Q10) and the coefficient in V_min as a function of horizon entropy in bits (page 7, Q12).",
+     f"{PAPER}, pages 6 and 7.",
+     "non-reproduction or survives-test",
+     "Both are re-derived symbolically."),
+    # ---------------- R0-A: data ----------------
+    (A, "data", "major", "Table rows against measured masses, in units of uncertainty",
+     "For each row 4 to 60, compare the calculated energy with the Particle Data Group central value and its quoted uncertainty. Report each miss in standard deviations.",
+     f"{PAPER}, page 2; current Particle Data Group listings.",
+     "data-conflict or survives-test",
+     "A table of row, calculated, measured, uncertainty and miss in sigma, with the source of each measured value."),
+    (A, "data", "minor", "Provenance of the neutrino rows",
+     "Rows 1 to 3 quote 'PDG central masses' for the three neutrino flavours. Establish whether such values exist in the Particle Data Group listings and, if not, where the quoted numbers come from.",
+     f"{PAPER}, page 2; Particle Data Group neutrino listings.",
+     "data-conflict, error or survives-test",
+     "Each quoted value is traced to a source or shown to have none."),
+    (A, "data", "minor", "The background-temperature number against measurement",
+     "Compare 2.726655 (page 16) with the measured microwave background temperature and its uncertainty. State whether a pure number can predict a quantity in kelvin, and what that implies.",
+     f"{PAPER}, page 16; Fixsen (2009), cited in the paper.",
+     "data-conflict, error or survives-test",
+     "The measured value, its uncertainty and the miss are stated with a source."),
+    (A, "data", "major", "Does the model return its own input",
+     "The electron mass is an input to E*. Compare the electron row output with that input and with the measurement uncertainty of the electron mass.",
+     f"{PAPER}, pages 1 and 2; baseline/R0.yml constants.",
+     "error, data-conflict or survives-test",
+     "Input, output and difference are computed by script."),
+    (A, "data", "minor", "Rows whose target is not a sharply defined mass",
+     "List the table rows matched to quantities without a sharp mass (for example scheme-dependent quark masses and broad resonances). For each give the Particle Data Group range or uncertainty.",
+     f"{PAPER}, page 2; Particle Data Group listings.",
+     "data-conflict or survives-test",
+     "Each such row has its range and source."),
+    # ---------------- R0-A: null tests ----------------
+    (A, "null-test", "major", "Chance-fit test with a small vocabulary",
+     "Fit 2,000 random masses, log-uniform between 100 and 10,000 MeV, with x drawn from fractions of 5-smooth integers times integer powers of pi, using E = E*(1 + 1/x). Report the distribution of best errors and compare with the paper's table. This re-runs leads/LEAD-0005.",
+     f"{PAPER}, page 2; leads/evidence/chance_fit.py.",
+     "chance-fit or survives-test",
+     "Script, seed, vocabulary size and the two medians are attached."),
+    (A, "null-test", "major", "Size of the paper's own expression vocabulary",
+     "Enumerate the forms of x used in the table (rationals, powers of pi, square roots, named constants, sums). Estimate how many expressions of equal or lower complexity exist.",
+     f"{PAPER}, page 2.",
+     "chance-fit or survives-test",
+     "A complexity measure is defined and the count is produced by script."),
+    (A, "null-test", "major", "Target density in the particle listings",
+     "Given the number of particle states with central masses between 100 MeV and 10 GeV, compute the probability that a random energy lies within 0.02 percent of some state.",
+     "Particle Data Group listings.",
+     "chance-fit or survives-test",
+     "The state list, the script and the probability are attached."),
+    (A, "null-test", "minor", "Do the integer levels match anything",
+     "The theorem supplies levels for integer n >= 2 only. Count how many of the first 200 integer levels fall within one standard deviation of a listed particle mass, and compare with the chance expectation.",
+     f"{PAPER}, pages 1 and 2; Particle Data Group listings.",
+     "chance-fit or survives-test",
+     "Counts and chance expectation are computed by script."),
+    # ---------------- R0-A: prior art, experiment ----------------
+    (A, "prior-art", "minor", "Earlier publications of this Maxwell solution",
+     "Find the earliest publications of constant-magnitude, left-invariant source-free Maxwell solutions on the 3-sphere and on its quotients.",
+     f"{PAPER}, page 1.",
+     "prior-art",
+     "Each reference is linked, with the equation that matches."),
+    (A, "experiment", "minor", "Does the paper make a prediction that could fail",
+     "Extract every statement in the paper that could be contradicted by a measurement not used to build it. For each, name the measurement. If there are none, say so.",
+     f"{PAPER}, all pages.",
+     "survives-test, error or experiment-proposal",
+     "A list of page, statement and the measurement that would test it."),
+    # ---------------- R0-B: electromagnetic memory ----------------
+    ("PIN-R0-B1", "prior-art", "minor", "Every proposal and any measurement of electromagnetic memory",
+     "List every published proposal to measure electromagnetic memory, with apparatus and stated signal size, and any reported measurement.",
+     "PIN-R0-B1, PIN-R0-B2, PIN-R0-B3 and their citing papers.",
+     "prior-art",
+     "Each entry links to its paper; an empty search for measurements is documented with the queries used."),
+    ("PIN-R0-B3", "reproduction", "minor", "Reproduce the kick formula for a simple source",
+     "Re-derive the residual velocity (kick) given to a test charge for the simplest source treated in PIN-R0-B3, and evaluate it numerically for one example.",
+     "PIN-R0-B3.",
+     "non-reproduction or survives-test",
+     "Derivation and a script with one worked number."),
+    ("PIN-R0-B1", "experiment", "major", "A signal number for the pulsed-antenna scheme",
+     "For the scheme in PIN-R0-B1, compute the expected kick for one named, commercially available pulsed microwave source and one antenna geometry. Give the number with units.",
+     "PIN-R0-B1; manufacturer data sheet for the source you choose.",
+     "experiment-proposal",
+     "Signal number, derivation, and the data sheet link."),
+    ("PIN-R0-B1", "experiment", "major", "A noise budget for the pulsed-antenna scheme",
+     "For one named, existing receiver or charge-detection method, compute the noise floor over the measurement window of the PIN-R0-B1 scheme and the measuring time needed for a signal-to-noise ratio of 5.",
+     "PIN-R0-B1; result of the signal-number task if available.",
+     "experiment-proposal",
+     "Noise sources are itemised with numbers and references."),
+    ("PIN-R0-B2", "experiment", "major", "Signal size for the superconducting scheme",
+     "For the detection setup suggested in PIN-R0-B2, estimate the observable (phase or charge flow) for one realistic source and compare with the sensitivity of an existing device.",
+     "PIN-R0-B2.",
+     "experiment-proposal",
+     "Observable, number, device and reference."),
+    # ---------------- R0-C: cosmic topology ----------------
+    ("PIN-R0-C2", "prior-art", "minor", "Which quotients of the 3-sphere are already constrained",
+     "List the quotients of the 3-sphere for which observational limits have been published, with the method and the limit.",
+     "PIN-R0-C1, PIN-R0-C2, PIN-R0-C3 and references therein.",
+     "prior-art",
+     "A table of manifold, method, limit and reference."),
+    ("PIN-R0-C3", "prior-art", "minor", "What public code exists for cosmic-topology searches",
+     "Locate publicly released software for eigenmodes and correlation matrices on non-trivial topologies. State what each computes and for which manifolds.",
+     "PIN-R0-C1, PIN-R0-C3.",
+     "prior-art",
+     "Repository links with a one-line description each."),
+    ("PIN-R0-C2", "reproduction", "minor", "Laplacian spectrum of the Poincaré dodecahedral space",
+     "Compute the eigenvalues and multiplicities of the scalar Laplacian on S^3/I* for wavenumbers k up to 60, and check them against a published table.",
+     "Any published spectrum of spherical space forms; cite it.",
+     "non-reproduction or survives-test",
+     "Script, output table and the reference compared against."),
+]
+
+
+def render(num, spec):
+    pin, lane, ceiling, title, scope, inputs, deliverable, done = spec
+    return f"""---
+id: TASK-{num:04d}
+baseline: R0
+pin: {pin}
+lane: {lane}
+weight_ceiling: {ceiling}
+lease_hours: 48
+title: {title}
+---
+
+## Scope
+
+{scope}
+
+## Inputs
+
+{inputs}
+
+## Deliverable
+
+One finding of type: {deliverable}.
+
+## Done when
+
+{done}
+
+## How to take this task
+
+Read `protocol.txt`. Comment `/claim` on this task's issue.
+"""
+
+
+def main():
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tasks")
+    os.makedirs(out, exist_ok=True)
+    for i, spec in enumerate(TASKS, start=1):
+        with open(os.path.join(out, f"TASK-{i:04d}.md"), "w", encoding="utf-8") as fh:
+            fh.write(render(i, spec))
+    print(f"wrote {len(TASKS)} tasks")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

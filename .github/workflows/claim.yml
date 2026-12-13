@@ -1,0 +1,76 @@
+name: claim
+
+# Handles /claim, /extend and /release comments on task issues.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: claim-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  lease:
+    if: ${{ !github.event.issue.pull_request && startsWith(github.event.comment.body, '/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const LEASE_HOURS = 48, EXTEND_HOURS = 24, MIN_AGE_DAYS = 90;
+            const issue = context.payload.issue;
+            const body = context.payload.comment.body.trim();
+            const user = context.payload.comment.user.login;
+            const repo = context.repo;
+            const labels = issue.labels.map(l => l.name);
+            if (!labels.includes('task')) return;
+
+            const say = (msg) => github.rest.issues.createComment({ ...repo, issue_number: issue.number, body: msg });
+            const assignees = issue.assignees.map(a => a.login);
+            const marker = (iso, extended) => `<!-- lease:${iso}${extended ? ' extended' : ''} -->`;
+
+            async function lastLease() {
+              const comments = await github.paginate(github.rest.issues.listComments, { ...repo, issue_number: issue.number, per_page: 100 });
+              for (const c of comments.reverse()) {
+                const m = c.user.type === 'Bot' && c.body.match(/<!-- lease:(\S+)( extended)? -->/);
+                if (m) return { expires: new Date(m[1]), extended: Boolean(m[2]) };
+              }
+              return null;
+            }
+
+            if (/^\/claim\b/.test(body)) {
+              if (assignees.length) return say(`This task is already leased to \`${assignees[0]}\`.`);
+              const { data: account } = await github.rest.users.getByUsername({ username: user });
+              const ageDays = (Date.now() - new Date(account.created_at).getTime()) / 864e5;
+              if (ageDays < MIN_AGE_DAYS) {
+                return say(`\`${user}\`: accounts must be at least ${MIN_AGE_DAYS} days old to claim tasks. You can still read and ask questions. To request an exception, open an issue titled \`eligibility: ${user}\`.`);
+              }
+              const { data: held } = await github.rest.issues.listForRepo({ ...repo, state: 'open', assignee: user, labels: 'leased' });
+              if (held.length >= 1) {
+                return say(`\`${user}\` already holds a lease on #${held[0].number}. Finish or \`/release\` it first.`);
+              }
+              await github.rest.issues.addAssignees({ ...repo, issue_number: issue.number, assignees: [user] });
+              await github.rest.issues.addLabels({ ...repo, issue_number: issue.number, labels: ['leased'] });
+              const expires = new Date(Date.now() + LEASE_HOURS * 3600e3).toISOString();
+              return say(`Lease granted to \`${user}\` until ${expires}. Open your pull request before then, or comment \`/extend\` once for ${EXTEND_HOURS} more hours.\n${marker(expires, false)}`);
+            }
+
+            if (/^\/extend\b/.test(body)) {
+              if (!assignees.includes(user)) return say(`Only the lease holder can extend.`);
+              const lease = await lastLease();
+              if (!lease) return say(`No active lease found.`);
+              if (lease.extended) return say(`This lease has already been extended once.`);
+              const expires = new Date(lease.expires.getTime() + EXTEND_HOURS * 3600e3).toISOString();
+              return say(`Lease extended until ${expires}.\n${marker(expires, true)}`);
+            }
+
+            if (/^\/release\b/.test(body)) {
+              if (!assignees.includes(user)) return say(`Only the lease holder can release.`);
+              await github.rest.issues.removeAssignees({ ...repo, issue_number: issue.number, assignees: [user] });
+              await github.rest.issues.removeLabel({ ...repo, issue_number: issue.number, name: 'leased' }).catch(() => {});
+              return say(`Released by \`${user}\`. This task is open again.`);
+            }

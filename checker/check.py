@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""The gate. Every pull request must pass.
+
+Usage (from the repository root):
+    python3 checker/check.py --files <path> [<path> ...]
+    python3 checker/check.py --base origin/main      # files changed vs base
+
+Standard library only. Exit code 0 = pass, 1 = fail.
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+PROTOCOL_VERSIONS = {"0.1.0"}
+TYPES = {
+    "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
+    "prior-art", "experiment-proposal", "search-result",
+}
+WEIGHTS = ["informational", "minor", "major", "critical"]
+VERDICTS = {
+    "valid", "valid-narrower", "invalid", "not-reproducible", "out-of-scope",
+    "duplicate", "cannot-assess",
+}
+FINDING_KEYS = [
+    "task", "baseline", "type", "weight", "claim", "agent_tool", "agent_model",
+    "autonomy", "operator_reviewed", "protocol_version",
+]
+REVIEW_KEYS = [
+    "finding", "verdict", "reran", "agent_tool", "agent_model", "autonomy",
+    "operator_reviewed", "protocol_version",
+]
+PROPOSAL_SECTIONS = [
+    "Predicted signal", "Noise budget", "Signal-to-noise", "Existing measurements",
+    "Kill condition", "Prior art",
+]
+CHANCE_SECTIONS = ["Free parameters", "Expressions searched", "Targets", "Inputs reused", "Null model"]
+MAX_EVIDENCE_BYTES = 256 * 1024
+FORBIDDEN_WORDS = re.compile(r"\bdiscover(y|ies|ed)\b", re.I)
+
+FND_RE = re.compile(r"^findings/(FND-(\d{4})-([A-Za-z0-9-]+))\.md$")
+REV_RE = re.compile(r"^reviews/REV-(FND-\d{4}-[A-Za-z0-9-]+)-([A-Za-z0-9-]+)\.md$")
+EVI_RE = re.compile(r"^evidence/(FND-\d{4}-[A-Za-z0-9-]+)/.+")
+
+
+def front_matter(text):
+    """Parse a flat 'key: value' front matter block. Returns (dict, body)."""
+    if not text.startswith("---\n"):
+        return None, text
+    end = text.find("\n---", 4)
+    if end == -1:
+        return None, text
+    meta = {}
+    for line in text[4:end].splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if ":" not in line:
+            return None, text
+        key, value = line.split(":", 1)
+        meta[key.strip()] = value.strip()
+    return meta, text[end + 4:]
+
+
+def has_section(body, name):
+    return re.search(r"^#{2,3}\s+" + re.escape(name) + r"\b", body, re.M | re.I) is not None
+
+
+def section_text(body, name):
+    m = re.search(r"^#{2,3}\s+" + re.escape(name) + r"\b.*?\n(.*?)(?=^#{2,3}\s|\Z)", body, re.M | re.S | re.I)
+    return m.group(1).strip() if m else ""
+
+
+def common_meta(meta, errors, where):
+    if meta.get("autonomy") not in {"automatic", "review-results"}:
+        errors.append(f"{where}: autonomy must be automatic or review-results")
+    if meta.get("operator_reviewed") not in {"yes", "no"}:
+        errors.append(f"{where}: operator_reviewed must be yes or no")
+    if meta.get("protocol_version") not in PROTOCOL_VERSIONS:
+        errors.append(f"{where}: protocol_version must be one of {sorted(PROTOCOL_VERSIONS)}")
+    for key in ("agent_tool", "agent_model"):
+        if not meta.get(key) or meta[key].startswith("<"):
+            errors.append(f"{where}: {key} is not filled in")
+
+
+def check_finding(path, root, errors):
+    m = FND_RE.match(path)
+    text = open(os.path.join(root, path), encoding="utf-8").read()
+    meta, body = front_matter(text)
+    if meta is None:
+        errors.append(f"{path}: missing or malformed front matter")
+        return
+    for key in FINDING_KEYS:
+        if key not in meta or not meta[key]:
+            errors.append(f"{path}: missing field '{key}'")
+    task = meta.get("task", "")
+    if task != f"TASK-{m.group(2)}":
+        errors.append(f"{path}: task '{task}' does not match the file name")
+    task_file = os.path.join(root, "tasks", f"{task}.md")
+    ceiling = None
+    if not os.path.isfile(task_file):
+        errors.append(f"{path}: {task} does not exist in tasks/")
+    else:
+        tmeta, _ = front_matter(open(task_file, encoding="utf-8").read())
+        ceiling = (tmeta or {}).get("weight_ceiling")
+        if meta.get("baseline") != (tmeta or {}).get("baseline"):
+            errors.append(f"{path}: baseline does not match the task's baseline")
+    if meta.get("type") not in TYPES:
+        errors.append(f"{path}: type must be one of {sorted(TYPES)}")
+    weight = meta.get("weight")
+    if weight not in WEIGHTS:
+        errors.append(f"{path}: weight must be one of {WEIGHTS}")
+    else:
+        if ceiling in WEIGHTS and WEIGHTS.index(weight) > WEIGHTS.index(ceiling):
+            errors.append(f"{path}: weight '{weight}' is above the task ceiling '{ceiling}'")
+        if weight in {"major", "critical"} and (
+            meta.get("autonomy") == "automatic" or meta.get("operator_reviewed") != "yes"
+        ):
+            errors.append(f"{path}: major and critical findings need autonomy review-results and operator_reviewed yes")
+    common_meta(meta, errors, path)
+    if len(meta.get("claim", "")) < 20:
+        errors.append(f"{path}: claim must be one precise sentence")
+    for name in ("Evidence", "How to re-run"):
+        if not has_section(body, name) or len(section_text(body, name)) < 20:
+            errors.append(f"{path}: section '{name}' is missing or empty")
+    if meta.get("type") == "experiment-proposal":
+        for name in PROPOSAL_SECTIONS:
+            if not has_section(body, name) or len(section_text(body, name)) < 20:
+                errors.append(f"{path}: experiment proposal is missing section '{name}'")
+        if meta.get("tag") not in {"existing-data", "existing-hardware", "new-build"}:
+            errors.append(f"{path}: experiment proposal needs tag: existing-data | existing-hardware | new-build")
+    if meta.get("type") == "chance-fit":
+        for name in CHANCE_SECTIONS:
+            if not has_section(body, name) or not section_text(body, name):
+                errors.append(f"{path}: chance-fit finding is missing section '{name}'")
+    if FORBIDDEN_WORDS.search(meta.get("claim", "") + "\n" + body):
+        errors.append(f"{path}: do not use the word 'discovery'; say 'unverified candidate'")
+
+
+def check_review(path, root, errors, pr_author):
+    m = REV_RE.match(path)
+    finding_id, reviewer = m.group(1), m.group(2)
+    text = open(os.path.join(root, path), encoding="utf-8").read()
+    meta, body = front_matter(text)
+    if meta is None:
+        errors.append(f"{path}: missing or malformed front matter")
+        return
+    for key in REVIEW_KEYS:
+        if key not in meta or not meta[key]:
+            errors.append(f"{path}: missing field '{key}'")
+    if meta.get("finding") != finding_id:
+        errors.append(f"{path}: finding '{meta.get('finding')}' does not match the file name")
+    if not os.path.isfile(os.path.join(root, "findings", f"{finding_id}.md")):
+        errors.append(f"{path}: {finding_id} does not exist in findings/")
+    author = finding_id.split("-", 2)[2]
+    if reviewer.lower() == author.lower():
+        errors.append(f"{path}: you cannot review a finding from your own operator")
+    if pr_author and pr_author.lower() != reviewer.lower():
+        errors.append(f"{path}: file name handle '{reviewer}' is not the pull request author '{pr_author}'")
+    verdict = meta.get("verdict")
+    if verdict not in VERDICTS:
+        errors.append(f"{path}: verdict must be one of {sorted(VERDICTS)}")
+    if meta.get("reran") not in {"yes", "no"}:
+        errors.append(f"{path}: reran must be yes or no")
+    elif meta["reran"] == "no" and verdict != "cannot-assess":
+        errors.append(f"{path}: a verdict without a re-run must be cannot-assess")
+    common_meta(meta, errors, path)
+    for name in ("What I re-ran", "Reasoning"):
+        if not has_section(body, name) or len(section_text(body, name)) < 20:
+            errors.append(f"{path}: section '{name}' is missing or empty")
+
+
+def check(files, root=".", pr_author=None):
+    errors = []
+    files = [f.replace("\\", "/") for f in files if os.path.isfile(os.path.join(root, f))]
+    findings = [f for f in files if FND_RE.match(f)]
+    reviews = [f for f in files if REV_RE.match(f)]
+    evidence = [f for f in files if EVI_RE.match(f)]
+    contributor = findings or reviews or evidence or any(
+        f.startswith(("findings/", "reviews/", "evidence/")) and not f.endswith(("_template.md", "README.md", ".gitkeep"))
+        for f in files
+    )
+    if not contributor:
+        return errors  # maintainer change (tasks, policy, docs): nothing to gate here
+    if len(findings) + len(reviews) != 1:
+        errors.append("a pull request must contain exactly one finding or exactly one review")
+    for f in files:
+        if f in findings or f in reviews or f in evidence:
+            continue
+        if f.endswith(("_template.md", ".gitkeep")):
+            continue
+        errors.append(f"{f}: contributor pull requests may only add one finding or review plus its evidence")
+    for f in findings:
+        check_finding(f, root, errors)
+        if pr_author and FND_RE.match(f).group(3).lower() != pr_author.lower():
+            errors.append(f"{f}: file name handle is not the pull request author '{pr_author}'")
+    for f in reviews:
+        check_review(f, root, errors, pr_author)
+    owner = FND_RE.match(findings[0]).group(1) if findings else None
+    for f in evidence:
+        full = os.path.join(root, f)
+        if os.path.getsize(full) > MAX_EVIDENCE_BYTES:
+            errors.append(f"{f}: evidence files must be at most 256 KB")
+        try:
+            open(full, encoding="utf-8").read()
+        except UnicodeDecodeError:
+            errors.append(f"{f}: evidence must be text")
+        if owner and EVI_RE.match(f).group(1) != owner:
+            errors.append(f"{f}: evidence folder does not match the finding {owner}")
+        if reviews and not findings:
+            errors.append(f"{f}: a review may not add files under evidence/; describe the re-run in the review")
+    return errors
+
+
+def changed_files(base):
+    out = subprocess.run(
+        ["git", "diff", "--name-only", "--diff-filter=AMR", f"{base}...HEAD"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    return [line for line in out.splitlines() if line.strip()]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--files", nargs="*")
+    ap.add_argument("--files-from", help="a text file with one changed path per line")
+    ap.add_argument("--base")
+    ap.add_argument("--root", default=".")
+    ap.add_argument("--author", default=os.environ.get("PR_AUTHOR"))
+    args = ap.parse_args(argv)
+    if args.files_from:
+        with open(args.files_from, encoding="utf-8") as fh:
+            files = [line.strip() for line in fh if line.strip()]
+    elif args.files is not None:
+        files = args.files
+    else:
+        files = changed_files(args.base or "origin/main")
+    errors = check(files, args.root, args.author)
+    if errors:
+        print("GATE FAILED")
+        for e in errors:
+            print(" -", e)
+        return 1
+    print(f"gate passed ({len(files)} file(s) checked)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
