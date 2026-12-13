@@ -55,21 +55,27 @@ def fetch(meta, dest, opener=None):
     req = urllib.request.Request(meta["url"], headers={"User-Agent": "open-review-gate"})
     digest, got = hashlib.sha256(), 0
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    with opener.open(req, timeout=120) as resp, open(dest, "wb") as fh:
-        while True:
-            block = resp.read(CHUNK)
-            if not block:
-                break
-            got += len(block)
-            if got > want:
-                raise ValueError(f"the file is larger than the {want} bytes the pin declares")
-            digest.update(block)
-            fh.write(block)
-    if got != want:
-        raise ValueError(f"the file is {got} bytes; the pin declares {want}")
-    if digest.hexdigest() != meta["sha256"]:
-        raise ValueError(f"sha256 is {digest.hexdigest()}; the pin declares {meta['sha256']}")
-    os.chmod(dest, 0o444)
+    part = dest + ".part"
+    try:
+        with opener.open(req, timeout=120) as resp, open(part, "wb") as fh:
+            while True:
+                block = resp.read(CHUNK)
+                if not block:
+                    break
+                got += len(block)
+                if got > want:
+                    raise ValueError(f"the file is larger than the {want} bytes the pin declares")
+                digest.update(block)
+                fh.write(block)
+        if got != want:
+            raise ValueError(f"the file is {got} bytes; the pin declares {want}")
+        if digest.hexdigest() != meta["sha256"]:
+            raise ValueError(f"sha256 is {digest.hexdigest()}; the pin declares {meta['sha256']}")
+        os.chmod(part, 0o444)
+        os.replace(part, dest)          # only a file that matched its pin ever appears under its name
+    finally:
+        if os.path.exists(part):
+            os.remove(part)
     return got
 
 

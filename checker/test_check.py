@@ -408,6 +408,8 @@ protocol_version: 0.8.0
         dest = os.path.join(self.root, "out", "sn.dat")
         self.assertEqual(fetch_data.fetch(meta, dest, Opener()), len(body))
         self.assertEqual(open(dest, "rb").read(), body)
+        self.assertEqual(fetch_data.fetch(meta, dest, Opener()), len(body))          # fetching twice is fine
+        self.assertEqual(os.listdir(os.path.dirname(dest)), ["sn.dat"])              # and leaves nothing behind
         for bad in (dict(sha256="b" * 64), dict(bytes=str(len(body) - 1)), dict(bytes=str(len(body) + 1)), dict(url="https://evil.example/x")):
             with self.assertRaises(ValueError):
                 fetch_data.fetch(dict(meta, **bad), dest, Opener())
