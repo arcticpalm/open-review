@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for scripts/build_board.py.  Run:  python3 -m unittest scripts/test_build_board.py"""
 import os
+from pathlib import Path
 import sys
 import tempfile
 import unittest
@@ -26,7 +27,7 @@ class BoardTest(unittest.TestCase):
     def w(self, path, text):
         full = os.path.join(self.root, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
-        open(full, "w", encoding="utf-8").write(text)
+        Path(full).write_text(text, encoding="utf-8")
 
     def test_empty_repository(self):
         b = build_board.build(self.root)
@@ -72,7 +73,7 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(ops["carol-d"]["refuted"], 1)
 
     def test_points_match_policy(self):
-        policy = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "policy", "policy.yml")).read()
+        policy = Path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "policy", "policy.yml")).read_text(encoding="utf-8")
         self.assertIn("accepted: {informational: 1, minor: 3, major: 10, critical: 30}", policy)
         self.assertIn("review_counted: 3", policy)
         self.assertIn("refuted_finding: -2", policy)

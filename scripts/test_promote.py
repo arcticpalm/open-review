@@ -64,6 +64,7 @@ class PromoteTest(unittest.TestCase):
         meta = check.task_front_matters(self.root)["TASK-0060"]
         self.assertEqual((meta["baseline"], meta["pin"], meta["proposed_by"], meta["proposal"], meta["lease_hours"]),
                          ("LEDGER", "LEDGER-0003", "alice", "PROP-hubble--alice", "6"))
+        self.assertEqual(meta["deliverable"], "survives-test or data-conflict")
         text = made[0][1]
         for part in ("## Scope", "## Inputs", "## Deliverable", "One finding of type: survives-test or data-conflict.", "## Done when", "/claim"):
             self.assertIn(part, text)

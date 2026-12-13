@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for the gate.  Run:  python3 -m unittest checker/test_check.py -v"""
 import os
+from pathlib import Path
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,7 @@ id: TASK-0001
 baseline: R0
 pin: PIN-R0-A1
 lane: reproduction
+deliverable: survives-test, experiment-proposal or chance-fit
 weight_ceiling: minor
 lease_hours: 48
 title: t
@@ -199,8 +201,8 @@ A script prints the tension and the finding says whether the ledger's size holds
     def test_placeholder_model_fails(self):
         f = self.finding()
         full = os.path.join(self.root, f)
-        text = open(full).read().replace("agent_model: some-model", "agent_model: <the model>")
-        open(full, "w").write(text)
+        text = Path(full).read_text(encoding="utf-8").replace("agent_model: some-model", "agent_model: <the model>")
+        Path(full).write_text(text, encoding="utf-8")
         self.assertTrue(any("agent_model" in x for x in self.run_gate([f])))
 
     def test_extra_file_fails(self):
@@ -235,7 +237,9 @@ A script prints the tension and the finding says whether the ledger's size holds
     }
 
     def frontier(self, kind, **kw):
-        self.write("tasks/TASK-0001.md", TASK.replace("weight_ceiling: minor", "weight_ceiling: critical"))
+        task = TASK.replace("lane: reproduction", "lane: frontier")
+        task = task.replace("survives-test, experiment-proposal or chance-fit", "conjecture or new-result")
+        self.write("tasks/TASK-0001.md", task.replace("weight_ceiling: minor", "weight_ceiling: critical"))
         self.write("evidence/FND-0001-alice/run.py", "print(1)\n")
         self.write("evidence/FND-0001-alice/expected.txt", "1\n")
         args = dict(type=kind, weight="critical", sections=self.FRONTIER[kind],
@@ -259,7 +263,7 @@ A script prints the tension and the finding says whether the ledger's size holds
 
     def test_either_heading_for_how_to_run(self):
         f = self.finding()
-        text = open(os.path.join(self.root, f)).read().replace("## How to re-run", "## How to run it")
+        text = Path(self.root, f).read_text(encoding="utf-8").replace("## How to re-run", "## How to run it")
         self.write(f, text)
         self.assertEqual(self.run_gate([f]), [])
         self.assertEqual(self.run_gate([self.proposal(lane="frontier", ceiling="critical", deliverable="conjecture or new-result")]), [])
@@ -346,7 +350,7 @@ protocol_version: 0.8.0
         self.assertEqual(self.run_gate([p]), [])
         e = self.write("evidence/FND-0001-alice/run.py", "print(1)\n")
         x = self.write("evidence/FND-0001-alice/expected.txt", "1\n")
-        f = self.finding(extra="rerun: evidence/FND-0001-alice/run.py\nexpected: evidence/FND-0001-alice/expected.txt\ndatasets: sn-distances\n")
+        f = self.finding(extra="rerun: evidence/FND-0001-alice/run.py\nexpected: evidence/FND-0001-alice/expected.txt\ndatasets: sn-distances\ndataset_hashes: sn-distances=" + "a" * 64 + "\n")
         self.assertEqual(self.run_gate([f, e, x, p]), [])
         self.assertEqual(check.rerun_datasets([f], self.root), ["sn-distances"])
 
@@ -392,7 +396,7 @@ protocol_version: 0.8.0
         self.assertEqual(cmp("omega = 0.333\n", "omega = 0.334\n"), 1)
         self.assertEqual(cmp("rows 1701\n", "rows 1702\n"), 1)                # whole numbers are exact
         self.assertEqual(cmp("rows 33284960\n", "rows 33284961\n"), 1)
-        self.assertEqual(cmp("x = 1e-16\n", "x = -3e-17\n"), 0)               # both are zero
+        self.assertEqual(cmp("x = 1e-16\n", "x = -3e-17\n"), 1)               # physically distinct
         self.assertEqual(cmp("mass 80.36 GeV\n", "mass 80.36 MeV\n"), 1)      # text is exact
         self.assertEqual(cmp("a 1\n", "a 1\nb 2\n"), 1)
 
@@ -407,7 +411,7 @@ protocol_version: 0.8.0
         meta = check.flat_yaml(self.PIN.format(sha=hashlib.sha256(body).hexdigest(), n=len(body)))
         dest = os.path.join(self.root, "out", "sn.dat")
         self.assertEqual(fetch_data.fetch(meta, dest, Opener()), len(body))
-        self.assertEqual(open(dest, "rb").read(), body)
+        self.assertEqual(Path(dest).read_bytes(), body)
         self.assertEqual(fetch_data.fetch(meta, dest, Opener()), len(body))          # fetching twice is fine
         self.assertEqual(os.listdir(os.path.dirname(dest)), ["sn.dat"])              # and leaves nothing behind
         for bad in (dict(sha256="b" * 64), dict(bytes=str(len(body) - 1)), dict(bytes=str(len(body) + 1)), dict(url="https://evil.example/x")):
@@ -425,7 +429,7 @@ protocol_version: 0.8.0
         self.assertTrue(any("placeholder" in x for x in self.run_gate([r], author="bob")))
 
     def test_review_by_hyphenated_handle(self):
-        self.write("findings/FND-0001-some-user.md", open(os.path.join(self.root, self.finding())).read())
+        self.write("findings/FND-0001-some-user.md", Path(self.root, self.finding()).read_text(encoding="utf-8"))
         text = REVIEW.format(verdict="valid", reran="yes").replace("finding: FND-0001-alice", "finding: FND-0001-some-user")
         r = self.write("reviews/REV-FND-0001-some-user--test-reviewer.md", text)
         self.assertEqual(self.run_gate([r], author="test-reviewer"), [])
@@ -451,7 +455,7 @@ protocol_version: 0.8.0
 
     def test_two_findings_fail(self):
         f = self.finding()
-        g = self.write("findings/FND-0001-bob.md", open(os.path.join(self.root, f)).read())
+        g = self.write("findings/FND-0001-bob.md", Path(self.root, f).read_text(encoding="utf-8"))
         self.assertTrue(any("exactly one" in x for x in self.run_gate([f, g])))
 
     def test_rerun_passes_when_both_files_present(self):
@@ -488,6 +492,50 @@ protocol_version: 0.8.0
         g = self.write("policy/policy.yml", "x: 1\n")
         self.assertEqual(self.run_gate([g], author="maintainer"), [])
 
+
+    def test_review_alias_rejected_even_on_case_insensitive_hosts(self):
+        from unittest.mock import patch
+        self.finding()
+        r = self.write("reviews/REV-FND-0001-alice--bob.md", REVIEW.format(verdict="valid", reran="yes"))
+        with patch("os.listdir", return_value=[os.path.basename(r), os.path.basename(r).replace("bob", "Bob")]):
+            self.assertTrue(any("duplicate reviewer" in e for e in self.run_gate([r], "Bob")))
+
+    def test_frontier_requires_the_task_deliverable(self):
+        tasks = Path(__file__).resolve().parents[1] / "tasks"
+        for number, kind in (("0060", "survives-test"), ("0083", "new-result")):
+            self.write(f"tasks/TASK-{number}.md", (tasks / f"TASK-{number}.md").read_text())
+            text = Path(self.root, self.finding(type=kind, weight="critical")).read_text()
+            f = self.write(f"findings/FND-{number}-alice.md",
+                           text.replace("TASK-0001", "TASK-" + number).replace("baseline: R0", "baseline: LEDGER"))
+            self.assertTrue(any("requires one of" in e for e in self.run_gate([f])))
+        self.assertTrue(any("frontier proposals" in e for e in self.run_gate([self.proposal(lane="frontier")])))
+
+    def test_registry_and_finding_refuse_ambiguous_or_changed_inputs(self):
+        import contextlib, io
+        self.pin()
+        self.write("evidence/FND-0001-alice/run.py", "print(1)")
+        self.write("evidence/FND-0001-alice/expected.txt", "1")
+        extra = "rerun: evidence/FND-0001-alice/run.py\nexpected: evidence/FND-0001-alice/expected.txt\ndatasets: sn-distances\n"
+        f = self.finding(extra=extra)
+        self.assertTrue(any("dataset_hashes" in e for e in self.run_gate([f])))
+        with contextlib.redirect_stdout(io.StringIO()) as stdout:
+            self.assertEqual(check.main(["--root", self.root, "--print-lock", f]), 0)
+        self.finding(extra=extra + stdout.getvalue())
+        self.assertEqual(self.run_gate([f]), [])
+        self.pin(sha="b" * 64)
+        self.assertTrue(any("dataset_hashes" in e for e in self.run_gate([f])))
+        self.pin(name="datasets/sn-distances--bob.yml")
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            check.dataset_registry(self.root)
+        self.assertTrue(any("ambiguous" in e for e in self.run_gate([f])))
+
+    def test_tolerance_is_relative_at_any_scale(self):
+        for exponent in (-400, -47, -2, 0, 47, 400):
+            expected = [f"V = 1.63828462e{exponent}"]
+            self.assertFalse(check.outputs_match(["V = 0.0"], expected))
+            self.assertFalse(check.outputs_match([f"V = -1.63828462e{exponent}"], expected))
+            self.assertTrue(check.outputs_match([f"V = 1.63828463e{exponent}"], expected))
+        self.assertFalse(check.outputs_match(["#"], ["42"]))
 
 if __name__ == "__main__":
     unittest.main()

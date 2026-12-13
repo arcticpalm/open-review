@@ -1,0 +1,43 @@
+.jump, .desk-title, .filters, .desk-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px }
+.jump a { color:var(--paper); text-decoration:none }
+.jump a:hover { text-decoration:underline }
+#explore { margin-top:48px; scroll-margin-top:20px; border-top:1px solid var(--rule); padding-top:24px }
+.desk-title { justify-content:space-between; margin-bottom:16px }
+.desk-title h2, #brief h3 { margin:0; font-weight:650; font-stretch:87.5%; line-height:1.15 }
+.desk-title h2 { font-size:clamp(1.6rem, 3vw, 2.2rem) }
+#count, #brief p, .match small, #brief small, #brief summary { color:var(--quiet) }
+.filters { gap:10px; margin-bottom:18px }
+.filters input, .filters select { background:var(--deep); border:1px solid var(--rule); border-radius:5px; color:var(--paper); padding:10px; font:inherit; min-width:0; color-scheme:dark }
+.filters input { flex:1 1 260px }
+.filters input::placeholder { color:var(--quiet) }
+.filters select { flex:0 1 auto }
+.filters .ghost { padding:8px }
+.desk-grid { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); gap:18px; align-items:start }
+#matches { max-height:560px; overflow:auto; overscroll-behavior:contain; scrollbar-color:var(--beam) var(--void) }
+.match { padding:14px 15px; font:inherit; display:block; width:100%; cursor:pointer; text-align:left; color:var(--paper); background:none; border:0; border-left:3px solid transparent; border-bottom:1px solid var(--rule); line-height:1.25; overflow-wrap:anywhere }
+.match:hover, .match[aria-pressed=true] { background:var(--deep) }
+.match:focus-visible { outline-offset:-3px }
+.match[aria-pressed=true] { border-left-color:var(--sun) }
+.match small, #brief small { display:block; font-size:.8125rem; margin-bottom:6px; font-variant-numeric:tabular-nums; letter-spacing:.03em }
+.match[aria-pressed=true] small, #brief small { color:var(--sun) }
+#brief { background:var(--deep); padding:clamp(16px, 3vw, 30px); border-radius:6px; overflow-wrap:anywhere; scroll-margin-top:12px }
+#brief h3 { font-size:clamp(1.4rem, 2.5vw, 1.9rem); margin:10px 0 }
+#brief h4 { margin:18px 0 4px; font-size:1rem }
+#brief p { margin:5px 0 12px }
+#brief .desk-actions { gap:10px 16px; margin-top:16px; font-size:.9375rem }
+#brief details { border-top:1px solid var(--rule); padding:14px 0 0; margin-top:18px }
+#brief summary { cursor:pointer }
+#brief code { display:block; font-size:.8125rem; padding:12px; background:var(--void); margin:8px 0; border-radius:4px; user-select:all }
+#brief .record { border-top:1px solid var(--rule); margin-top:20px; padding-top:18px }
+#brief .record h4 { margin:0 0 8px }
+#brief .record a { display:inline-block; margin:0 12px 6px 0 }
+#queue td.needs { white-space:normal; width:29%; min-width:8em }
+#queue td { overflow-wrap:anywhere }
+@media(max-width:700px) {
+  .top { flex-wrap:wrap }
+  .jump { order:3; width:100% }
+  .desk-grid { grid-template-columns:minmax(0,1fr) }
+  #matches { max-height:220px }
+  .filters input { flex-basis:100% }
+  .filters select { flex:1 1 30%; width:0 }
+}

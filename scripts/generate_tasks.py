@@ -344,6 +344,7 @@ id: TASK-{num:04d}
 baseline: {baseline}
 pin: {pin}
 lane: {lane}
+deliverable: {deliverable}
 weight_ceiling: {ceiling}
 lease_hours: 6
 title: {title}

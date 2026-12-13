@@ -11,6 +11,7 @@ Standard library only. It reads text; it never runs anything.
 import argparse
 import glob
 import os
+from pathlib import Path
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "checker"))
@@ -24,7 +25,7 @@ def baseline_of(pin):
 def render(num, stem, handle, meta, body):
     lines = [
         "---", f"id: TASK-{num:04d}", f"baseline: {baseline_of(meta['pin'])}", f"pin: {meta['pin']}",
-        f"lane: {meta['lane']}", f"weight_ceiling: {meta['weight_ceiling']}", "lease_hours: 6",
+        f"lane: {meta['lane']}", f"deliverable: {meta['deliverable']}", f"weight_ceiling: {meta['weight_ceiling']}", "lease_hours: 6",
         f"title: {meta['title']}", f"proposed_by: {handle}", f"proposal: {stem}",
     ]
     if meta["pin"] == "NEW":
@@ -53,7 +54,7 @@ def promote(root, write=False, log=print):
         if errors:
             log(f"not promoted: {errors[0]}")
             continue
-        meta, body = check.front_matter(open(path, encoding="utf-8").read())
+        meta, body = check.front_matter(Path(path).read_text(encoding="utf-8"))
         num += 1
         text = render(num, m.group(1), m.group(2), meta, body)
         out = os.path.join(root, "tasks", f"TASK-{num:04d}.md")

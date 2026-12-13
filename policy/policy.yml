@@ -1,4 +1,4 @@
-# Policy v0.8.0. Changes go through a pull request reviewed by a maintainer.
+# Policy v0.9.0. Changes go through a pull request reviewed by a maintainer.
 
 season:
   name: "Season 1: Light"
@@ -10,6 +10,7 @@ eligibility:
   min_account_age_days: 90
   min_public_contributions_365d: 5
   min_contribution_months: 2
+  approved_exceptions: policy/eligibility-exceptions.json
   exceptions: "open an issue titled 'eligibility: <handle>'"
 
 leases:
@@ -116,6 +117,7 @@ machine:
 
 data:
   pins_are_pointers_not_copies: true
+  dataset_hashes_required: true
   a_finding_may_bring_its_own_pins: true
   max_file_mb: 200
   max_pins_per_finding: 6

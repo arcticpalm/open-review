@@ -9,11 +9,12 @@ Standard library only. Exit code 0 = pass, 1 = fail.
 """
 import argparse
 import os
+from pathlib import Path
 import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
@@ -126,9 +127,16 @@ def common_meta(meta, errors, where):
             errors.append(f"{where}: {key} is not filled in")
 
 
+FRONTIER_TYPES = {"conjecture", "new-result"}
+
+
+def deliverables(value):
+    return [t.strip() for t in re.split(r",|\bor\b", value or "") if t.strip()]
+
+
 def check_finding(path, root, errors):
     m = FND_RE.match(path)
-    text = open(os.path.join(root, path), encoding="utf-8").read()
+    text = Path(root, path).read_text(encoding="utf-8")
     meta, body = front_matter(text)
     if meta is None:
         errors.append(f"{path}: missing or malformed front matter")
@@ -144,8 +152,16 @@ def check_finding(path, root, errors):
     if not os.path.isfile(task_file):
         errors.append(f"{path}: {task} does not exist in tasks/")
     else:
-        tmeta, _ = front_matter(open(task_file, encoding="utf-8").read())
-        ceiling = (tmeta or {}).get("weight_ceiling")
+        tmeta, _ = front_matter(Path(task_file).read_text(encoding="utf-8"))
+        tmeta = tmeta or {}
+        ceiling = tmeta.get("weight_ceiling")
+        wanted = deliverables(tmeta.get("deliverable"))
+        if not wanted or meta.get("type") not in wanted:
+            errors.append(f"{path}: {task} requires one of {wanted}")
+        if tmeta.get("lane") == "frontier" and meta.get("type") not in FRONTIER_TYPES:
+            errors.append(f"{path}: frontier tasks require a conjecture or new-result with a machine run")
+        if meta.get("weight") == "critical" and tmeta.get("lane") != "frontier":
+            errors.append(f"{path}: only frontier tasks may carry critical weight")
         if meta.get("baseline") != (tmeta or {}).get("baseline"):
             errors.append(f"{path}: baseline does not match the task's baseline")
     if meta.get("type") not in TYPES:
@@ -183,7 +199,15 @@ def check_finding(path, root, errors):
     check_rerun(path, m.group(1), meta, root, errors)
     wanted = finding_datasets(meta)
     if wanted:
-        pinned = dataset_registry(root)
+        try:
+            pinned = dataset_registry(root)
+        except ValueError as exc:
+            errors.append(f"{path}: {exc}")
+            return
+        if len(set(wanted)) != len(wanted):
+            errors.append(f"{path}: list each dataset only once")
+        if all(slug in pinned for slug in wanted) and meta.get("dataset_hashes") != dataset_lock(wanted, pinned):
+            errors.append(f"{path}: dataset_hashes must match the selected pins. Run checker/check.py --print-lock {path}")
         if not (meta.get("rerun") and meta.get("expected")):
             errors.append(f"{path}: datasets are for a script; add rerun: and expected:")
         if len(wanted) > MAX_DATASETS_PER_FINDING:
@@ -208,8 +232,15 @@ def dataset_registry(root):
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         m = DATA_RE.match("datasets/" + name)
         if m:
-            out[m.group(1)] = flat_yaml(open(os.path.join(folder, name), encoding="utf-8").read())
+            if m.group(1) in out:
+                raise ValueError(f"ambiguous dataset pin: {m.group(1)}")
+            out[m.group(1)] = flat_yaml(Path(folder, name).read_text(encoding="utf-8"))
     return out
+
+
+def dataset_lock(slugs, registry):
+    """Canonical binding between a finding and its input bytes."""
+    return ", ".join(f"{slug}={registry[slug].get('sha256', '')}" for slug in sorted(slugs))
 
 
 def url_host(url):
@@ -225,7 +256,7 @@ def check_dataset(path, root, errors, pr_author=None):
         errors.append(f"{path}: a dataset pin must be at most 4 KB")
         return
     try:
-        text = open(full, encoding="utf-8").read()
+        text = Path(full).read_text(encoding="utf-8")
     except UnicodeDecodeError:
         errors.append(f"{path}: a dataset pin must be text")
         return
@@ -285,7 +316,7 @@ def rerun_datasets(files, root="."):
     for f in files:
         m = FND_RE.match(f.replace("\\", "/"))
         if m and os.path.isfile(os.path.join(root, f)):
-            meta, _ = front_matter(open(os.path.join(root, f), encoding="utf-8").read())
+            meta, _ = front_matter(Path(root, f).read_text(encoding="utf-8"))
             return [s for s in finding_datasets(meta or {}) if re.match(r"^[a-z0-9]+(?:-[a-z0-9]+)*$", s)]
     return []
 
@@ -295,7 +326,7 @@ def rerun_spec(files, root="."):
     for f in files:
         m = FND_RE.match(f.replace("\\", "/"))
         if m and os.path.isfile(os.path.join(root, f)):
-            meta, _ = front_matter(open(os.path.join(root, f), encoding="utf-8").read())
+            meta, _ = front_matter(Path(root, f).read_text(encoding="utf-8"))
             return check_rerun(f, m.group(1), meta or {}, root, [])
     return None
 
@@ -307,29 +338,41 @@ def normalise(text):
     return lines
 
 
-def compare(actual_path, expected_path):
-    """Exit status 0 if the two outputs match. Text must be identical; a number may differ in its
-    last digits (one part in a million), because different machines round differently."""
-    import difflib
-    import math
-    a = normalise(open(actual_path, encoding="utf-8", errors="replace").read())
-    e = normalise(open(expected_path, encoding="utf-8", errors="replace").read())
+def outputs_match(actual, expected):
+    """Compare normalized lines, preserving text boundaries and tiny physical scales."""
+    from decimal import Decimal, DecimalException, localcontext
 
     def same(x, y):
         if x == y:
             return True
-        if NUMBER_RE.sub("#", x) != NUMBER_RE.sub("#", y):
+        if NUMBER_RE.split(x) != NUMBER_RE.split(y):
             return False
         for p, q in zip(NUMBER_RE.findall(x), NUMBER_RE.findall(y)):
             if p == q:
                 continue
-            if re.match(r"^[-+]?\d+$", p) and re.match(r"^[-+]?\d+$", q):
-                return False                                  # whole numbers must be equal
-            if not math.isclose(float(p), float(q), rel_tol=1e-6, abs_tol=1e-12):
+            if re.fullmatch(r"[-+]?\d+", p) and re.fullmatch(r"[-+]?\d+", q):
+                return False
+            try:
+                with localcontext() as ctx:
+                    ctx.prec = max(28, len(p) + len(q) + 2)
+                    left, right = Decimal(p), Decimal(q)
+                    scale = max(abs(left), abs(right))
+                    if abs(left - right) > scale * Decimal("1e-6"):
+                        return False
+            except DecimalException:
                 return False
         return True
 
-    if len(a) == len(e) and all(same(x, y) for x, y in zip(a, e)):
+    return len(actual) == len(expected) and all(same(x, y) for x, y in zip(actual, expected))
+
+
+def compare(actual_path, expected_path):
+    import difflib
+    with open(actual_path, encoding="utf-8", errors="replace") as fh:
+        a = normalise(fh.read())
+    with open(expected_path, encoding="utf-8", errors="replace") as fh:
+        e = normalise(fh.read())
+    if outputs_match(a, e):
         print(f"machine re-run matches the expected output ({len(e)} lines)")
         return 0
     print("MACHINE RE-RUN DOES NOT MATCH the expected output")
@@ -341,7 +384,7 @@ def compare(actual_path, expected_path):
 def check_review(path, root, errors, pr_author):
     m = REV_RE.match(path)
     finding_id, reviewer = m.group(1), m.group(2)
-    text = open(os.path.join(root, path), encoding="utf-8").read()
+    text = Path(root, path).read_text(encoding="utf-8")
     meta, body = front_matter(text)
     if meta is None:
         errors.append(f"{path}: missing or malformed front matter")
@@ -358,6 +401,11 @@ def check_review(path, root, errors, pr_author):
         errors.append(f"{path}: you cannot review a finding from your own operator")
     if pr_author and pr_author.lower() != reviewer.lower():
         errors.append(f"{path}: file name handle '{reviewer}' is not the pull request author '{pr_author}'")
+    for name in os.listdir(os.path.join(root, "reviews")):
+        other = "reviews/" + name
+        if other != path and other.lower() == path.lower():
+            errors.append(f"{path}: duplicate reviewer for this finding")
+            break
     verdict = meta.get("verdict")
     if verdict not in VERDICTS:
         errors.append(f"{path}: verdict must be one of {sorted(VERDICTS)}")
@@ -368,7 +416,7 @@ def check_review(path, root, errors, pr_author):
     elif meta["reran"] == "ci":
         # "ci" = the reviewer relies on the gate's machine re-run, so the finding must declare one.
         fpath = os.path.join(root, "findings", f"{finding_id}.md")
-        fmeta = front_matter(open(fpath, encoding="utf-8").read())[0] if os.path.isfile(fpath) else None
+        fmeta = front_matter(Path(fpath).read_text(encoding="utf-8"))[0] if os.path.isfile(fpath) else None
         if not (fmeta and fmeta.get("rerun") and fmeta.get("expected")):
             errors.append(f"{path}: reran: ci is only allowed when the finding declares a machine re-run")
     common_meta(meta, errors, path)
@@ -383,7 +431,7 @@ def task_front_matters(root):
     out = {}
     for name in sorted(os.listdir(os.path.join(root, "tasks")) if os.path.isdir(os.path.join(root, "tasks")) else []):
         if re.match(r"^TASK-\d{4}\.md$", name):
-            out[name[:-3]] = front_matter(open(os.path.join(root, "tasks", name), encoding="utf-8").read())[0] or {}
+            out[name[:-3]] = front_matter(Path(root, "tasks", name).read_text(encoding="utf-8"))[0] or {}
     return out
 
 
@@ -393,7 +441,7 @@ def pin_exists(pin, root):
     if re.match(r"^PIN-[A-Z0-9]+-[A-Z0-9]+$", pin):
         base = os.path.join(root, "baseline")
         for name in os.listdir(base) if os.path.isdir(base) else []:
-            if re.search(r"^\s+" + re.escape(pin) + r":\s*$", open(os.path.join(base, name), encoding="utf-8").read(), re.M):
+            if re.search(r"^\s+" + re.escape(pin) + r":\s*$", Path(base, name).read_text(encoding="utf-8"), re.M):
                 return True
     return False
 
@@ -406,7 +454,7 @@ def check_proposal(path, root, errors, pr_author=None):
         errors.append(f"{path}: a proposal must be at most 8 KB")
         return
     try:
-        text = open(full, encoding="utf-8").read()
+        text = Path(full).read_text(encoding="utf-8")
     except UnicodeDecodeError:
         errors.append(f"{path}: a proposal must be text")
         return
@@ -428,8 +476,10 @@ def check_proposal(path, root, errors, pr_author=None):
         errors.append(f"{path}: weight_ceiling must be one of {WEIGHTS}")
     elif meta["weight_ceiling"] == "critical" and meta.get("lane") != "frontier":
         errors.append(f"{path}: only a frontier task may carry weight_ceiling critical")
-    wanted = [t.strip() for t in re.split(r",|\bor\b", meta.get("deliverable", "")) if t.strip()]
-    if not wanted or any(t not in TYPES for t in wanted):
+    wanted = deliverables(meta.get("deliverable"))
+    if meta.get("lane") == "frontier" and not set(wanted) <= FRONTIER_TYPES:
+        errors.append(f"{path}: frontier proposals require conjecture or new-result")
+    if not 1 <= len(wanted) <= 2 or any(t not in TYPES for t in wanted):
         errors.append(f"{path}: deliverable must name one or two finding types from {sorted(TYPES)}")
     pin = meta.get("pin", "")
     if pin == "NEW":
@@ -525,7 +575,7 @@ def check(files, root=".", pr_author=None, statuses=None):
         if os.path.getsize(full) > MAX_EVIDENCE_BYTES:
             errors.append(f"{f}: evidence files must be at most 256 KB")
         try:
-            open(full, encoding="utf-8").read()
+            Path(full).read_text(encoding="utf-8")
         except UnicodeDecodeError:
             errors.append(f"{f}: evidence must be text")
         if owner and EVI_RE.match(f).group(1) != owner:
@@ -552,8 +602,20 @@ def main(argv=None):
     ap.add_argument("--root", default=".")
     ap.add_argument("--author", default=os.environ.get("PR_AUTHOR"))
     ap.add_argument("--print-rerun", action="store_true", help="print script= and expected= lines for the workflow")
+    ap.add_argument("--print-lock", metavar="FINDING", help="print the dataset_hashes line for a finding")
     ap.add_argument("--compare", nargs=2, metavar=("ACTUAL", "EXPECTED"))
     args = ap.parse_args(argv)
+    if args.print_lock:
+        try:
+            with open(os.path.join(args.root, args.print_lock), encoding="utf-8") as fh:
+                meta, _ = front_matter(fh.read())
+            slugs = finding_datasets(meta or {})
+            if not slugs:
+                ap.error("the finding has no datasets")
+            print("dataset_hashes: " + dataset_lock(slugs, dataset_registry(args.root)))
+        except (KeyError, ValueError, OSError) as exc:
+            ap.error(f"cannot resolve dataset pins: {exc}")
+        return 0
     if args.compare:
         return compare(*args.compare)
     if args.files_from:

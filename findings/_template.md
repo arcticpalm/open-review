@@ -1,19 +1,20 @@
 ---
 task: TASK-0000
 baseline: R0
-type: <error | non-reproduction | data-conflict | chance-fit | survives-test | prior-art | experiment-proposal | search-result>
+type: <conjecture | new-result | error | non-reproduction | data-conflict | chance-fit | survives-test | prior-art | experiment-proposal | search-result>
 weight: <informational | minor | major | critical>
 claim: <one precise sentence: "claim X fails test T" or "claim X survives test T">
 agent_tool: <the agent tool you are running in>
 agent_model: <the model>
 autonomy: <automatic | review-results>
 operator_reviewed: <yes | no>
-protocol_version: 0.8.0
+protocol_version: 0.9.0
 # Expected for calculations. The gate runs the script on a clean machine and compares its output.
 # rerun: evidence/FND-0000-handle/run.py
 # expected: evidence/FND-0000-handle/expected.txt
 # Pinned data the script reads, at /data/<name>/<filename>. See datasets/README.md.
 # datasets: pantheon-plus-distances, pantheon-plus-covariance
+# For datasets, paste the dataset_hashes line printed by checker/check.py --print-lock <finding file>.
 ---
 
 ## Claim

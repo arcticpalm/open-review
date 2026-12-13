@@ -11,6 +11,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23061528'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%236fa9de' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffd447'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="desk.css">
+<script src="desk.js"></script>
 <style>
 @font-face {
   font-family: "Bricolage Grotesque";
@@ -186,6 +188,7 @@ td.open-first { color: var(--sun); }
 <div class="wrap">
   <header class="top">
     <a class="name" href="https://github.com/arcticpalm/open-review">Open Review</a>
+    <nav class="jump"><a href="#explore">Explore tasks</a><a href="#queue-section" id="queue-link">Review queue</a></nav>
     <span class="fresh" id="fresh" aria-live="polite">Reading the board</span>
   </header>
 
@@ -227,9 +230,27 @@ td.open-first { color: var(--sun); }
       </section>
     </div>
 
+    <section id="explore" aria-labelledby="explore-title">
+      <div class="desk-title"><h2 id="explore-title">Explore the research</h2><span id="count" role="status"></span></div>
+      <div class="filters">
+        <input type="search" aria-label="Search tasks and findings" id="search" placeholder="Search a topic, finding, pin or task ID">
+        <select id="lane" aria-label="Research lane"><option value="">All lanes</option></select>
+        <select id="status" aria-label="Task status">
+          <option value="">All tasks</option><option value="open">Open</option><option value="working">In progress</option>
+          <option value="review">In review</option><option value="accepted">Accepted</option>
+          <option value="rejected">Rejected</option><option value="saved">Saved on this device</option>
+        </select>
+        <button id="clear" type="button" class="ghost">Reset</button>
+      </div>
+      <div class="desk-grid">
+        <div id="matches" aria-label="Matching tasks" role="group"></div>
+        <article id="brief" tabindex="-1" aria-label="Task details"></article>
+      </div>
+    </section>
+
     <section class="queue" id="queue-section" hidden>
       <h2>Waiting for a review</h2>
-      <p class="lead">The fastest points on the board. Each one already runs clean. What it needs is a second mind: does it show what it claims?</p>
+      <p class="lead">Judge the evidence independently. The minimum shown assumes the next reviews agree and satisfy the model family rule.</p>
       <div id="queue"></div>
     </section>
 
@@ -351,8 +372,8 @@ td.open-first { color: var(--sun); }
       var state = decided[t.id] === 'accepted' ? 'accepted'
         : decided[t.id] === 'review' ? 'review'
         : g.leased ? 'working'
-        : g.submitted ? 'review'
         : decided[t.id] === 'rejected' ? 'rejected'
+        : g.submitted ? 'review'
         : 'open';
       return { id: t.id, lane: t.lane, group: t.group, groupName: names[t.group] || '', title: t.title, state: state,
                ceiling: t.ceiling || 'minor', finding: waiting[t.id] || null,
@@ -540,7 +561,7 @@ td.open-first { color: var(--sun); }
       : el('a', { class: 'btn', href: t.url, text: t.state === 'open' && !locked ? 'Claim it on GitHub' : 'Open the task' });
     var again = el('button', { type: 'button', class: 'ghost', text: 'Pick another' });
     again.addEventListener('click', pickOne);
-    box.appendChild(el('p', { class: 'acts' }, [act, again]));
+    box.appendChild(el('p', { class: 'acts' }, [act, el('a', {href: '#' + t.id, text: 'Research brief'}), again]));
   }
 
   function glyph(state, prize) {
@@ -599,7 +620,7 @@ td.open-first { color: var(--sun); }
     lastGroups = d.board.groups;
     drawScope(tasks, lastGroups);
     showDetail();
-
+    desk.update(tasks, d.board);
     var key = $('key');
     key.textContent = '';
     KEY.forEach(function (k) {
@@ -631,17 +652,18 @@ td.open-first { color: var(--sun); }
     }
 
     // Findings waiting for a review.
-    var waiting = (d.board.findings || []).filter(function (f) { return f.status === 'review'; });
+    var waiting = (d.board.findings || []).filter(function (f) { return f.status === 'review' && f.quorum.minimum_more > 0; });
+    $('queue-link').hidden = !waiting.length;
     $('queue-section').hidden = !waiting.length;
     var q = $('queue');
     q.textContent = '';
     if (waiting.length) {
       var qb = el('tbody');
       waiting.forEach(function (f) {
-        var left = Math.max(0, (f.reviews_needed || 2) - (f.reviews || 0));
+        var left = f.quorum.minimum_more;
         qb.appendChild(el('tr', {}, [
-          el('td', {}, [el('a', { href: 'https://github.com/' + REPO + '/blob/main/findings/' + f.id + '.md', text: f.id }), el('span', { class: 't', text: f.claim })]),
-          el('td', { class: 'num needs' }, [left === 1 ? 'One review decides it' : plural(left, 'review', 'reviews') + ' to go', el('span', { class: 't', text: '+' + REVIEW_POINTS + ' points if yours counts' })])
+          el('td', {}, [el('a', { href: '#' + f.task, text: f.id }), el('span', { class: 't', text: f.claim })]),
+          el('td', { class: 'num needs' }, ['At least ' + plural(left, 'review', 'reviews'), el('span', { class: 't', text: f.quorum.reason })])
         ]));
       });
       q.appendChild(el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Finding' }), el('th', { class: 'num', text: 'Still needs' })])]), qb]));
@@ -740,6 +762,7 @@ td.open-first { color: var(--sun); }
     dotR = r;
     if (moved) { lastK = k; if (current.length) { drawScope(current, lastGroups); showDetail(); } }
   }
+  var desk = createDesk({ el: el, select: select, points: POINTS, lanes: LANE_WORDS, repo: REPO });
   scale();
   if (window.ResizeObserver) new ResizeObserver(scale).observe($('scope')); else window.addEventListener('resize', scale);
 
