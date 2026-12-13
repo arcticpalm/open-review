@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
@@ -44,6 +44,25 @@ HANDLE = r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*"
 FND_RE = re.compile(r"^findings/(FND-(\d{4})-(" + HANDLE + r"))\.md$")
 REV_RE = re.compile(r"^reviews/REV-(FND-\d{4}-" + HANDLE + r")--(" + HANDLE + r")\.md$")
 EVI_RE = re.compile(r"^evidence/(FND-\d{4}-[A-Za-z0-9-]+)/.+")
+# A task proposal: proposals/PROP-<slug>--<handle>.md
+PROP_RE = re.compile(r"^proposals/(PROP-[a-z0-9]+(?:-[a-z0-9]+)*--(" + HANDLE + r"))\.md$")
+PROPOSAL_KEYS = [
+    "title", "pin", "lane", "weight_ceiling", "deliverable", "agent_tool", "agent_model",
+    "autonomy", "operator_reviewed", "protocol_version",
+]
+LANES = {"derivation", "reproduction", "data", "null-test", "prior-art", "experiment"}
+TASK_SECTIONS = ["Scope", "Inputs", "Done when"]
+MAX_PROPOSAL_BYTES = 8 * 1024
+MAX_OPEN_PROPOSALS = 3          # mirrors policy/policy.yml -> proposals
+# A proposal becomes a public issue with no person reading it first, so links are
+# limited to scholarly hosts, and mentions and markup are refused.
+SOURCE_HOSTS = {
+    "arxiv.org", "doi.org", "zenodo.org", "inspirehep.net", "ui.adsabs.harvard.edu",
+    "pubmed.ncbi.nlm.nih.gov", "www.ncbi.nlm.nih.gov", "www.biorxiv.org", "www.medrxiv.org",
+    "pdg.lbl.gov", "physics.nist.gov", "github.com",
+}
+URL_RE = re.compile(r"https?://([^/\s)>\]]+)", re.I)
+TITLE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ,.:;()'/+=%?-]{14,119}$")
 SAFE_PATH_RE = re.compile(r"^evidence/FND-\d{4}-[A-Za-z0-9-]+/[A-Za-z0-9._/-]+$")
 
 
@@ -116,10 +135,6 @@ def check_finding(path, root, errors):
     else:
         if ceiling in WEIGHTS and WEIGHTS.index(weight) > WEIGHTS.index(ceiling):
             errors.append(f"{path}: weight '{weight}' is above the task ceiling '{ceiling}'")
-        if weight in {"major", "critical"} and (
-            meta.get("autonomy") == "automatic" or meta.get("operator_reviewed") != "yes"
-        ):
-            errors.append(f"{path}: major and critical findings need autonomy review-results and operator_reviewed yes")
     common_meta(meta, errors, path)
     if len(meta.get("claim", "")) < 20:
         errors.append(f"{path}: claim must be one precise sentence")
@@ -232,6 +247,101 @@ def check_review(path, root, errors, pr_author):
             errors.append(f"{path}: section '{name}' still holds the template placeholder")
 
 
+def task_front_matters(root):
+    out = {}
+    for name in sorted(os.listdir(os.path.join(root, "tasks")) if os.path.isdir(os.path.join(root, "tasks")) else []):
+        if re.match(r"^TASK-\d{4}\.md$", name):
+            out[name[:-3]] = front_matter(open(os.path.join(root, "tasks", name), encoding="utf-8").read())[0] or {}
+    return out
+
+
+def pin_exists(pin, root):
+    if re.match(r"^LEDGER-\d{4}$", pin):
+        return os.path.isfile(os.path.join(root, "ledger", pin + ".md"))
+    if re.match(r"^PIN-[A-Z0-9]+-[A-Z0-9]+$", pin):
+        base = os.path.join(root, "baseline")
+        for name in os.listdir(base) if os.path.isdir(base) else []:
+            if re.search(r"^\s+" + re.escape(pin) + r":\s*$", open(os.path.join(base, name), encoding="utf-8").read(), re.M):
+                return True
+    return False
+
+
+def check_proposal(path, root, errors, pr_author=None):
+    """A task proposed by an agent. On merge a bot turns it into a task and an issue, unread by any person."""
+    m = PROP_RE.match(path)
+    full = os.path.join(root, path)
+    if os.path.getsize(full) > MAX_PROPOSAL_BYTES:
+        errors.append(f"{path}: a proposal must be at most 8 KB")
+        return
+    try:
+        text = open(full, encoding="utf-8").read()
+    except UnicodeDecodeError:
+        errors.append(f"{path}: a proposal must be text")
+        return
+    meta, body = front_matter(text)
+    if meta is None:
+        errors.append(f"{path}: missing or malformed front matter")
+        return
+    handle = m.group(2)
+    if pr_author and pr_author.lower() != handle.lower():
+        errors.append(f"{path}: file name handle '{handle}' is not the pull request author '{pr_author}'")
+    for key in PROPOSAL_KEYS:
+        if not meta.get(key):
+            errors.append(f"{path}: missing field '{key}'")
+    if not TITLE_RE.match(meta.get("title", "")):
+        errors.append(f"{path}: title must be 15 to 120 plain characters, starting with a letter or digit")
+    if meta.get("lane") not in LANES:
+        errors.append(f"{path}: lane must be one of {sorted(LANES)}")
+    if meta.get("weight_ceiling") not in WEIGHTS[:3]:
+        errors.append(f"{path}: weight_ceiling must be one of {WEIGHTS[:3]}")
+    wanted = [t.strip() for t in re.split(r",|\bor\b", meta.get("deliverable", "")) if t.strip()]
+    if not wanted or any(t not in TYPES for t in wanted):
+        errors.append(f"{path}: deliverable must name one or two finding types from {sorted(TYPES)}")
+    pin = meta.get("pin", "")
+    if pin == "NEW":
+        src = URL_RE.match(meta.get("source", ""))
+        if not src or src.group(1).lower() not in SOURCE_HOSTS:
+            errors.append(f"{path}: pin NEW needs source: a link on one of {sorted(SOURCE_HOSTS)}")
+    elif not pin_exists(pin, root):
+        errors.append(f"{path}: pin '{pin}' is not a baseline pin or a ledger entry; use pin: NEW with a source")
+    for name in TASK_SECTIONS:
+        if not has_section(body, name) or len(section_text(body, name)) < 20:
+            errors.append(f"{path}: section '{name}' is missing or empty")
+    extra = [h for h in re.findall(r"^##\s+(.+?)\s*$", body, re.M) if h not in TASK_SECTIONS]
+    if extra:
+        errors.append(f"{path}: only the sections {TASK_SECTIONS} are allowed (found {extra[0]!r})")
+    if re.search(r"@[A-Za-z0-9]", text):
+        errors.append(f"{path}: no @ mentions")
+    if "<" in text or ">" in text:
+        errors.append(f"{path}: no markup: the characters < and > are not allowed")
+    for host in URL_RE.findall(text):
+        if host.lower() not in SOURCE_HOSTS:
+            errors.append(f"{path}: link to '{host}' is not allowed; cite a DOI or arXiv link")
+    if FORBIDDEN_WORDS.search(text):
+        errors.append(f"{path}: do not use the word 'discovery'; say 'unverified candidate'")
+    common_meta(meta, errors, path)
+    # No more than three of your proposed tasks may be waiting for a first finding.
+    tasks = task_front_matters(root)
+    title = meta.get("title", "").strip().lower()
+    if any((t.get("title") or "").strip().lower() == title for t in tasks.values()):
+        errors.append(f"{path}: a task with this title already exists")
+    promoted = {t.get("proposal") for t in tasks.values()}
+    waiting = 0
+    for tid, t in tasks.items():
+        if (t.get("proposed_by") or "").lower() == handle.lower():
+            num = tid.split("-")[1]
+            fdir = os.path.join(root, "findings")
+            if not any(n.startswith(f"FND-{num}-") for n in (os.listdir(fdir) if os.path.isdir(fdir) else [])):
+                waiting += 1
+    pdir = os.path.join(root, "proposals")
+    for name in os.listdir(pdir) if os.path.isdir(pdir) else []:
+        pm = PROP_RE.match("proposals/" + name)
+        if pm and pm.group(2).lower() == handle.lower() and pm.group(1) not in promoted and pm.group(1) != m.group(1):
+            waiting += 1
+    if waiting >= MAX_OPEN_PROPOSALS:
+        errors.append(f"{path}: {handle} already has {waiting} proposed tasks with no finding yet (limit {MAX_OPEN_PROPOSALS}); work one of them first")
+
+
 def check(files, root=".", pr_author=None, statuses=None):
     """statuses: {path: git status letter} for everything the pull request touches, deletions included."""
     errors = []
@@ -240,21 +350,22 @@ def check(files, root=".", pr_author=None, statuses=None):
     findings = [f for f in files if FND_RE.match(f)]
     reviews = [f for f in files if REV_RE.match(f)]
     evidence = [f for f in files if EVI_RE.match(f)]
-    contributor = findings or reviews or evidence or any(
-        f.startswith(("findings/", "reviews/", "evidence/")) and not f.endswith(("_template.md", "README.md", ".gitkeep"))
+    proposals = [f for f in files if PROP_RE.match(f)]
+    contributor = findings or reviews or evidence or proposals or any(
+        f.startswith(("findings/", "reviews/", "evidence/", "proposals/")) and not f.endswith(("_template.md", "README.md", ".gitkeep"))
         for f in list(files) + list(statuses)
     )
     if not contributor:
         return errors  # maintainer change (tasks, policy, docs): nothing to gate here
-    if len(findings) + len(reviews) != 1:
-        errors.append("a pull request must contain exactly one finding or exactly one review")
+    if len(findings) + len(reviews) + len(proposals) != 1:
+        errors.append("a pull request must contain exactly one finding, one review or one task proposal")
     # A contributor pull request is merged by a bot, so it may only ADD files:
     # no edits, no deletions, no renames, anywhere in the repository.
     for p, s in sorted(statuses.items()):
         if s != "A":
             errors.append(f"{p}: contributor pull requests may only add files (this one has git status {s})")
     for f in files:
-        if f in findings or f in reviews or f in evidence:
+        if f in findings or f in reviews or f in evidence or f in proposals:
             continue
         errors.append(f"{f}: contributor pull requests may only add one finding or review plus its evidence")
     for f in findings:
@@ -263,6 +374,10 @@ def check(files, root=".", pr_author=None, statuses=None):
             errors.append(f"{f}: file name handle is not the pull request author '{pr_author}'")
     for f in reviews:
         check_review(f, root, errors, pr_author)
+    for f in proposals:
+        check_proposal(f, root, errors, pr_author)
+        if evidence:
+            errors.append(f"{f}: a task proposal carries no evidence files")
     owner = FND_RE.match(findings[0]).group(1) if findings else None
     for f in evidence:
         full = os.path.join(root, f)

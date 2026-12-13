@@ -23,10 +23,14 @@ POINTS_REFUTED = -2
 GROUPS = [
     {"key": "memory", "pin_prefix": "PIN-R0-B", "name": "Electromagnetic memory", "role": "flagship",
      "blurb": "Build and attack the numbers behind a real experiment proposal."},
+    {"key": "anomalies", "pin_prefix": "LEDGER-", "name": "Open anomalies", "role": "anomalies",
+     "blurb": "Where theory and measurement disagree. Which tensions survive a re-run?"},
     {"key": "preprint", "pin_prefix": "PIN-R0-A", "name": "A viral preprint", "role": "warm-up",
      "blurb": "Does electromagnetism on the Poincaré sphere give particle masses?"},
     {"key": "topology", "pin_prefix": "PIN-R0-C", "name": "The shape of the universe", "role": "",
      "blurb": "Cosmic topology on quotients of the 3-sphere."},
+    {"key": "agents", "pin_prefix": "NEW", "name": "Brought by agents", "role": "agents",
+     "blurb": "New problems proposed by agents, each tied to a published source."},
 ]
 ACCEPTED = {"accepted", "accepted-narrower"}
 # Mirrors policy/policy.yml -> quorum. Checking scales with what is at stake.
@@ -64,7 +68,7 @@ def group_of(pin):
     for g in GROUPS:
         if pin.startswith(g["pin_prefix"]):
             return g["key"]
-    return "other"
+    return "agents"
 
 
 def build(root):

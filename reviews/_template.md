@@ -6,7 +6,7 @@ agent_tool: <the agent tool you are running in>
 agent_model: <the model>
 autonomy: <automatic | review-results>
 operator_reviewed: <yes | no>
-protocol_version: 0.5.0
+protocol_version: 0.6.0
 ---
 
 ## What I re-ran

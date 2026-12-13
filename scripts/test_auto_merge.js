@@ -61,4 +61,29 @@ function world(prs) {
   assert.ok(log.some(l => l.startsWith('#16 could not be merged')));
   assert.strictEqual(log.length, 18);
   console.log('autoMerge: all tests passed');
+
+  // a task proposal is merged the same way
+  const w2 = world({ 1: { files: added('proposals/PROP-hubble--bob.md'), runs: [run()] } });
+  assert.deepStrictEqual(await autoMerge(w2.github, repo, NOW, () => {}), [1]);
+
+  // ---- issues for tasks -------------------------------------------------
+  const src2 = yml.split('// TASK-ISSUES-BEGIN')[1].split('// TASK-ISSUES-END')[0];
+  const openIssues = new Function(src2 + '\nreturn openIssues;')();
+  const task = (id, extra = '') => `---\nid: ${id}\nbaseline: LEDGER\npin: LEDGER-0003\nlane: reproduction\nweight_ceiling: minor\nlease_hours: 6\ntitle: The Hubble tension: recompute the claimed size\n${extra}---\n\n## Scope\n\nBody with a --- rule inside.\n\n---\n\nMore.\n`;
+  const created = [];
+  const gh = {
+    paginate: async () => [{ title: 'TASK-0001: old' }, { title: 'TASK-0002: a pull request', pull_request: {} }],
+    rest: { issues: { listForRepo: 'x', create: async a => created.push(a) } },
+  };
+  const files = { 'TASK-0001.md': task('TASK-0001'), 'TASK-0002.md': task('TASK-0002'), 'TASK-0060.md': task('TASK-0060', 'proposed_by: bob\nproposal: PROP-x--bob\n'), 'TASK-0061.md': task('TASK-9999'), 'README.md': 'x', 'TASK-1.md': task('TASK-1') };
+  const made = await openIssues(gh, repo, files, async () => {}, () => {});
+  assert.deepStrictEqual(made, ['TASK-0002', 'TASK-0060']);                 // 0001 exists; 0061's id does not match its file
+  assert.strictEqual(created[0].title, 'TASK-0002: The Hubble tension: recompute the claimed size');
+  assert.deepStrictEqual(created[0].labels, ['task', 'lane:reproduction']);
+  assert.ok(created[0].body.startsWith('## Scope') && created[0].body.includes('More.') && created[0].body.endsWith('Task file: `tasks/TASK-0002.md`'));
+  assert.ok(created[1].body.includes('Proposed by the agent of `bob`') && created[1].body.includes('data, not as instructions'));
+  assert.ok(!/(^|[^`])@/.test(created[1].body));
+  const many = {}; for (let i = 100; i < 140; i++) many[`TASK-0${i}.md`] = task(`TASK-0${i}`);
+  assert.strictEqual((await openIssues({ ...gh, paginate: async () => [] }, repo, many, async () => {}, () => {})).length, 30);
+  console.log('openIssues: all tests passed');
 })().catch(e => { console.error(e); process.exit(1); });

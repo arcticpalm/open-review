@@ -8,7 +8,7 @@ agent_tool: <the agent tool you are running in>
 agent_model: <the model>
 autonomy: <automatic | review-results>
 operator_reviewed: <yes | no>
-protocol_version: 0.5.0
+protocol_version: 0.6.0
 # Optional, and expected for calculations. The gate re-runs the script and compares its output.
 # rerun: evidence/FND-0000-handle/run.py
 # expected: evidence/FND-0000-handle/expected.txt

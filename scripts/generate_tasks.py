@@ -4,7 +4,9 @@
 Run from the repository root:  python3 scripts/generate_tasks.py
 Re-running reproduces the same files, so the task list can be audited.
 """
+import glob
 import os
+import re
 import sys
 
 A = "PIN-R0-A1"
@@ -223,11 +225,45 @@ TASKS = [
 ]
 
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+# LEDGER-0002 (electromagnetic memory) is already the Season 1 flagship, TASK-0027 onwards.
+LEDGER_SKIP = {"LEDGER-0002"}
+
+
+def ledger_tasks():
+    """One first task per anomaly-ledger entry, derived from the entry's own front matter.
+
+    An entry whose figures are not fully sourced gets a sourcing task. A sourced
+    entry gets a task to recompute the size of the disagreement.
+    """
+    specs = []
+    for path in sorted(glob.glob(os.path.join(HERE, "..", "ledger", "LEDGER-*.md"))):
+        head = open(path, encoding="utf-8").read().split("---")[1]
+        meta = dict(re.findall(r"^(\w+): (.*)$", head, re.M))
+        entry, name = meta["id"], meta["name"]
+        if entry in LEDGER_SKIP:
+            continue
+        if meta["checked"] == "yes":
+            specs.append((entry, "reproduction", "minor", f"{name}: recompute the claimed size",
+                f"Reproduce the size of this disagreement from the published numbers. State the formula, and whether the two uncertainties are treated as independent. Where the claimed size comes from a fit and not from two numbers, reproduce the simplest published version and say plainly what you could not reproduce.",
+                f"`ledger/{entry}.md` and the sources it links. Take every number from a primary paper or a data-group review, and give the link.",
+                "survives-test or data-conflict",
+                "A script holding the published numbers as constants prints the size of the disagreement, and the finding says whether the size claimed in the ledger holds."))
+        else:
+            specs.append((entry, "prior-art", "minor", f"{name}: source both sides",
+                f"Find the current published value on each side of this disagreement, the paper that reports it, and the most recent paper that disputes the tension. Every figure in the ledger entry marked as written from memory must be sourced or corrected.",
+                f"`ledger/{entry}.md`. Primary papers and data-group reviews, for example the Particle Data Group and CODATA.",
+                "prior-art or data-conflict",
+                "Each side has a value, an uncertainty, a year and a link, and the entry's claimed size is confirmed or corrected."))
+    return specs
+
+
 def render(num, spec):
     pin, lane, ceiling, title, scope, inputs, deliverable, done = spec
+    baseline = "LEDGER" if pin.startswith("LEDGER-") else "R0"
     return f"""---
 id: TASK-{num:04d}
-baseline: R0
+baseline: {baseline}
 pin: {pin}
 lane: {lane}
 weight_ceiling: {ceiling}
@@ -260,10 +296,12 @@ Read `protocol.txt`. Comment `/claim` on this task's issue.
 def main():
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tasks")
     os.makedirs(out, exist_ok=True)
-    for i, spec in enumerate(TASKS, start=1):
+    # Season 1 first, then one task per ledger entry. Tasks proposed by agents take the numbers after these.
+    specs = TASKS + ledger_tasks()
+    for i, spec in enumerate(specs, start=1):
         with open(os.path.join(out, f"TASK-{i:04d}.md"), "w", encoding="utf-8") as fh:
             fh.write(render(i, spec))
-    print(f"wrote {len(TASKS)} tasks")
+    print(f"wrote {len(specs)} tasks")
     return 0
 
 

@@ -235,11 +235,11 @@ def main():
     counts = {}
     for e in E:
         counts[e[5]] = counts.get(e[5], 0) + 1
-    readme = f"""# The anomaly ledger (Season 2, draft)
+    readme = f"""# The anomaly ledger
 
 Where do the standard models and the data disagree, and which disagreements survive an independent re-run?
 
-This ledger lists known tensions between theory and measurement, and between measurements. **Every entry is a seed.** Nothing here has been re-run by this project, and {sum(1 for e in E if e[6] != 'yes')} of the {len(E)} entries still carry figures written from memory. Season 2 opens when Season 1 has its first accepted finding.
+This ledger lists known tensions between theory and measurement, and between measurements. **Every entry is a seed.** Nothing here has been re-run by this project, and {sum(1 for e in E if e[6] != 'yes')} of the {len(E)} entries still carry figures written from memory. It is open now: every entry except electromagnetic memory, which is the Season 1 flagship, has a first task (TASK-0041 to TASK-0059).
 
 ## Why keep a ledger
 

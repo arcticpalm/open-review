@@ -48,8 +48,8 @@ jobs:
       - name: One commit per pull request
         working-directory: pr
         run: |
-          # Applies to contributor pull requests (findings, reviews, evidence) only.
-          if ! grep -qE '^(findings|reviews|evidence)/' ../files.txt; then exit 0; fi
+          # Applies to contributor pull requests (findings, reviews, evidence, proposals) only.
+          if ! grep -qE '^(findings|reviews|evidence|proposals)/' ../files.txt; then exit 0; fi
           n=$(git rev-list --count "${{ github.event.pull_request.base.sha }}..HEAD")
           if [ "$n" != "1" ]; then echo "A pull request must contain exactly one commit (found $n)."; exit 1; fi
 

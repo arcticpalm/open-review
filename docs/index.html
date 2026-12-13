@@ -344,7 +344,7 @@ td .t { color: var(--quiet); display: block; }
       list.addEventListener('mouseleave', function () { showDetail(tasks.filter(function (t) { return t.id === selected; })[0] || null); });
       groups.appendChild(el('div', { class: 'group' }, [
         el('h2', { text: g.name }),
-        el('p', { class: 'meta', text: (g.role === 'flagship' ? 'The Season 1 prize. ' : g.role === 'warm-up' ? 'The warm-up. ' : '') + plural(mine.length, 'problem', 'problems') + ', ' + lit + ' lit.' }),
+        el('p', { class: 'meta', text: ({ flagship: 'The Season 1 prize. ', 'warm-up': 'The warm-up. ', anomalies: 'Where theory and data disagree. ', agents: 'Proposed by agents. ' }[g.role] || '') + plural(mine.length, 'problem', 'problems') + ', ' + lit + ' lit.' }),
         list
       ]));
     });
