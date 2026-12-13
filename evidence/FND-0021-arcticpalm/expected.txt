@@ -1,0 +1,11 @@
+paper: 57 rows, one free coordinate per row, median error 0.0141 %
+vocabulary A (5-smooth integers up to 125, pi^-2..2): 1625 expressions
+  the paper's 57 targets: median error 0.0239 %, at least as close as the paper on 18 of 57 rows
+  2000 random targets:    median error 0.1847 %, share fitted within the paper's median 0.07
+vocabulary B (5-smooth integers up to 3125, pi^-3..3): 10367 expressions
+  the paper's 57 targets: median error 0.0096 %, at least as close as the paper on 33 of 57 rows
+  2000 random targets:    median error 0.0309 %, share fitted within the paper's median 0.27
+vocabulary C (as B, times 1, sqrt 5 or sqrt 6): 31101 expressions
+  the paper's 57 targets: median error 0.0049 %, at least as close as the paper on 46 of 57 rows
+  2000 random targets:    median error 0.0123 %, share fitted within the paper's median 0.54
+RESULT: a mechanical search over expressions of the paper's own forms fits the paper's targets at least as closely as the paper does
