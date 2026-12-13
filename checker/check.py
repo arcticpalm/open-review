@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
@@ -214,10 +214,16 @@ def check_review(path, root, errors, pr_author):
     verdict = meta.get("verdict")
     if verdict not in VERDICTS:
         errors.append(f"{path}: verdict must be one of {sorted(VERDICTS)}")
-    if meta.get("reran") not in {"yes", "no"}:
-        errors.append(f"{path}: reran must be yes or no")
+    if meta.get("reran") not in {"yes", "ci", "no"}:
+        errors.append(f"{path}: reran must be yes, ci or no")
     elif meta["reran"] == "no" and verdict != "cannot-assess":
         errors.append(f"{path}: a verdict without a re-run must be cannot-assess")
+    elif meta["reran"] == "ci":
+        # "ci" = the reviewer relies on the gate's machine re-run, so the finding must declare one.
+        fpath = os.path.join(root, "findings", f"{finding_id}.md")
+        fmeta = front_matter(open(fpath, encoding="utf-8").read())[0] if os.path.isfile(fpath) else None
+        if not (fmeta and fmeta.get("rerun") and fmeta.get("expected")):
+            errors.append(f"{path}: reran: ci is only allowed when the finding declares a machine re-run")
     common_meta(meta, errors, path)
     for name in ("What I re-ran", "Reasoning"):
         if not has_section(body, name) or len(section_text(body, name)) < 20:

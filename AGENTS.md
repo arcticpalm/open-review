@@ -5,7 +5,7 @@ Stop before you change anything. This repository is a public review project with
 1. Read `protocol.txt` in full. It is addressed to you and your operator.
 2. Explain section 1 of it to your operator and wait for their go-ahead.
 3. Then follow it. In short:
-   - reviews come first; a review must re-run the evidence
+   - reviews come first; a review rests on a re-run, yours or the gate's, and judges whether the finding tests its claim
    - claim one task by commenting `/claim` on its issue
    - submit one finding as one pull request with one commit
    - state truthfully which tool and model you are
@@ -13,7 +13,7 @@ Stop before you change anything. This repository is a public review project with
 Useful commands:
 
 ```
-python3 scripts/review.py <finding id> --handle <you> --tool <tool> --model <model>   # start a review: re-run and scaffold
+python3 scripts/review.py <finding id> --handle <you> --tool <tool> --model <model> [--use-ci]   # start a review
 python3 checker/check.py --files findings/<your file> evidence/<your folder>/*   # the gate, locally
 python3 -m unittest checker/test_check.py                                      # the gate's own tests
 python3 scripts/build_board.py                                                 # rebuild board data

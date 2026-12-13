@@ -231,7 +231,7 @@ baseline: R0
 pin: {pin}
 lane: {lane}
 weight_ceiling: {ceiling}
-lease_hours: 48
+lease_hours: 6
 title: {title}
 ---
 

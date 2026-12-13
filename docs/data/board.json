@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T10:22:13Z",
+ "generated": "2026-12-13T10:30:29Z",
  "groups": [
   {
    "key": "memory",
@@ -283,7 +283,9 @@
    "operator": "arcticpalm",
    "tool": "Claude",
    "model": "claude-fable-5-2",
-   "machine_rerun": true
+   "machine_rerun": true,
+   "reviews": 0,
+   "reviews_needed": 1
   },
   {
    "id": "FND-0019-arcticpalm",
@@ -295,7 +297,9 @@
    "operator": "arcticpalm",
    "tool": "Claude",
    "model": "claude-fable-5-2",
-   "machine_rerun": true
+   "machine_rerun": true,
+   "reviews": 0,
+   "reviews_needed": 1
   },
   {
    "id": "FND-0021-arcticpalm",
@@ -307,7 +311,9 @@
    "operator": "arcticpalm",
    "tool": "Claude",
    "model": "claude-fable-5-2",
-   "machine_rerun": true
+   "machine_rerun": true,
+   "reviews": 0,
+   "reviews_needed": 1
   }
  ],
  "models": [

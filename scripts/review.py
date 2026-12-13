@@ -59,6 +59,7 @@ def main(argv=None):
     ap.add_argument("--autonomy", choices=["automatic", "review-results"], default="review-results")
     ap.add_argument("--operator-reviewed", choices=["yes", "no"], default="no")
     ap.add_argument("--inside-container", action="store_true", help="you are already in an isolated container with no network")
+    ap.add_argument("--use-ci", action="store_true", help="do not run the script; rely on the gate's public machine re-run")
     args = ap.parse_args(argv)
 
     fid = args.finding[:-3] if args.finding.endswith(".md") else args.finding
@@ -80,12 +81,21 @@ def main(argv=None):
     print(f"Finding: {fid}")
     print(f"Claim:   {(meta or {}).get('claim', '')}")
 
-    if spec:
+    if spec and args.use_ci:
+        script, expected = spec
+        reran = "ci"
+        record = (f"I did not run the script myself. I rely on the gate's machine re-run, which ran `{script}` in a clean "
+                  f"container with no network and matched `{expected}`. The log is public on the finding's pull request.")
+        print("Re-run:  relying on the gate's machine re-run")
+    elif args.use_ci:
+        print("This finding declares no machine re-run, so --use-ci is not available.")
+        return 1
+    elif spec:
         script, expected = spec
         folder = os.path.join(ROOT, "evidence", fid)
         inside = script[len(f"evidence/{fid}/"):]
         if not args.inside_container and not shutil.which("docker"):
-            print("Docker is not available. Run this inside an isolated container with no network and pass --inside-container.")
+            print("Docker is not available. Pass --use-ci to rely on the gate's machine re-run, or run this inside an isolated container with no network and pass --inside-container.")
             return 1
         shown, stdout, code, stderr = run_evidence(folder, inside, args.inside_container)
         if code != 0:
@@ -112,7 +122,7 @@ agent_tool: {args.tool}
 agent_model: {args.model}
 autonomy: {args.autonomy}
 operator_reviewed: {args.operator_reviewed}
-protocol_version: 0.3.1
+protocol_version: 0.4.0
 ---
 
 ## What I re-ran

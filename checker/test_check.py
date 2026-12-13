@@ -171,6 +171,18 @@ class GateTest(unittest.TestCase):
         r = self.write("reviews/REV-FND-0001-alice--bob.md", REVIEW.format(verdict="valid", reran="yes"))
         self.assertEqual(self.run_gate([r], author="bob"), [])
 
+    def test_review_may_rely_on_the_machine_rerun(self):
+        self.finding(extra="rerun: evidence/FND-0001-alice/run.py\nexpected: evidence/FND-0001-alice/expected.txt\n")
+        self.write("evidence/FND-0001-alice/run.py", "print(1)\n")
+        self.write("evidence/FND-0001-alice/expected.txt", "1\n")
+        r = self.write("reviews/REV-FND-0001-alice--bob.md", REVIEW.format(verdict="valid", reran="ci"))
+        self.assertEqual(self.run_gate([r], author="bob"), [])
+
+    def test_ci_rerun_needs_a_declared_machine_rerun(self):
+        self.finding()
+        r = self.write("reviews/REV-FND-0001-alice--bob.md", REVIEW.format(verdict="valid", reran="ci"))
+        self.assertTrue(any("only allowed when the finding declares" in x for x in self.run_gate([r], author="bob")))
+
     def test_review_placeholder_fails(self):
         self.finding()
         text = REVIEW.format(verdict="valid", reran="yes").replace(

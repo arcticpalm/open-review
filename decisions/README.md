@@ -8,7 +8,7 @@ Maintainers record one file per finding, `decisions/<finding id>.yml`:
 finding: FND-0012-handle
 outcome: accepted            # accepted | accepted-narrower | rejected | contested
 weight: minor
-rule: quorum-2               # quorum-2 | quorum-3 | maintainer
+rule: quorum-1               # quorum-1 | quorum-2 | quorum-3 | maintainer
 reviews_counted:
   - REV-FND-0012-handle--reviewer1
   - REV-FND-0012-handle--reviewer2

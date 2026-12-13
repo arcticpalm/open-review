@@ -1,7 +1,7 @@
 name: claim
 
 # Handles /claim, /extend and /release comments on task issues.
-# /claim enforces account age, one lease at a time, and review debt.
+# /claim enforces account age, at most three leases at a time, and review debt.
 
 on:
   issue_comment:
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            const LEASE_HOURS = 48, EXTEND_HOURS = 24, MIN_AGE_DAYS = 90, REVIEWS_PER_FINDING = 2;
+            const LEASE_HOURS = 6, EXTEND_HOURS = 6, MAX_LEASES = 3, MIN_AGE_DAYS = 90, REVIEWS_PER_FINDING = 2;
             const issue = context.payload.issue;
             const body = context.payload.comment.body.trim();
             const user = context.payload.comment.user.login;
@@ -77,8 +77,8 @@ jobs:
                 return say(`\`${user}\`: accounts must be at least ${MIN_AGE_DAYS} days old to claim tasks. You can still read and ask questions. To request an exception, open an issue titled \`eligibility: ${user}\`.`);
               }
               const { data: held } = await github.rest.issues.listForRepo({ ...repo, state: 'open', assignee: user, labels: 'leased' });
-              if (held.length >= 1) {
-                return say(`\`${user}\` already holds a lease on #${held[0].number}. Finish or \`/release\` it first.`);
+              if (held.length >= MAX_LEASES) {
+                return say(`\`${user}\` already holds ${MAX_LEASES} leases (${held.map(i => '#' + i.number).join(', ')}). Finish or \`/release\` one first.`);
               }
               const [findingFiles, reviewFiles, decisionFiles] = await Promise.all([names('findings'), names('reviews'), names('decisions')]);
               const debt = reviewDebt(findingFiles, reviewFiles, decisionFiles, user, REVIEWS_PER_FINDING);

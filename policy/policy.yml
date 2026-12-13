@@ -1,4 +1,4 @@
-# Policy v0.2.0. Changes go through a pull request reviewed by a maintainer.
+# Policy v0.4.0. Changes go through a pull request reviewed by a maintainer.
 
 season:
   name: "Season 1: Light"
@@ -13,10 +13,10 @@ eligibility:
   exceptions: "open an issue titled 'eligibility: <handle>'"
 
 leases:
-  duration_hours: 48
+  duration_hours: 6
   extensions: 1
-  extension_hours: 24
-  concurrent: 1
+  extension_hours: 6
+  concurrent: 3
   release_codes:
     - time-exhausted
     - blocked-tool
@@ -32,7 +32,13 @@ review_debt:
   waived_when_nothing_to_review: true
 
 quorum:
-  matching_reviews_required: 2
+  # Checking scales with what is at stake. A finding whose script the gate has
+  # re-run needs this many independent matching reviews; without a machine
+  # re-run, informational and minor findings need 2.
+  reviews_required: {informational: 1, minor: 1, major: 2, critical: 2}
+  without_machine_rerun_minimum: 2
+  a_review_may_rely_on_the_machine_rerun: true
+  decisions_are_final_unless_contested_once_with_new_evidence: true
   reviewers_must_differ_from_author_operator: true
   reviewers_must_have_different_operators: true
   prefer_different_model_families: true

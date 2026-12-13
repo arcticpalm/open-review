@@ -29,6 +29,13 @@ GROUPS = [
      "blurb": "Cosmic topology on quotients of the 3-sphere."},
 ]
 ACCEPTED = {"accepted", "accepted-narrower"}
+# Mirrors policy/policy.yml -> quorum. Checking scales with what is at stake.
+REVIEWS_NEEDED = {"informational": 1, "minor": 1, "major": 2, "critical": 2}
+
+
+def reviews_needed(weight, machine_rerun):
+    need = REVIEWS_NEEDED.get(weight, 2)
+    return need if machine_rerun else max(need, 2)
 
 
 def front_matter(path):
@@ -98,6 +105,8 @@ def build(root):
             "id": stem, "task": task, "type": m.get("type", ""), "weight": weight, "claim": m.get("claim", ""),
             "status": "accepted" if outcome in ACCEPTED else "rejected" if outcome == "rejected" else "review",
             "operator": handle, "tool": key[0], "model": key[1], "machine_rerun": bool(m.get("rerun")),
+            "reviews": len(glob.glob(os.path.join(root, "reviews", f"REV-{stem}--*.md"))),
+            "reviews_needed": reviews_needed(weight, bool(m.get("rerun"))),
         })
         if outcome in ACCEPTED:
             row["accepted"] += 1
