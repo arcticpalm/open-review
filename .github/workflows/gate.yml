@@ -41,7 +41,9 @@ jobs:
         run: |
           git fetch --no-tags origin "${{ github.event.pull_request.base.sha }}"
           git diff --name-only --diff-filter=AMR "${{ github.event.pull_request.base.sha }}...HEAD" > ../files.txt
-          cat ../files.txt
+          # Every change, deletions included: a contributor pull request may only add files.
+          git diff --name-status --no-renames "${{ github.event.pull_request.base.sha }}...HEAD" > ../status.txt
+          cat ../status.txt
 
       - name: One commit per pull request
         working-directory: pr
@@ -54,7 +56,7 @@ jobs:
       - name: Run the gate
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: python3 base/checker/check.py --root pr --files-from files.txt
+        run: python3 base/checker/check.py --root pr --files-from files.txt --status-from status.txt
 
       - name: The author holds the lease
         uses: actions/github-script@v7

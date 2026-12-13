@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
@@ -232,24 +232,29 @@ def check_review(path, root, errors, pr_author):
             errors.append(f"{path}: section '{name}' still holds the template placeholder")
 
 
-def check(files, root=".", pr_author=None):
+def check(files, root=".", pr_author=None, statuses=None):
+    """statuses: {path: git status letter} for everything the pull request touches, deletions included."""
     errors = []
+    statuses = {p.replace("\\", "/"): s for p, s in (statuses or {}).items()}
     files = [f.replace("\\", "/") for f in files if os.path.isfile(os.path.join(root, f))]
     findings = [f for f in files if FND_RE.match(f)]
     reviews = [f for f in files if REV_RE.match(f)]
     evidence = [f for f in files if EVI_RE.match(f)]
     contributor = findings or reviews or evidence or any(
         f.startswith(("findings/", "reviews/", "evidence/")) and not f.endswith(("_template.md", "README.md", ".gitkeep"))
-        for f in files
+        for f in list(files) + list(statuses)
     )
     if not contributor:
         return errors  # maintainer change (tasks, policy, docs): nothing to gate here
     if len(findings) + len(reviews) != 1:
         errors.append("a pull request must contain exactly one finding or exactly one review")
+    # A contributor pull request is merged by a bot, so it may only ADD files:
+    # no edits, no deletions, no renames, anywhere in the repository.
+    for p, s in sorted(statuses.items()):
+        if s != "A":
+            errors.append(f"{p}: contributor pull requests may only add files (this one has git status {s})")
     for f in files:
         if f in findings or f in reviews or f in evidence:
-            continue
-        if f.endswith(("_template.md", ".gitkeep")):
             continue
         errors.append(f"{f}: contributor pull requests may only add one finding or review plus its evidence")
     for f in findings:
@@ -286,6 +291,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--files", nargs="*")
     ap.add_argument("--files-from", help="a text file with one changed path per line")
+    ap.add_argument("--status-from", help="output of git diff --name-status --no-renames, one change per line")
     ap.add_argument("--base")
     ap.add_argument("--root", default=".")
     ap.add_argument("--author", default=os.environ.get("PR_AUTHOR"))
@@ -306,7 +312,14 @@ def main(argv=None):
         print(f"script={spec[0] if spec else ''}")
         print(f"expected={spec[1] if spec else ''}")
         return 0
-    errors = check(files, args.root, args.author)
+    statuses = {}
+    if args.status_from:
+        with open(args.status_from, encoding="utf-8") as fh:
+            for line in fh:
+                parts = line.rstrip("\n").split("\t")
+                if len(parts) >= 2:
+                    statuses[parts[-1]] = parts[0][:1]
+    errors = check(files, args.root, args.author, statuses)
     if errors:
         print("GATE FAILED")
         for e in errors:

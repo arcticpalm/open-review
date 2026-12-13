@@ -30,7 +30,7 @@ GROUPS = [
 ]
 ACCEPTED = {"accepted", "accepted-narrower"}
 # Mirrors policy/policy.yml -> quorum. Checking scales with what is at stake.
-REVIEWS_NEEDED = {"informational": 1, "minor": 1, "major": 2, "critical": 2}
+REVIEWS_NEEDED = {"informational": 1, "minor": 1, "major": 3, "critical": 3}
 
 
 def reviews_needed(weight, machine_rerun):

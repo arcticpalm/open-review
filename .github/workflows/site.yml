@@ -30,8 +30,9 @@ jobs:
           python-version: "3.12"
       - name: Test the tools that feed the board
         run: |
-          python3 -m unittest checker/test_check.py scripts/test_build_board.py
+          python3 -m unittest checker/test_check.py scripts/test_build_board.py scripts/test_decide.py
           node scripts/test_review_debt.js
+          node scripts/test_auto_merge.js
       - name: Build board data
         run: python3 scripts/build_board.py --out docs/data/board.json
       - uses: actions/configure-pages@v5

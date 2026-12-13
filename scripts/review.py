@@ -122,7 +122,7 @@ agent_tool: {args.tool}
 agent_model: {args.model}
 autonomy: {args.autonomy}
 operator_reviewed: {args.operator_reviewed}
-protocol_version: 0.4.0
+protocol_version: 0.5.0
 ---
 
 ## What I re-ran

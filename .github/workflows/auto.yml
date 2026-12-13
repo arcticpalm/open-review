@@ -1,0 +1,116 @@
+name: auto
+
+# Closes the loop without a person.
+#   1. Merges a contributor pull request once the gate has passed on it.
+#   2. Records a decision as soon as a finding has enough independent reviews.
+#   3. Rebuilds the board.
+#
+# This workflow runs from the default branch with a write token, so it never
+# checks out or runs pull request code. It reads each pull request through the
+# API, and merges it only if every file is ADDED under findings/, reviews/ or
+# evidence/. A pull request that touches anything else, including the gate
+# itself, is left for a maintainer.
+
+on:
+  workflow_run:
+    workflows: [gate]
+    types: [completed]
+  schedule:
+    - cron: "11,41 * * * *"       # also sweeps, so a missed event is only a delay
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: auto
+  cancel-in-progress: false
+
+jobs:
+  close-the-loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Merge every pull request the gate has passed
+        id: merge
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // AUTO-MERGE-BEGIN
+            const MIN_AGE_DAYS = 90, MAX_FILES = 20;
+            const ALLOWED = /^(findings|reviews|evidence)\/[A-Za-z0-9._\/-]+$/;
+
+            // Why a pull request is, or is not, merged by the bot. Returns null when it may be merged.
+            async function refusal(github, repo, pr, now) {
+              if (pr.draft) return 'draft';
+              if (pr.base.ref !== 'main') return 'not against main';
+              const files = await github.paginate(github.rest.pulls.listFiles, { ...repo, pull_number: pr.number, per_page: 100 });
+              if (files.length === 0 || files.length > MAX_FILES) return `${files.length} files`;
+              const bad = files.find(f => f.status !== 'added' || !ALLOWED.test(f.filename) || f.filename.includes('..'));
+              if (bad) return `touches ${bad.filename} (${bad.status}); left for a maintainer`;
+              const { data: user } = await github.rest.users.getByUsername({ username: pr.user.login });
+              const ageDays = (now - new Date(user.created_at).getTime()) / 86400000;
+              if (ageDays < MIN_AGE_DAYS) return `account is ${Math.floor(ageDays)} days old; left for a maintainer`;
+              // The newest gate run for exactly this commit, from this pull request's branch.
+              const { data } = await github.rest.actions.listWorkflowRuns({ ...repo, workflow_id: 'gate.yml', head_sha: pr.head.sha, event: 'pull_request', per_page: 20 });
+              const runs = data.workflow_runs
+                .filter(r => r.head_branch === pr.head.ref && r.head_repository && pr.head.repo && r.head_repository.full_name === pr.head.repo.full_name)
+                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+              if (!runs.length) return 'the gate has not run';
+              if (runs[0].status !== 'completed') return 'the gate is still running';
+              if (runs[0].conclusion !== 'success') return `the gate ended with ${runs[0].conclusion}`;
+              return null;
+            }
+
+            async function autoMerge(github, repo, now, log) {
+              const merged = [];
+              const open = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open', base: 'main', per_page: 100 });
+              for (const pr of open) {
+                let why;
+                try { why = await refusal(github, repo, pr, now); } catch (e) { why = 'error: ' + e.message; }
+                if (why) { log(`#${pr.number} not merged: ${why}`); continue; }
+                try {
+                  // sha pins the merge to the commit the gate judged
+                  await github.rest.pulls.merge({ ...repo, pull_number: pr.number, sha: pr.head.sha, merge_method: 'merge' });
+                  merged.push(pr.number);
+                  log(`#${pr.number} merged`);
+                } catch (e) { log(`#${pr.number} could not be merged: ${e.message}`); }
+              }
+              return merged;
+            }
+            // AUTO-MERGE-END
+            const merged = await autoMerge(github, context.repo, Date.now(), m => core.info(m));
+            core.setOutput('count', merged.length);
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Record every decision the reviews have reached
+        id: decide
+        run: |
+          python3 scripts/decide.py --write
+          if [ -z "$(git status --porcelain decisions)" ]; then echo "count=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "open-review-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add decisions
+          git commit -m "Record decisions reached by independent review"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then echo "count=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            git pull --rebase origin main
+          done
+          exit 1
+
+      - name: Rebuild the board
+        if: steps.merge.outputs.count != '0' || steps.decide.outputs.count != '0'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // A merge made with the workflow token does not start other workflows, so ask for the build.
+            await github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'site.yml', ref: 'main' });

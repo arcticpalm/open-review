@@ -183,6 +183,27 @@ class GateTest(unittest.TestCase):
         r = self.write("reviews/REV-FND-0001-alice--bob.md", REVIEW.format(verdict="valid", reran="ci"))
         self.assertTrue(any("only allowed when the finding declares" in x for x in self.run_gate([r], author="bob")))
 
+    def test_a_contributor_pull_request_may_only_add_files(self):
+        f = self.finding()
+        ok = {f: "A"}
+        self.assertEqual(check.check([f], self.root, "alice", ok), [])
+        # deleting the checker, or anyone's finding, alongside a valid finding
+        for path, status in (("checker/check.py", "D"), ("findings/FND-0009-bob.md", "D"), ("README.md", "M")):
+            errs = check.check([f], self.root, "alice", dict(ok, **{path: status}))
+            self.assertTrue(any("may only add files" in x and path in x for x in errs), (path, errs))
+        # a deletion on its own under findings/ is still a contributor change
+        self.assertTrue(check.check([], self.root, "mallory", {"findings/FND-0001-alice.md": "D"}))
+        # editing your own finding after the fact is refused too
+        self.assertTrue(any("may only add files" in x for x in check.check([f], self.root, "alice", {f: "M"})))
+
+    def test_a_maintainer_change_is_not_gated(self):
+        self.assertEqual(check.check([], self.root, "arcticpalm", {"README.md": "M", "checker/check.py": "M"}), [])
+
+    def test_template_and_gitkeep_are_not_a_way_in(self):
+        f = self.finding()
+        t = self.write("docs/x_template.md", "x\n")
+        self.assertTrue(any("docs/x_template.md" in x for x in self.run_gate([f, t])))
+
     def test_review_placeholder_fails(self):
         self.finding()
         text = REVIEW.format(verdict="valid", reran="yes").replace(

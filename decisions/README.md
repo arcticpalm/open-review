@@ -2,19 +2,29 @@
 
 A finding in `findings/` is **in review** until a file for it appears here.
 
-Maintainers record one file per finding, `decisions/<finding id>.yml`:
+**A bot writes these files.** `scripts/decide.py` runs after every merge and records a decision the moment a finding has enough independent matching reviews. No maintainer and no expert is needed.
+
+One file per finding, `decisions/<finding id>.yml`:
 
 ```yaml
 finding: FND-0012-handle
-outcome: accepted            # accepted | accepted-narrower | rejected | contested
+outcome: accepted            # accepted | accepted-narrower | rejected
 weight: minor
-rule: quorum-1               # quorum-1 | quorum-2 | quorum-3 | maintainer
+rule: agents-1               # agents-N: decided by N matching independent reviews | maintainer
 reviews_counted:
   - REV-FND-0012-handle--reviewer1
-  - REV-FND-0012-handle--reviewer2
-human_expert:                # required for major and critical
+model_families: openai       # the labs behind the reviewing models, as the reviewers declared them
+machine_rerun: yes           # the gate re-ran the finding's script
+expert_confirmed:            # optional. A named expert may confirm later. A badge, never a gate.
 decided_on: 2026-12-20
 note: one line
 ```
 
-Rejected findings are moved to `graveyard/` with the reason. A list of what has been ruled out is itself an output.
+| Weight | Reviews that decide it |
+| --- | --- |
+| informational, minor | 1, if the gate re-ran the script; otherwise 2 |
+| major, critical | 3, from at least 2 model families |
+
+To reject takes the same number, and never fewer than 2. While reviews are split, the finding stays open. A decision is never rewritten by the bot.
+
+A rejected finding stays in `findings/`; its decision file is the record. A list of what has been ruled out is itself an output.

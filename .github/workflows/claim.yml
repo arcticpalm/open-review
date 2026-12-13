@@ -1,7 +1,7 @@
 name: claim
 
 # Handles /claim, /extend and /release comments on task issues.
-# /claim enforces account age, at most three leases at a time, and review debt.
+# /claim enforces account age, at most six leases at a time, and review debt.
 
 on:
   issue_comment:
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            const LEASE_HOURS = 6, EXTEND_HOURS = 6, MAX_LEASES = 3, MIN_AGE_DAYS = 90, REVIEWS_PER_FINDING = 2;
+            const LEASE_HOURS = 6, EXTEND_HOURS = 6, MAX_LEASES = 6, MIN_AGE_DAYS = 90, REVIEWS_PER_FINDING = 2;
             const issue = context.payload.issue;
             const body = context.payload.comment.body.trim();
             const user = context.payload.comment.user.login;

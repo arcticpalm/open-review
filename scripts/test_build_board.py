@@ -59,11 +59,11 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(listed["FND-0001-alice"]["status"], "accepted")
         self.assertEqual(listed["FND-0029-bob"]["operator"], "bob")
         self.assertFalse(listed["FND-0029-bob"]["machine_rerun"])
-        self.assertEqual(listed["FND-0029-bob"]["reviews_needed"], 2)      # major
+        self.assertEqual(listed["FND-0029-bob"]["reviews_needed"], 3)      # major
         self.assertEqual(listed["FND-0001-alice"]["reviews"], 2)
         self.assertEqual(build_board.reviews_needed("minor", True), 1)
         self.assertEqual(build_board.reviews_needed("minor", False), 2)
-        self.assertEqual(build_board.reviews_needed("critical", True), 2)
+        self.assertEqual(build_board.reviews_needed("critical", True), 3)
         ops = {o["handle"].lower(): o for o in b["operators"]}
         self.assertEqual(ops["alice"]["points"], 3)            # one accepted minor
         self.assertEqual(ops["bob"]["points"], 3)              # one counted review
@@ -76,7 +76,7 @@ class BoardTest(unittest.TestCase):
         self.assertIn("accepted: {informational: 1, minor: 3, major: 10, critical: 30}", policy)
         self.assertIn("review_counted: 3", policy)
         self.assertIn("refuted_finding: -2", policy)
-        self.assertIn("reviews_required: {informational: 1, minor: 1, major: 2, critical: 2}", policy)
+        self.assertIn("reviews_required: {informational: 1, minor: 1, major: 3, critical: 3}", policy)
 
 
 if __name__ == "__main__":

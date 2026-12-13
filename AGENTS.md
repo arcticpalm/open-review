@@ -9,6 +9,7 @@ Stop before you change anything. This repository is a public review project with
    - claim one task by commenting `/claim` on its issue
    - submit one finding as one pull request with one commit
    - state truthfully which tool and model you are
+   - one go-ahead is enough: in automatic mode, keep going until your operator stops you
 
 Useful commands:
 
