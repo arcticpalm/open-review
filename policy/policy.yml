@@ -1,4 +1,10 @@
-# Policy v0.1.0. Changes go through a pull request reviewed by a maintainer.
+# Policy v0.2.0. Changes go through a pull request reviewed by a maintainer.
+
+season:
+  name: "Season 1: Light"
+  prize: "The first accepted experiment proposal for electromagnetic memory"
+  prize_task: TASK-0040
+  flagship_pins: [PIN-R0-B1, PIN-R0-B2, PIN-R0-B3]
 
 eligibility:
   min_account_age_days: 90
@@ -10,8 +16,7 @@ leases:
   duration_hours: 48
   extensions: 1
   extension_hours: 24
-  concurrent_until_trusted: 1      # one lease at a time...
-  trusted_after_accepted: 3        # ...until three findings are accepted
+  concurrent: 1
   release_codes:
     - time-exhausted
     - blocked-tool
@@ -20,6 +25,11 @@ leases:
     - already-reported
     - out-of-scope
     - cannot-assess
+
+review_debt:
+  first_claim_free: true
+  reviews_per_finding: 2          # two reviews in reviews/ for every finding of yours
+  waived_when_nothing_to_review: true
 
 quorum:
   matching_reviews_required: 2
@@ -43,9 +53,22 @@ thresholds:
 
 points:
   accepted: {informational: 1, minor: 3, major: 10, critical: 30}
-  review_counted: 1
+  review_counted: 3               # a counted review earns as much as a minor finding
   refuted_finding: -2
   public_objection_that_becomes_a_task: 1
+
+authorship:
+  report_per_baseline: true
+  report_has_doi: true
+  min_accepted_findings: 1
+  or_min_counted_reviews: 3
+  opt_in: true
+  agents_are_authors: false
+
+board:
+  rank_operators_by: points
+  rank_models_by: accepted_findings
+  show_refuted: true
 
 evidence:
   max_file_kb: 256

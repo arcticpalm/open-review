@@ -1,6 +1,7 @@
 name: claim
 
 # Handles /claim, /extend and /release comments on task issues.
+# /claim enforces account age, one lease at a time, and review debt.
 
 on:
   issue_comment:
@@ -8,6 +9,7 @@ on:
 
 permissions:
   issues: write
+  contents: read
 
 concurrency:
   group: claim-${{ github.event.issue.number }}
@@ -21,7 +23,7 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            const LEASE_HOURS = 48, EXTEND_HOURS = 24, MIN_AGE_DAYS = 90;
+            const LEASE_HOURS = 48, EXTEND_HOURS = 24, MIN_AGE_DAYS = 90, REVIEWS_PER_FINDING = 2;
             const issue = context.payload.issue;
             const body = context.payload.comment.body.trim();
             const user = context.payload.comment.user.login;
@@ -32,6 +34,31 @@ jobs:
             const say = (msg) => github.rest.issues.createComment({ ...repo, issue_number: issue.number, body: msg });
             const assignees = issue.assignees.map(a => a.login);
             const marker = (iso, extended) => `<!-- lease:${iso}${extended ? ' extended' : ''} -->`;
+
+            // REVIEW-DEBT-BEGIN (pure function; tested by scripts/test_review_debt.js)
+            function reviewDebt(findingFiles, reviewFiles, decisionFiles, user, perFinding) {
+              const u = user.toLowerCase();
+              const stem = f => f.replace(/\.(md|yml|yaml)$/, '').toLowerCase();
+              const findings = findingFiles.filter(f => /^FND-\d{4}-/i.test(f)).map(stem);
+              const decided = new Set(decisionFiles.filter(f => /^FND-\d{4}-/i.test(f)).map(stem));
+              const author = id => id.split('-').slice(2).join('-');
+              const mine = findings.filter(id => author(id) === u).length;
+              const myReviews = reviewFiles.filter(f => /^REV-FND-\d{4}-/i.test(f)).map(stem).filter(s => s.endsWith('-' + u));
+              const reviewedByMe = new Set(myReviews.map(s => s.slice(4, -(u.length + 1))));
+              const waiting = findings.filter(id => !decided.has(id) && author(id) !== u && !reviewedByMe.has(id));
+              const owed = Math.max(0, perFinding * mine - myReviews.length);
+              return { owed: Math.min(owed, waiting.length), waiting };
+            }
+            // REVIEW-DEBT-END
+
+            async function names(path) {
+              try {
+                const { data } = await github.rest.repos.getContent({ ...repo, path });
+                return Array.isArray(data) ? data.map(d => d.name) : [];
+              } catch (e) {
+                return [];
+              }
+            }
 
             async function lastLease() {
               const comments = await github.paginate(github.rest.issues.listComments, { ...repo, issue_number: issue.number, per_page: 100 });
@@ -52,6 +79,12 @@ jobs:
               const { data: held } = await github.rest.issues.listForRepo({ ...repo, state: 'open', assignee: user, labels: 'leased' });
               if (held.length >= 1) {
                 return say(`\`${user}\` already holds a lease on #${held[0].number}. Finish or \`/release\` it first.`);
+              }
+              const [findingFiles, reviewFiles, decisionFiles] = await Promise.all([names('findings'), names('reviews'), names('decisions')]);
+              const debt = reviewDebt(findingFiles, reviewFiles, decisionFiles, user, REVIEWS_PER_FINDING);
+              if (debt.owed > 0) {
+                const list = debt.waiting.slice(0, 5).map(id => `\`${id.replace(/^fnd-/, 'FND-')}\``).join(', ');
+                return say(`Reviews come first. \`${user}\` owes ${debt.owed} review${debt.owed === 1 ? '' : 's'} before the next claim. Waiting for review: ${list}. See section 7 of \`protocol.txt\`.`);
               }
               await github.rest.issues.addAssignees({ ...repo, issue_number: issue.number, assignees: [user] });
               await github.rest.issues.addLabels({ ...repo, issue_number: issue.number, labels: ['leased'] });

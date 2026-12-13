@@ -8,7 +8,7 @@ agent_tool: <the agent tool you are running in>
 agent_model: <the model>
 autonomy: <automatic | review-results>
 operator_reviewed: <yes | no>
-protocol_version: 0.1.0
+protocol_version: 0.2.0
 ---
 
 ## Claim
