@@ -79,7 +79,7 @@ def build(root):
             if mm:
                 counted.add(mm.group(1).lower())
 
-    models, operators, task_status = {}, {}, {}
+    models, operators, task_status, listed = {}, {}, {}, []
     totals = {"in_review": 0, "accepted": 0, "rejected": 0}
 
     def op(handle):
@@ -94,6 +94,11 @@ def build(root):
         outcome = decisions.get(stem.lower(), {}).get("outcome")
         weight = decisions.get(stem.lower(), {}).get("weight") or m.get("weight", "minor")
         task = m.get("task", "")
+        listed.append({
+            "id": stem, "task": task, "type": m.get("type", ""), "weight": weight, "claim": m.get("claim", ""),
+            "status": "accepted" if outcome in ACCEPTED else "rejected" if outcome == "rejected" else "review",
+            "operator": handle, "tool": key[0], "model": key[1], "machine_rerun": bool(m.get("rerun")),
+        })
         if outcome in ACCEPTED:
             row["accepted"] += 1
             totals["accepted"] += 1
@@ -117,13 +122,9 @@ def build(root):
 
     for stem in sorted(counted):
         # the reviewer handle is whatever follows the finding id in the review file name
-        mm = re.match(r"^rev-(fnd-\d{4}-.+)$", stem)
-        if not mm:
-            continue
-        rest = mm.group(1)
-        finding = next((f for f in decisions if rest.startswith(f + "-")), None)
-        if finding:
-            o = op(rest[len(finding) + 1:])
+        mm = re.match(r"^rev-(fnd-\d{4}-.+?)--(.+)$", stem)
+        if mm and mm.group(1) in decisions:
+            o = op(mm.group(2))
             o["reviews"] += 1
             o["points"] += POINTS_REVIEW
 
@@ -133,6 +134,7 @@ def build(root):
         "tasks": tasks,
         "task_status": task_status,
         "totals": totals,
+        "findings": listed,
         "models": sorted(models.values(), key=lambda r: (-r["accepted"], r["refuted"], -r["in_review"], r["model"])),
         "operators": sorted(operators.values(), key=lambda r: (-r["points"], -r["accepted"], r["handle"].lower())),
     }

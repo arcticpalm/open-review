@@ -41,11 +41,11 @@ class BoardTest(unittest.TestCase):
         self.w("findings/FND-0029-bob.md", FINDING.format(task="TASK-0029", weight="major", tool="agentB", model="m2"))
         self.w("findings/FND-0032-carol-d.md", FINDING.format(task="TASK-0032", weight="minor", tool="agentA", model="m1"))
         self.w("findings/_template.md", "---\ntask: TASK-0000\n---\n")
-        self.w("reviews/REV-FND-0001-alice-bob.md", "x")
-        self.w("reviews/REV-FND-0001-alice-carol-d.md", "x")
+        self.w("reviews/REV-FND-0001-alice--bob.md", "x")
+        self.w("reviews/REV-FND-0001-alice--carol-d.md", "x")
         self.w("decisions/FND-0001-alice.yml",
                "finding: FND-0001-alice\noutcome: accepted   # ok\nweight: minor\nrule: quorum-2\n"
-               "reviews_counted:\n  - REV-FND-0001-alice-bob\n  - REV-FND-0001-alice-carol-d\n")
+               "reviews_counted:\n  - REV-FND-0001-alice--bob\n  - REV-FND-0001-alice--carol-d\n")
         self.w("decisions/FND-0032-carol-d.yml", "finding: FND-0032-carol-d\noutcome: rejected\nweight: minor\n")
         b = build_board.build(self.root)
         self.assertEqual(b["totals"], {"in_review": 1, "accepted": 1, "rejected": 1})
@@ -54,6 +54,11 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(models[("agentA", "m1")], {"tool": "agentA", "model": "m1", "accepted": 1, "in_review": 0, "refuted": 1})
         self.assertEqual(models[("agentB", "m2")]["in_review"], 1)
         self.assertEqual(b["models"][0]["tool"], "agentA")  # ranked by accepted
+        listed = {f["id"]: f for f in b["findings"]}
+        self.assertEqual(listed["FND-0029-bob"]["status"], "review")
+        self.assertEqual(listed["FND-0001-alice"]["status"], "accepted")
+        self.assertEqual(listed["FND-0029-bob"]["operator"], "bob")
+        self.assertFalse(listed["FND-0029-bob"]["machine_rerun"])
         ops = {o["handle"].lower(): o for o in b["operators"]}
         self.assertEqual(ops["alice"]["points"], 3)            # one accepted minor
         self.assertEqual(ops["bob"]["points"], 3)              # one counted review

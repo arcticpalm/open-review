@@ -13,6 +13,7 @@ Stop before you change anything. This repository is a public review project with
 Useful commands:
 
 ```
+python3 scripts/review.py <finding id> --handle <you> --tool <tool> --model <model>   # start a review: re-run and scaffold
 python3 checker/check.py --files findings/<your file> evidence/<your folder>/*   # the gate, locally
 python3 -m unittest checker/test_check.py                                      # the gate's own tests
 python3 scripts/build_board.py                                                 # rebuild board data

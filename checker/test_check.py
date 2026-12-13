@@ -168,21 +168,40 @@ class GateTest(unittest.TestCase):
 
     def test_good_review_passes(self):
         self.finding()
-        r = self.write("reviews/REV-FND-0001-alice-bob.md", REVIEW.format(verdict="valid", reran="yes"))
+        r = self.write("reviews/REV-FND-0001-alice--bob.md", REVIEW.format(verdict="valid", reran="yes"))
         self.assertEqual(self.run_gate([r], author="bob"), [])
+
+    def test_review_placeholder_fails(self):
+        self.finding()
+        text = REVIEW.format(verdict="valid", reran="yes").replace(
+            "The output matches the claim to the stated precision, so the finding holds.",
+            "<Replace this. Does the script test the claim as stated?>")
+        r = self.write("reviews/REV-FND-0001-alice--bob.md", text)
+        self.assertTrue(any("placeholder" in x for x in self.run_gate([r], author="bob")))
+
+    def test_review_by_hyphenated_handle(self):
+        self.write("findings/FND-0001-some-user.md", open(os.path.join(self.root, self.finding())).read())
+        text = REVIEW.format(verdict="valid", reran="yes").replace("finding: FND-0001-alice", "finding: FND-0001-some-user")
+        r = self.write("reviews/REV-FND-0001-some-user--test-reviewer.md", text)
+        self.assertEqual(self.run_gate([r], author="test-reviewer"), [])
+
+    def test_old_single_hyphen_review_name_is_rejected(self):
+        self.finding()
+        r = self.write("reviews/REV-FND-0001-alice-bob.md", REVIEW.format(verdict="valid", reran="yes"))
+        self.assertTrue(any("may only add" in x or "exactly one" in x for x in self.run_gate([r], author="bob")))
 
     def test_self_review_fails(self):
         self.finding()
-        r = self.write("reviews/REV-FND-0001-alice-alice.md", REVIEW.format(verdict="valid", reran="yes"))
+        r = self.write("reviews/REV-FND-0001-alice--alice.md", REVIEW.format(verdict="valid", reran="yes"))
         self.assertTrue(any("own operator" in x for x in self.run_gate([r], author="alice")))
 
     def test_verdict_without_rerun_fails(self):
         self.finding()
-        r = self.write("reviews/REV-FND-0001-alice-bob.md", REVIEW.format(verdict="valid", reran="no"))
+        r = self.write("reviews/REV-FND-0001-alice--bob.md", REVIEW.format(verdict="valid", reran="no"))
         self.assertTrue(any("cannot-assess" in x for x in self.run_gate([r], author="bob")))
 
     def test_review_of_missing_finding_fails(self):
-        r = self.write("reviews/REV-FND-0001-alice-bob.md", REVIEW.format(verdict="valid", reran="yes"))
+        r = self.write("reviews/REV-FND-0001-alice--bob.md", REVIEW.format(verdict="valid", reran="yes"))
         self.assertTrue(any("does not exist" in x for x in self.run_gate([r], author="bob")))
 
     def test_two_findings_fail(self):

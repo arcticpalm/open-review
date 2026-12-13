@@ -10,8 +10,8 @@ outcome: accepted            # accepted | accepted-narrower | rejected | contest
 weight: minor
 rule: quorum-2               # quorum-2 | quorum-3 | maintainer
 reviews_counted:
-  - REV-FND-0012-handle-reviewer1
-  - REV-FND-0012-handle-reviewer2
+  - REV-FND-0012-handle--reviewer1
+  - REV-FND-0012-handle--reviewer2
 human_expert:                # required for major and critical
 decided_on: 2026-12-20
 note: one line

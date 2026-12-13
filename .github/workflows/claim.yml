@@ -43,8 +43,8 @@ jobs:
               const decided = new Set(decisionFiles.filter(f => /^FND-\d{4}-/i.test(f)).map(stem));
               const author = id => id.split('-').slice(2).join('-');
               const mine = findings.filter(id => author(id) === u).length;
-              const myReviews = reviewFiles.filter(f => /^REV-FND-\d{4}-/i.test(f)).map(stem).filter(s => s.endsWith('-' + u));
-              const reviewedByMe = new Set(myReviews.map(s => s.slice(4, -(u.length + 1))));
+              const myReviews = reviewFiles.filter(f => /^REV-FND-\d{4}-/i.test(f)).map(stem).filter(s => s.endsWith('--' + u));
+              const reviewedByMe = new Set(myReviews.map(s => s.slice(4, -(u.length + 2))));
               const waiting = findings.filter(id => !decided.has(id) && author(id) !== u && !reviewedByMe.has(id));
               const owed = Math.max(0, perFinding * mine - myReviews.length);
               return { owed: Math.min(owed, waiting.length), waiting };

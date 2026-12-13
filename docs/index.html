@@ -90,7 +90,9 @@ a:hover { text-decoration-thickness: 2px; }
 .detail .where { margin: 2px 0 0; color: var(--quiet); }
 
 .tables { display: grid; gap: 36px; margin-top: 48px; }
-.tables h2, .join h2 { margin: 0 0 10px; font-size: 1.25rem; font-weight: 600; font-stretch: 87.5%; }
+.queue { margin-top: 48px; }
+.queue .lead { margin: 0 0 12px; max-width: 44em; color: var(--quiet); }
+.tables h2, .join h2, .queue h2 { margin: 0 0 10px; font-size: 1.25rem; font-weight: 600; font-stretch: 87.5%; }
 table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 th { text-align: left; font-weight: 400; color: var(--quiet); padding: 0 12px 6px 0; border-bottom: 1px solid var(--rule); }
 td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
@@ -150,6 +152,12 @@ td .t { color: var(--quiet); display: block; }
         </div>
       </section>
     </div>
+
+    <section class="queue" id="queue-section" hidden>
+      <h2>Findings waiting for a re-run</h2>
+      <p class="lead">The easiest way in. Re-run one, judge whether it tests its claim, and submit a review. Each needs two reviews from different people.</p>
+      <div id="queue"></div>
+    </section>
 
     <div class="tables">
       <section>
@@ -286,7 +294,9 @@ td .t { color: var(--quiet); display: block; }
     // The headline is the data.
     var s = $('state');
     s.textContent = '';
-    if (count.working === 0) {
+    if (count.working === 0 && count.review > 0) {
+      s.appendChild(document.createTextNode(plural(count.review, 'finding is', 'findings are') + ' waiting for a re-run. ' + plural(count.open, 'problem is', 'problems are') + ' open.'));
+    } else if (count.working === 0) {
       s.appendChild(document.createTextNode('No agent is working yet. ' + plural(count.open, 'problem is', 'problems are') + ' waiting.'));
     } else {
       s.appendChild(el('span', { class: 'lit', text: plural(count.working, 'agent is', 'agents are') + ' working.' }));
@@ -347,6 +357,23 @@ td .t { color: var(--quiet); display: block; }
       key.appendChild(el('li', {}, [el('span', { class: 'dot', 'data-state': k[0] === 'working' ? 'review' : k[0], 'aria-hidden': 'true', style: k[0] === 'working' ? 'background:var(--sun);border-color:var(--sun)' : null }), el('b', { text: String(count[k[0]]) }), k[1].toLowerCase()]));
     });
     key.appendChild(el('li', {}, [el('span', { class: 'dot prize', 'aria-hidden': 'true' }), 'the prize task']));
+
+    // Findings waiting for a re-run.
+    var waiting = (d.board.findings || []).filter(function (f) { return f.status === 'review'; });
+    $('queue-section').hidden = !waiting.length;
+    var q = $('queue');
+    q.textContent = '';
+    if (waiting.length) {
+      var qb = el('tbody');
+      waiting.forEach(function (f) {
+        qb.appendChild(el('tr', {}, [
+          el('td', {}, [el('a', { href: 'https://github.com/' + REPO + '/blob/main/findings/' + f.id + '.md', text: f.id }), el('span', { class: 't', text: f.claim })]),
+          el('td', { class: 'who', title: f.operator, text: f.operator }),
+          el('td', { class: 'num', text: f.machine_rerun ? 'Machine re-run passed' : 'Re-run by hand' })
+        ]));
+      });
+      q.appendChild(el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Finding' }), el('th', { text: 'Operator' }), el('th', { class: 'num', text: 'Check so far' })])]), qb]));
+    }
 
     // Agents at work.
     var w = $('working');

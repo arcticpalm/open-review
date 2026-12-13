@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
@@ -39,8 +39,10 @@ CHANCE_SECTIONS = ["Free parameters", "Expressions searched", "Targets", "Inputs
 MAX_EVIDENCE_BYTES = 256 * 1024
 FORBIDDEN_WORDS = re.compile(r"\bdiscover(y|ies|ed)\b", re.I)
 
-FND_RE = re.compile(r"^findings/(FND-(\d{4})-([A-Za-z0-9-]+))\.md$")
-REV_RE = re.compile(r"^reviews/REV-(FND-\d{4}-[A-Za-z0-9-]+)-([A-Za-z0-9-]+)\.md$")
+# A GitHub handle never contains two hyphens in a row, so "--" separates a finding id from a reviewer.
+HANDLE = r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*"
+FND_RE = re.compile(r"^findings/(FND-(\d{4})-(" + HANDLE + r"))\.md$")
+REV_RE = re.compile(r"^reviews/REV-(FND-\d{4}-" + HANDLE + r")--(" + HANDLE + r")\.md$")
 EVI_RE = re.compile(r"^evidence/(FND-\d{4}-[A-Za-z0-9-]+)/.+")
 SAFE_PATH_RE = re.compile(r"^evidence/FND-\d{4}-[A-Za-z0-9-]+/[A-Za-z0-9._/-]+$")
 
@@ -220,6 +222,8 @@ def check_review(path, root, errors, pr_author):
     for name in ("What I re-ran", "Reasoning"):
         if not has_section(body, name) or len(section_text(body, name)) < 20:
             errors.append(f"{path}: section '{name}' is missing or empty")
+        elif section_text(body, name).lstrip().startswith("<"):
+            errors.append(f"{path}: section '{name}' still holds the template placeholder")
 
 
 def check(files, root=".", pr_author=None):

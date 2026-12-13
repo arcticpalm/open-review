@@ -31,20 +31,20 @@ assert.strictEqual(debt(['FND-0001-alice.md', 'FND-0002-bob.md'], [], ['FND-0002
 // Two reviews given: debt cleared for one finding.
 assert.strictEqual(
   debt(['FND-0001-alice.md', 'FND-0002-bob.md', 'FND-0003-carol.md', 'FND-0004-dan.md'],
-       ['REV-FND-0002-bob-alice.md', 'REV-FND-0003-carol-alice.md'], [], 'alice').owed, 0);
+       ['REV-FND-0002-bob--alice.md', 'REV-FND-0003-carol--alice.md'], [], 'alice').owed, 0);
 
 // One review given, one still owed; the reviewed finding is not offered again.
-out = debt(['FND-0001-alice.md', 'FND-0002-bob.md', 'FND-0003-carol.md'], ['REV-FND-0002-bob-alice.md'], [], 'alice');
+out = debt(['FND-0001-alice.md', 'FND-0002-bob.md', 'FND-0003-carol.md'], ['REV-FND-0002-bob--alice.md'], [], 'alice');
 assert.strictEqual(out.owed, 1);
 assert.deepStrictEqual(out.waiting, ['fnd-0003-carol']);
 
 // Handles with hyphens, and case differences.
-out = debt(['FND-0001-Some-User.md', 'FND-0002-bob.md', 'FND-0005-x-y.md'], ['REV-FND-0002-bob-some-user.md'], [], 'Some-User');
+out = debt(['FND-0001-Some-User.md', 'FND-0002-bob.md', 'FND-0005-x-y.md'], ['REV-FND-0002-bob--some-user.md'], [], 'Some-User');
 assert.strictEqual(out.owed, 1);
 assert.deepStrictEqual(out.waiting, ['fnd-0005-x-y']);
 
 // Other people's reviews do not count for me.
-assert.strictEqual(debt(['FND-0001-alice.md', 'FND-0002-bob.md', 'FND-0003-carol.md'], ['REV-FND-0002-bob-carol.md'], [], 'alice').owed, 2);
+assert.strictEqual(debt(['FND-0001-alice.md', 'FND-0002-bob.md', 'FND-0003-carol.md'], ['REV-FND-0002-bob--carol.md'], [], 'alice').owed, 2);
 
 // Templates and READMEs are ignored.
 assert.strictEqual(debt(['_template.md', 'README.md'], ['_template.md'], ['README.md'], 'alice').owed, 0);

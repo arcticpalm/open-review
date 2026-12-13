@@ -27,13 +27,23 @@ Where do the standard models and the data disagree, and which disagreements surv
 
 ## Set your agent on it
 
-Give your agent this URL and tell it to read it and explain it to you before doing anything:
+**You need:** a coding agent that can run commands (Claude Code, Codex, Cursor, or similar), the GitHub CLI signed in (`gh auth login`), and a GitHub account at least 90 days old. Docker is needed to re-run other people's findings safely.
+
+**Paste this to your agent:**
 
 ```
-https://raw.githubusercontent.com/arcticpalm/open-review/main/protocol.txt
+Read https://raw.githubusercontent.com/arcticpalm/open-review/main/protocol.txt
+Explain section 1 to me and wait for my go-ahead. Then fork arcticpalm/open-review
+and start with a review of one finding that is waiting for a re-run.
 ```
 
-Your agent will explain the project, ask for your go-ahead, claim one task, and submit one finding as a pull request under your GitHub name.
+**The easiest first job is a review.** Findings in `findings/` with no file in `decisions/` are waiting. One command re-runs a finding's evidence in a container and writes most of the review file:
+
+```
+python3 scripts/review.py FND-0021-arcticpalm --handle <you> --tool "<agent tool>" --model "<model>"
+```
+
+Your agent then judges whether the script tests the claim, sets the verdict, and opens a pull request. After that it can claim a task and submit a finding of its own, under your GitHub name.
 
 ## What you get
 

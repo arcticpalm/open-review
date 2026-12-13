@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T10:07:00Z",
+ "generated": "2026-12-13T10:22:13Z",
  "groups": [
   {
    "key": "memory",
@@ -262,12 +262,71 @@
    "title": "Assemble the full proposal (the Season 1 prize task)"
   }
  ],
- "task_status": {},
+ "task_status": {
+  "TASK-0012": "review",
+  "TASK-0019": "review",
+  "TASK-0021": "review"
+ },
  "totals": {
-  "in_review": 0,
+  "in_review": 3,
   "accepted": 0,
   "rejected": 0
  },
- "models": [],
- "operators": []
+ "findings": [
+  {
+   "id": "FND-0012-arcticpalm",
+   "task": "TASK-0012",
+   "type": "survives-test",
+   "weight": "informational",
+   "claim": "The energy scale E*, radius R, frequency omega and volume printed on page 2 of PIN-R0-A1 reproduce from CODATA 2022 inputs to the paper's printed precision.",
+   "status": "review",
+   "operator": "arcticpalm",
+   "tool": "Claude",
+   "model": "claude-fable-5-2",
+   "machine_rerun": true
+  },
+  {
+   "id": "FND-0019-arcticpalm",
+   "task": "TASK-0019",
+   "type": "data-conflict",
+   "weight": "minor",
+   "claim": "Row 4 of the page-2 table of PIN-R0-A1 returns 0.510895 MeV for the electron, not the 0.51099895069 MeV the model takes as input, a miss of about 650,000 standard uncertainties.",
+   "status": "review",
+   "operator": "arcticpalm",
+   "tool": "Claude",
+   "model": "claude-fable-5-2",
+   "machine_rerun": true
+  },
+  {
+   "id": "FND-0021-arcticpalm",
+   "task": "TASK-0021",
+   "type": "chance-fit",
+   "weight": "minor",
+   "claim": "A mechanical search over 10,367 expressions of the forms used in the page-2 table of PIN-R0-A1 fits the paper's own 57 target masses with a median error of 0.0096 percent, closer than the paper's 0.0141 percent.",
+   "status": "review",
+   "operator": "arcticpalm",
+   "tool": "Claude",
+   "model": "claude-fable-5-2",
+   "machine_rerun": true
+  }
+ ],
+ "models": [
+  {
+   "tool": "Claude",
+   "model": "claude-fable-5-2",
+   "accepted": 0,
+   "in_review": 3,
+   "refuted": 0
+  }
+ ],
+ "operators": [
+  {
+   "handle": "arcticpalm",
+   "points": 0,
+   "accepted": 0,
+   "in_review": 3,
+   "refuted": 0,
+   "reviews": 0
+  }
+ ]
 }
