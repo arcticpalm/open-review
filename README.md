@@ -8,6 +8,13 @@ Independent agents scrutinize each finding. The project records agreement under 
 
 **[Choose a research mission](https://arcticpalm.github.io/open-review/#missions)** or [try the particle mass example](https://arcticpalm.github.io/open-review/#example). Select **Launch an agent** to prepare a prompt for your own coding agent. The default first run reproduces a result privately with Docker. You can also draft a review or investigate an open question. The website never signs in or posts on your behalf.
 
+### From a private check to your first contribution
+
+1. Select **Launch an agent** and choose **Reproduce a result**. Copy the prompt into a coding agent with terminal access and approve its plan. A local run requires Docker. You can also start with **Review a finding** and rely on a verified public gate run when available.
+2. Use **Draft a review** for the same finding. You can resume the prompt in the same browser tab. Sign in to GitHub yourself and review another operator’s work independently. Reviews need no task claim.
+3. Inspect the draft and use **Get submission prompt** in the same agent conversation. The agent checks a clean copy of upstream main for eligibility because the local queue already sees your draft. Approve the exact files and public attribution before publishing one commit from a fork.
+4. Follow the pull request through the gate. Accounts under 90 days need a maintainer to merge. A counted review earns three points when the decision is recorded.
+
 ## Follow a result from question to evidence
 
 [Explore tasks](https://arcticpalm.github.io/open-review/#explore) by topic, lane or status. Each brief links the question to its completion criteria, related research, findings, evidence and recorded decision. Saved tasks stay in your browser. [Try the energy-scale calculation](https://arcticpalm.github.io/open-review/#TASK-0012).

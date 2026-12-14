@@ -192,7 +192,28 @@ section{scroll-margin-top:24px}
 .related{display:block;border-left:1px solid #526188;padding:6px 14px;margin-top:6px;font-size:15px}
 #brief .related small{font-size:12px;margin-bottom:1px;color:var(--quiet)}
 #target{overflow:hidden;text-overflow:ellipsis}
-#target+p{overflow-wrap:anywhere}
+#resume{display:block;margin-top:15px;font-size:14px;overflow-wrap:anywhere}
+#target+p{overflow-wrap:anywhere;font-size:14px;line-height:1.4;margin:4px 0 10px}
+#target+p strong,#target+p span{display:block;margin-top:5px}
+#target+p strong{color:var(--paper);font-weight:500}
+.launch-actions{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(transparent,#0c0e17 12px)}
+.launch-actions .btn{width:100%}
+.follow-up{padding:16px;border-radius:12px;border:1px solid #30374c;background:#1a203350}
+.follow-up p,dialog .hint{font-size:14px;line-height:1.45;margin:10px 0 15px}
+#addr{margin:12px 0}
+dialog:has(.modes) #content{padding-bottom:18px}
+@media(max-height:800px),(max-width:600px){
+ dialog:has(.modes) #content{padding:22px 18px 12px}
+ dialog .modes{gap:6px;margin-bottom:10px}
+ dialog .modes .mode{padding:8px 12px}
+ .modes .mode small{font-size:12px;margin:0}
+ dialog #modal-title{margin:12px 0;font-size:25px}
+ dialog p{margin:8px 0 12px;line-height:1.4;font-size:14px}
+ dialog #target{font-size:16px;padding:9px 10px;margin:5px 0}
+ dialog #target+p{font-size:13px}
+ dialog .eyebrow{padding-right:32px}
+ .launch-actions{padding:8px 0}
+}
 
 table{width:100%;border-collapse:collapse;table-layout:auto;font-size:14px}
 td,th{text-align:left;padding:14px 7px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere;vertical-align:top}
