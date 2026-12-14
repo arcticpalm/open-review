@@ -35,7 +35,12 @@ function checkUI() {
     for (const [base, param] of [['codex://threads/new', 'prompt'], ['cursor://anysphere.cursor-deeplink/prompt', 'text'], ['claude://code/new', 'q']]) {
       const link = get('content').querySelector('.handoff a[href^="' + base + '?"]');
       check(link && new URL(link.href).searchParams.get(param) === prompt, 'wrong prompt for ' + base);
-      check([...new URL(link.href).searchParams].length === 1, 'unexpected app parameters');
+      const params = new URL(link.href).searchParams;
+      if (param === 'prompt') {
+        check(params.get('originUrl') === 'https://github.com/arcticpalm/open-review.git', 'wrong Codex project');
+        params.delete('originUrl');
+      }
+      check([...params].length === 1 && prompt.includes('stop and ask me to switch folders'), 'unsafe workspace fallback');
       check(link.getAttribute('aria-label') && link.querySelector('svg[aria-hidden="true"]'), 'missing app label or icon');
       check(link.getBoundingClientRect().width >= 44 && link.scrollWidth <= link.clientWidth, 'app target too small');
       link.addEventListener('click', e => e.preventDefault(), { once: true });
