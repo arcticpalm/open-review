@@ -59,13 +59,16 @@ def evidence_record(root, meta):
 front_matter = decide.front_matter
 
 
-def flat_yaml(path):
-    meta = {}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if re.match(r"^[A-Za-z_]+:", line):
-            k, v = line.split(":", 1)
-            meta[k.strip()] = v.split("#")[0].strip()
-    return meta
+def final_progress(record, weight, machine):
+    """A decision freezes the panel. Older records only guarantee the winning side."""
+    substantive = len(record["reviews_counted"] | record["reviews_dissenting"])
+    threshold = reviews_needed(weight, machine)
+    return {
+        "reason": "Final decision recorded", "minimum_more": 0,
+        "operators": int(record.get("reviewers_total", substantive)),
+        "substantive": substantive, "families_required": decide.FAMILIES_NEEDED.get(weight, 1),
+        "accept_threshold": threshold, "reject_threshold": max(threshold, decide.MIN_TO_REJECT),
+    }
 
 
 def group_of(pin):
@@ -90,18 +93,8 @@ def build(root):
                       "ceiling": m.get("weight_ceiling", "minor"), "pin": m.get("pin", ""),
                       "deliverable": m.get("deliverable", ""), "proposed_by": m.get("proposed_by", "")})
 
-    decisions = {}
-    for path in glob.glob(os.path.join(root, "decisions", "FND-*.y*ml")):
-        d = flat_yaml(path)
-        decisions[os.path.splitext(os.path.basename(path))[0].lower()] = d
-
-    # Reviews that counted toward a decision: the "reviews_counted" list in each decision file.
-    counted = set()
-    for path in glob.glob(os.path.join(root, "decisions", "FND-*.y*ml")):
-        for line in Path(path).read_text(encoding="utf-8").splitlines():
-            mm = re.match(r"^\s*-\s*(REV-FND-\S+)", line)
-            if mm:
-                counted.add(mm.group(1).lower())
+    decisions = decide.decision_records(root)
+    counted = {stem for record in decisions.values() for stem in record["reviews_counted"]}
 
     models, operators, task_status, listed = {}, {}, {}, []
     totals = {"in_review": 0, "accepted": 0, "rejected": 0}
@@ -115,19 +108,24 @@ def build(root):
         handle = "-".join(stem.split("-")[2:])
         key = (m.get("agent_tool", "unknown"), m.get("agent_model", "unknown"))
         row = models.setdefault(key, {"tool": key[0], "model": key[1], "accepted": 0, "in_review": 0, "refuted": 0})
-        outcome = decisions.get(stem.lower(), {}).get("outcome")
-        weight = decisions.get(stem.lower(), {}).get("weight") or m.get("weight", "minor")
+        record = decisions.get(stem.lower(), {})
+        outcome = record.get("outcome")
+        weight = record.get("weight") or m.get("weight", "minor")
         task = m.get("task", "")
         machine = bool(m.get("rerun") and m.get("expected"))
-        _, progress = decide.evaluate(weight, machine, decide.read_reviews(root, stem))
+        if outcome:
+            progress = final_progress(record, weight, machine)
+        else:
+            _, progress = decide.evaluate(weight, machine, decide.read_reviews(root, stem))
         listed.append({
             "id": stem, "task": task, "type": m.get("type", ""), "weight": weight, "claim": m.get("claim", ""),
             "status": "accepted" if outcome in ACCEPTED else "rejected" if outcome == "rejected" else "review",
             "operator": handle, "tool": key[0], "model": key[1], "machine_rerun": machine,
-            "reviews": progress["operators"], "reviews_needed": progress["accept_threshold"],
+            "reviews": progress["operators"], "reviews_needed": 0 if outcome else progress["accept_threshold"],
             "quorum": progress, "outcome": outcome, "evidence": evidence_record(root, m),
             "dataset_hashes": m.get("dataset_hashes", ""),
-            "decision": (decisions.get(stem.lower(), {}).get("decided_on") or "") if outcome else "",
+            "decision": record.get("decided_on", ""),
+            **({"decision_file": record["filename"]} if outcome else {}),
         })
         if outcome in ACCEPTED:
             row["accepted"] += 1

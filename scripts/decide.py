@@ -62,19 +62,23 @@ def reviews_needed(weight, machine_rerun):
     return need if machine_rerun else max(need, 2)
 
 
+def read_review(path):
+    meta = front_matter(path)
+    return Path(path).stem, meta.get("verdict", ""), meta.get("agent_model", "")
+
+
 def read_reviews(root, fid):
     author = fid.split("-", 2)[-1].lower()
     reviews = []
     for path in sorted(glob.glob(os.path.join(root, "reviews", f"REV-{fid}--*.md"))):
         stem = os.path.basename(path)[:-3]
         if stem.split("--", 1)[1].lower() != author:
-            meta = front_matter(path)
-            reviews.append((stem, meta.get("verdict", ""), meta.get("agent_model", "")))
+            reviews.append(read_review(path))
     return reviews
 
 
-def evaluate(weight, machine_rerun, reviews):
-    """One quorum calculation for both the bot and the board. Keep open votes blind."""
+def unique_reviews(reviews):
+    """Group aliases once, using the same identity for votes and claim credit."""
     unique = {}
     conflict = False
     for review in sorted(reviews):
@@ -82,6 +86,39 @@ def evaluate(weight, machine_rerun, reviews):
         previous = unique.setdefault(operator, review)
         if previous[1:] != review[1:]:
             conflict = True
+    return unique, conflict
+
+
+def decision_records(root):
+    """Read the bot's flat YAML and only its two named lists of review stems."""
+    records = {}
+    for path in sorted(Path(root, "decisions").glob("FND-*")):
+        if path.suffix not in {".yml", ".yaml"}:
+            continue
+        fid = path.stem.lower()
+        if fid in records:
+            raise ValueError(f"Multiple decisions for {fid}")
+        record = {"reviews_counted": set(), "reviews_dissenting": set(), "filename": path.name}
+        section = None
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if re.match(r"^[A-Za-z_]+:", line):
+                key, value = line.split(":", 1)
+                if key in ("reviews_counted", "reviews_dissenting"):
+                    section = key
+                else:
+                    section = None
+                    record[key] = value.split("#", 1)[0].strip()
+            elif section:
+                match = re.fullmatch(r"\s*-\s*(REV-FND-\S+)\s*", line)
+                if match and match[1].lower().startswith("rev-" + fid + "--"):
+                    record[section].add(match[1].lower())
+        records[fid] = record
+    return records
+
+
+def evaluate(weight, machine_rerun, reviews):
+    """One quorum calculation for both the bot and the board. Keep open votes blind."""
+    unique, conflict = unique_reviews(reviews)
     need = reviews_needed(weight, machine_rerun)
     labs = FAMILIES_NEEDED.get(weight, 1)
     support = [r for r in unique.values() if r[1] in SUPPORT]
@@ -127,9 +164,10 @@ def judge(weight, machine_rerun, reviews):
 def decide(root, today):
     """Returns [(path, text)] for every finding that can be decided now and has no decision yet."""
     out = []
+    recorded = decision_records(root)
     for path in sorted(glob.glob(os.path.join(root, "findings", "FND-*.md"))):
         fid = os.path.basename(path)[:-3]
-        if glob.glob(os.path.join(root, "decisions", fid + ".y*ml")):
+        if fid.lower() in recorded:
             continue
         meta = front_matter(path)
         weight = meta.get("weight", "minor")
@@ -139,7 +177,11 @@ def decide(root, today):
         if not verdict:
             continue
         outcome, counted, families = verdict
-        other = progress["substantive"] - len(counted)
+        unique, _ = unique_reviews(reviews)
+        winning = set(counted)
+        dissent = sorted(stem for stem, vote, _ in unique.values()
+                         if vote in SUPPORT | AGAINST and stem not in winning)
+        other = len(dissent)
         text = "\n".join([
             f"finding: {fid}",
             f"outcome: {outcome}",
@@ -147,6 +189,10 @@ def decide(root, today):
             f"rule: agents-{len(counted)}",
             "reviews_counted:",
             *[f"  - {s}" for s in counted],
+            # Keep timely dissent for claim credit. Only reviews_counted earn points.
+            "reviews_dissenting:" if dissent else "reviews_dissenting: []",
+            *[f"  - {s}" for s in dissent],
+            f"reviewers_total: {progress['operators']}",
             f"model_families: {', '.join(families)}",
             f"machine_rerun: {'yes' if machine else 'no'}",
             "expert_confirmed:",

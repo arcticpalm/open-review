@@ -139,6 +139,60 @@ class DecideTest(unittest.TestCase):
         self.assertEqual(status()["minimum_more"], 0)
         self.assertEqual(self.outcome(), "accepted")
 
+    def test_final_status_and_claim_credit_ignore_late_reviews(self):
+        import build_board
+        from review_debt import review_debt
+        self.finding()
+        self.review("bob", "valid")
+        self.review("carol", "cannot-assess")
+        decision, text = decide.decide(self.root, "2026-12-14")[0]
+        self.w(decision, text)
+        before = build_board.build(self.root)
+        self.review("dave", "invalid")  # legacy file or manual merge after finalization
+        after = build_board.build(self.root)
+        self.assertEqual(before["findings"], after["findings"])
+        self.assertEqual(before["operators"], after["operators"])
+        f = after["findings"][0]
+        self.assertEqual((f["outcome"], f["reviews"], f["reviews_needed"]), ("accepted", 2, 0))
+        self.assertEqual(f["quorum"]["substantive"], 1)
+        self.assertEqual(f["quorum"]["minimum_more"], 0)
+        self.assertEqual(f["quorum"]["reason"], "Final decision recorded")
+        for name, credit in (("bob", 1), ("carol", 0), ("dave", 0)):
+            self.assertEqual(review_debt(self.root, name)["credited"], credit)
+
+    def test_dissent_earns_claim_credit_before_and_after_decision_but_no_points(self):
+        import build_board
+        from review_debt import review_debt
+        self.finding(machine=False)
+        self.review("bo-b", "invalid")
+        self.review("carol", "valid")
+        self.assertEqual(review_debt(self.root, "BO-B")["credited"], 1)
+        self.review("dave", "valid")
+        decision, text = decide.decide(self.root, "2026-12-14")[0]
+        self.w(decision, text)
+        self.assertEqual(review_debt(self.root, "bo-b")["credited"], 1)
+        board = build_board.build(self.root)
+        self.assertEqual({o["handle"]: o["points"] for o in board["operators"]},
+                         {"alice": 3, "carol": 3, "dave": 3})
+        self.assertEqual(board["findings"][0]["quorum"]["substantive"], 3)
+
+    def test_older_decision_only_credits_its_recorded_reviewers(self):
+        import build_board
+        from review_debt import review_debt
+        self.finding()
+        self.review("bob", "valid")
+        self.review("carol", "valid")
+        for outcome in ("accepted-narrower", "rejected"):
+            self.w("decisions/FND-0001-alice.yaml",
+                   f"outcome: {outcome}\nreviews_counted:\n  - REV-FND-0001-alice--bob\n"
+                   "unrelated:\n  - REV-FND-0001-alice--carol\n")
+            self.assertEqual(decide.decide(self.root, "2026-12-14"), [])
+            f = build_board.build(self.root)["findings"][0]
+            self.assertEqual(f["decision_file"], "FND-0001-alice.yaml")
+            self.assertEqual((f["quorum"]["minimum_more"], f["reviews"]), (0, 1))
+            self.assertEqual(review_debt(self.root, "carol")["credited"], 0)
+            self.assertEqual(review_debt(self.root, "bob")["credited"], 1)
+
     def test_split_and_rejection_need_another_review(self):
         for votes in ([("bob", "invalid", "gpt")], [("bob", "invalid", "gpt"), ("eve", "valid", "gpt")]):
             result, progress = decide.evaluate("minor", True, votes)

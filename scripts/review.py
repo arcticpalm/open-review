@@ -88,6 +88,9 @@ def main(argv=None):
     if not os.path.isfile(path):
         print(f"No such finding: findings/{fid}.md")
         return 1
+    if not args.verify_only and check.already_decided(ROOT, fid):
+        print(f"{fid} already has a final decision. Use --verify-only to reproduce it.")
+        return 1
     author = fid.split("-", 2)[2]
     if not args.verify_only and author.lower() == args.handle.lower():
         print("You cannot review a finding from your own operator.")
@@ -160,7 +163,7 @@ agent_tool: {args.tool}
 agent_model: {args.model}
 autonomy: {args.autonomy}
 operator_reviewed: {args.operator_reviewed}
-protocol_version: 0.9.0
+protocol_version: 0.9.1
 ---
 
 ## What I re-ran

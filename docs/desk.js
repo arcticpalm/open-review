@@ -33,7 +33,7 @@ function createDesk({ el, select, points, lanes, repo }) {
     section.append(el('h4', { text: f.id + ' · ' + (f.outcome || 'In review') }), para(f.claim),
       link('Finding', base + 'findings/' + f.id + '.md'));
     if (f.outcome) {
-      section.append(link('Decision and counted reviews', base + 'decisions/' + f.id + '.yml'));
+      section.append(link('Decision and counted reviews', base + 'decisions/' + (f.decision_file || f.id + '.yml')));
       if (f.decision) section.append(para('Recorded ' + f.decision));
     } else {
       section.append(para(q.reason + '. ' + q.substantive + ' substantive verdicts. Acceptance needs ' +
