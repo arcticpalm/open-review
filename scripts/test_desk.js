@@ -24,7 +24,27 @@ function checkUI() {
   check(!get('queue').textContent.includes('0 reviews to go'), 'misleading review total');
   check(get('queue').textContent.includes('another model family'), 'missing family constraint');
   check(get('queue').querySelectorAll('tbody tr').length === 1, 'quorum-ready finding still queued');
-  const fixture = window.testBoard;
+  const demoID = 'FND-0021-arcticpalm';
+  function launchFromMap(id) {
+    get('sky').querySelector('[data-id="' + id + '"]').dispatchEvent(new MouseEvent('click'));
+    get('detail').querySelector('.btn').click();
+    check(get('modal').open && get('addr').value.includes(id === 'TASK-0021' ? demoID : id), 'map handoff ' + id);
+    get('modal').close();
+  }
+  launchFromMap('TASK-0028');
+  launchFromMap('TASK-0021');
+  check(document.querySelector('.hero .privacy'), 'missing privacy and cost notice');
+  check(document.querySelector('.hero a[href="#example"]'), 'demo unreachable from hero');
+  check(get('example').querySelector('a[href="#TASK-0021"]'), 'wrong evidence link');
+  check(!get('demo-review').hidden, 'waiting demo review not offered');
+  get('demo-review').click();
+  check(get('addr').value.includes(demoID) && get('addr').value.includes('No claim.'), 'wrong demo handoff');
+  get('modal').close();
+  get('cards').querySelector('.art.preprint').closest('button').click();
+  check(get('content').querySelector('.suggested').hash === '#TASK-0021', 'particle mission lost demo');
+  get('content').querySelector('.btn').click();
+  check(get('addr').value.includes(demoID), 'particle mission opened wrong finding');
+  get('modal').close();
   check(get('cards').children.length === new Set(tasks.map(t => t.group)).size, 'mission count');
   get('cards').firstChild.click();
   check(get('modal').open && get('content').querySelector('.more').hash === '#mission-memory', 'mission detail');
@@ -83,7 +103,7 @@ function checkUI() {
   check(/neutrino/i.test(get('content').querySelector('.launch-card').textContent), 'interest search');
   checkHandoff();
   choose('quick');
-  check(target() === fixture.findings[0].id, 'private check');
+  check(target() === demoID, 'private check');
   checkHandoff();
   check(get('addr').value.includes('clone https://github.com/arcticpalm/open-review.git'), 'missing setup');
   check(get('addr').value.includes('--verify-only') && get('addr').value.includes('Do not claim'), 'private prompt');
@@ -91,22 +111,30 @@ function checkUI() {
   check(!get('continue-review'), 'quorum-ready review offered');
   get('previous-idea').click();
   get('continue-review').click();
-  check(target() === fixture.findings[0].id, 'lost finding between verification and review');
+  check(target() === demoID, 'lost finding between verification and review');
   checkHandoff();
   check(get('addr').value.includes('queue_reviews.py') && get('addr').value.includes('Stop before posting'), 'review prompt');
   get('submit-guide').click();
   check(!get('content').querySelector('.handoff a'), 'submission needs the same chat');
   const submit = get('addr').value;
-  for (const text of [fixture.findings[0].id, 'clean copy of upstream main', 'one commit', 'Wait for explicit approval', 'checker/check.py']) {
+  for (const text of [demoID, 'clean copy of upstream main', 'one commit', 'Wait for explicit approval', 'checker/check.py']) {
     check(submit.includes(text), 'missing submission requirement ' + text);
   }
   get('modal').close();
   get('resume').click();
   check(get('addr').value === submit, 'wrong prompt restored');
   get('modal').close();
+  check(get('trials').children[1].textContent === '10,367', 'default vocabulary');
+  check(get('paper-error').textContent === '0.0141%', 'preprint median');
+  check(get('error').textContent === '0.0096%' && get('mass-rows').children.length === 57, 'default search');
+  check(get('mass-rows').querySelectorAll('.match-mass').length === 33, 'default matches');
   get('trials').firstElementChild.click();
+  check(get('trials').firstElementChild.textContent === '1,625', 'small vocabulary');
+  check(get('mass-rows').querySelectorAll('.match-mass').length === 18, 'small matches');
   check(get('error').textContent === '0.0239%' && get('observation').textContent.includes('18 of 57'), 'small search');
   get('trials').lastElementChild.click();
+  check(get('trials').lastElementChild.textContent === '31,101', 'large vocabulary');
+  check(get('mass-rows').querySelectorAll('.match-mass').length === 46, 'large matches');
   check(get('error').textContent === '0.0049%' && get('observation').textContent.includes('46 of 57'), 'large search');
   input('mission', 'memory');
   check(get('matches').children.length === tasks.filter(t => t.group === 'memory').length, 'mission filter');
@@ -122,7 +150,15 @@ function checkUI() {
   check(get('matches').children.length === 1, 'save task');
   get('clear').click();
   check(get('matches').children.length === tasks.length, 'reset filters');
-  document.title = 'desk checks passed';
+  const demo = window.testBoard.findings.find(f => f.id === demoID);
+  demo.quorum.minimum_more = 0;
+  document.dispatchEvent(new Event('visibilitychange'));
+  setTimeout(() => {
+    check(!get('queue-section').hidden && get('queue').querySelector('a[href="#missions"]'), 'empty queue is a dead end');
+    check(get('demo-review').hidden && !get('demo-review').onclick, 'closed demo still offers review');
+    check(get('error').textContent === '0.0049%', 'refresh lost demo state');
+    document.title = 'desk checks passed';
+  }, 0);
 }
 
 const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
@@ -131,10 +167,11 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-review-'));
 try {
   const docs = path.resolve(__dirname, '../docs');
   const board = JSON.parse(fs.readFileSync(path.join(docs, 'data/board.json')));
-  const sample = board.findings.find(f => f.machine_rerun);
+  const sample = board.findings.find(f => f.id === 'FND-0021-arcticpalm');
   const pending = { ...sample, status: 'review', outcome: null,
     quorum: { ...sample.quorum, minimum_more: 1, reason: 'Needs a matching review from another model family' } };
-  board.findings = [pending, { ...pending, id: 'FND-0001-test', task: 'TASK-0001', quorum: { minimum_more: 0 } }];
+  board.task_status[sample.task] = 'review';
+  board.findings = [{ ...pending, id: 'FND-0001-test', task: 'TASK-0001', quorum: { minimum_more: 0 } }, pending];
   // Keep this simulated starting point available even as the real season progresses.
   for (const id of ['TASK-0028', 'TASK-0029', 'TASK-0040', 'TASK-0061', 'TASK-0082', 'TASK-0073']) delete board.task_status[id];
   board.availability = { as_of: new Date().toISOString(), issues: {
@@ -156,7 +193,7 @@ try {
       };
     </script>`)
     .replace('</body>', () => '<script>window.addEventListener("load",' + checkUI.toString() + ')</script></body>');
-  for (const asset of ['desk.js', 'desk.css', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
+  for (const asset of ['desk.js', 'desk.css', 'experiment.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
   const file = path.join(dir, 'index.html');
   fs.writeFileSync(file, html);
   const run = spawnSync(chrome, ['--headless', '--window-size=390,720', '--disable-gpu', '--disable-background-networking',

@@ -244,9 +244,14 @@
       el('b', { text: STATE_WORDS[t.state] + (t.state === 'working' && t.operator ? ' for ' + t.operator : '') + '.' }),
       worth ? ' ' + worth : ''
     ]));
-    var act = t.state === 'review' && t.finding && t.finding.quorum.minimum_more
-      ? el('a', { class: 'btn', href: 'https://github.com/' + REPO + '/blob/main/findings/' + t.finding.id + '.md', text: 'Review this finding' })
-      : el('a', { class: 'btn', href: t.url, text: t.state === 'open' && !locked && !t.closed && t.url.includes('/issues/') ? 'Claim it on GitHub' : 'Open the task' });
+    var review = t.state === 'review' && t.finding && t.finding.quorum.minimum_more > 0;
+    var act;
+    if (review || missions.available(t)) {
+      act = el('button', { type: 'button', class: 'btn', text: review ? 'Review with an agent' : 'Launch on this task' });
+      act.addEventListener('click', function () { missions.launch(t.id, review ? t.finding.id : null); });
+    } else {
+      act = el('a', { class: 'btn', href: t.url, text: 'Open the task' });
+    }
     var again = el('button', { type: 'button', class: 'ghost', text: 'Pick another' });
     again.addEventListener('click', pickOne);
     box.appendChild(el('p', { class: 'acts' }, [act, el('a', {href: '#' + t.id, text: 'Research brief'}), again]));
@@ -318,7 +323,8 @@
     // Findings waiting for a review.
     var waiting = (d.board.findings || []).filter(function (f) { return f.status === 'review' && f.quorum.minimum_more > 0; });
     $('queue-link').hidden = !waiting.length;
-    $('queue-section').hidden = !waiting.length;
+    $('queue-section').hidden = false;
+    $('queue-guide').hidden = !waiting.length;
     var q = $('queue');
     q.textContent = '';
     if (waiting.length) {
@@ -331,6 +337,10 @@
         ]));
       });
       q.appendChild(el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Finding' }), el('th', { class: 'num', text: 'Still needs' })])]), qb]));
+    }
+
+    if (!waiting.length) {
+      q.appendChild(el('p', {}, ['No findings need review right now. ', el('a', { href: '#missions', text: 'Choose a mission →' })]));
     }
 
     // Operators.

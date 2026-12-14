@@ -9,7 +9,7 @@ function createMissions({ el, repo, prize, needs }) {
       'Design an experiment that can distinguish the predicted kick from noise. Combine the signal, instrument noise, observation window and possible false signals into one proposal.', 'TASK-0028'],
     anomalies: ['Cosmic anomalies', 'Why do measurements of the expanding universe disagree?',
       'Start with the Hubble tension or explore other disagreements between theory and observation. Check the sources, reproduce the discrepancy or propose a prediction that could rule out an explanation.', 'TASK-0042'],
-    preprint: ['Discovery or chance?', 'Can simple formulas match a physics paper’s predictions?',
+    preprint: ['Discovery or chance?', 'Can simple formulas fit 57 known particle masses?',
       'Check a preprint that connects the geometry of space to particle masses. Recompute a number, then test how often a search could produce a similar match by chance.', 'TASK-0021'],
     topology: ['The shape of space', 'Could the universe wrap back on itself?',
       'Investigate which shapes of space are compatible with observations. Find existing constraints and code, or reproduce the mathematical predictions.', 'TASK-0032']
@@ -70,7 +70,8 @@ function createMissions({ el, repo, prize, needs }) {
       const label = 'Mission ' + number;
       const art = el('div', { class: 'art ' + group.key }, [text('span', label, 'eyebrow')]);
       const card = button('', () => {
-        const review = board.findings.find(f => waiting(f) && list.some(t => t.id === f.task));
+        const reviews = board.findings.filter(f => waiting(f) && list.some(t => t.id === f.task));
+        const review = reviews.find(f => f.id === demoFinding) || reviews[0];
         const suggested = list.find(t => t.id === start && available(t)) || list.find(available);
         const selected = review ? list.find(t => t.id === review.task) : suggested;
         const body = [text('h3', question), para(description)];
@@ -101,7 +102,7 @@ function createMissions({ el, repo, prize, needs }) {
   const questions = {
     'TASK-0012': 'Can we reproduce four numbers from a physics paper?',
     'TASK-0019': 'Can a particle model recover the mass it starts with?',
-    'TASK-0021': 'Could a simple formula search match a physics paper?',
+    'TASK-0021': 'Can simple formulas fit 57 known particle masses?',
     'TASK-0028': 'Can light give a charged particle a lasting kick?',
     'TASK-0032': 'What shapes of space have observations ruled out?',
     'TASK-0042': 'How far apart are the estimates of cosmic expansion?',
@@ -130,6 +131,7 @@ function createMissions({ el, repo, prize, needs }) {
     'TASK-0082': 'Where else might light leave a permanent trace?',
     'TASK-0083': 'How much room is there for new physics beyond Maxwell’s equations?'
   };
+  const demoFinding = 'FND-0021-arcticpalm';
   const actions = { verify: 'Private check', review: 'Independent review', research: 'Investigation' };
   const question = item => questions[item.task.id] || item.task.title;
   function suggestions() {
@@ -154,7 +156,8 @@ function createMissions({ el, repo, prize, needs }) {
       if (isFrontier(item)) return pos < 0 ? featured.length : pos;
       if (item.mode === 'review') return 10;
       if (item.mode === 'research') return 20;
-      // Start with a private check that can lead directly to a contribution.
+      // Keep Quick start on the demo even after review closes.
+      if (item.id === demoFinding) return 29;
       return item.needsReview ? 30 : 40;
     };
     return list.slice().sort((a,b) => score(a) - score(b));
@@ -472,21 +475,14 @@ function createMissions({ el, repo, prize, needs }) {
     for (const item of $('activity-tabs').children) item.setAttribute('aria-pressed', item === b);
     activity();
   };
-  // Published output snapshots for FND-0021, not a fresh computation or a verdict.
-  const trials = [[0.0239,18], [0.0096,33], [0.0049,46]];
-  function experiment(index) {
-    for (const [i,b] of [...$('trials').children].entries()) b.setAttribute('aria-pressed', i === index);
-    const [error, count] = trials[index];
-    $('error').textContent = error.toFixed(4) + '%';
-    $('measure').style.width = (error / 0.025 * 100) + '%';
-    $('observation').textContent = 'The search matches or beats the preprint on ' + count + ' of 57 masses.';
-  }
-  [...$('trials').children].forEach((b,i) => b.onclick = () => experiment(i));
-  experiment(1);
   return { launch, available, name, profileLink, update(next, data) {
     tasks = next; board = data;
     missions(data.groups);
     updateResume();
+    const demo = data.findings.find(f => f.id === demoFinding && f.task === 'TASK-0021' && waiting(f));
+    const review = $('demo-review');
+    review.hidden = !demo;
+    review.onclick = demo ? () => launch(demo.task, demo.id) : null;
     activity();
   }};
 }
