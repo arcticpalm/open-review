@@ -302,9 +302,15 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
 .topic-row .art{width:72px;height:52px;flex:none;border-radius:6px}
 .topic-row small{display:block;color:var(--sun)}
 .topic-row .icon{margin-left:auto}
-.handoff>*{flex:1;min-width:0}
-.handoff .btn{flex:1.8}
-.handoff .outline{min-height:48px}
+.handoff{gap:7px}
+.handoff .btn,.handoff .outline{flex:1;gap:6px;padding:0 6px;font-size:14px;min-height:46px}
+.handoff .btn{flex:1.5}
+.handoff .icon{width:19px;height:19px}
+@media(max-width:520px){
+ .handoff .btn,.handoff .outline{flex-direction:column;gap:3px;line-height:1.2;min-height:54px;font-size:12px;padding:0 2px}
+ .handoff .btn{flex:1.6}
+ .handoff .btn:only-child{flex-direction:row;gap:8px}
+}
 .launch-note{font-size:13px;line-height:1.5;margin:12px 0;color:#bcc4d9}
 .launch-follow{font-size:14px;justify-content:space-between;border-top:1px solid var(--rule);padding-top:13px;margin-top:15px;flex-wrap:wrap}
 .launch-follow:empty{display:none}
@@ -319,16 +325,15 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
  .launch-body{padding:0 13px 10px}
  .launch-body h3{font-size:22px}
  .launch-body p{font-size:13px}
- .handoff{gap:7px}
- .handoff .btn,.handoff .outline{padding:0 6px;font-size:13px;min-height:44px}
- .handoff .btn{flex:1.45}
  .launch-note,.launch-follow,.prompt-preview,.launch-follow small{font-size:12px}
  .launch-follow{margin-top:11px;padding-top:11px}
 }
 @media(max-width:365px),(max-height:620px){
  .launcher .choices button{flex:auto;padding:0 2px}
  .launch-card .art{height:48px}
- .launcher .choices button,.handoff .btn,.handoff .outline{font-size:12px}
+ .launcher .choices button{font-size:12px}
+ .handoff{gap:4px}
+ .handoff .btn,.handoff .outline{font-size:11px}
  .launch-body h3{font-size:20px}
  .launch-body>small{font-size:12px}
 }

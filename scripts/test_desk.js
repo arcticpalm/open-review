@@ -29,10 +29,20 @@ function checkUI() {
   function checkHandoff() {
     const cta = get('copy').getBoundingClientRect();
     check(cta.height > 0 && cta.bottom <= get('modal').getBoundingClientRect().bottom, 'primary action clipped');
-    check(get('addr').value.includes(target()), 'wrong task in prompt');
-    for (const [base, param] of [['codex://threads/new', 'prompt'], ['cursor://anysphere.cursor-deeplink/prompt', 'text']]) {
+    const prompt = get('addr').value;
+    check(prompt.split('\n')[0].includes(target()), 'missing task in native preview');
+    check(prompt.includes('go-ahead and stop') && prompt.includes('No public actions'), 'missing approval step');
+    for (const [base, param] of [['codex://threads/new', 'prompt'], ['cursor://anysphere.cursor-deeplink/prompt', 'text'], ['claude://code/new', 'q']]) {
       const link = get('content').querySelector('.handoff a[href^="' + base + '?"]');
-      check(link && new URL(link.href).searchParams.get(param) === get('addr').value, 'wrong prompt for ' + base);
+      check(link && new URL(link.href).searchParams.get(param) === prompt, 'wrong prompt for ' + base);
+      check([...new URL(link.href).searchParams].length === 1, 'unexpected app parameters');
+      check(link.getAttribute('aria-label') && link.querySelector('svg[aria-hidden="true"]'), 'missing app label or icon');
+      check(link.getBoundingClientRect().width >= 44 && link.scrollWidth <= link.clientWidth, 'app target too small');
+      link.addEventListener('click', e => e.preventDefault(), { once: true });
+      link.click();
+      const tip = get('content').querySelector('.launch-note').textContent;
+      const expected = { prompt: 'ChatGPT', text: 'Create Chat', q: 'Claude Desktop' };
+      check(get('modal').open && tip.includes(expected[param]) && tip.includes('Copy prompt'), 'missing app fallback');
     }
   }
   check(target() === 'TASK-0028', 'mission did not select starting task');
@@ -40,6 +50,7 @@ function checkUI() {
   get('modal').close();
   document.querySelector('.hero [data-launch]').click();
   check(!get('modal').querySelector('select') && target() === 'TASK-0061', 'expected featured question');
+  check(get('addr').value.startsWith('Open Review | Investigation | TASK-0061 — Why do measurements'), 'buried research question');
   checkHandoff();
   get('next-idea').click();
   check(target() === 'TASK-0082', 'next question');
