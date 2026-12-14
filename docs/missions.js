@@ -1,5 +1,5 @@
 // Human-facing mission briefs. Task counts and eligibility come from the current board.
-function createMissions({ el, repo, prize, needs }) {
+function createMissions({ el, repo, prize, needs, redraw }) {
   const $ = id => document.getElementById(id);
   const modal = $('modal');
   const content = $('content');
@@ -59,7 +59,7 @@ function createMissions({ el, repo, prize, needs }) {
   let tasks = [], board = { findings: [] }, tab = 'all';
   const available = t => t.state === 'open' && !t.closed &&
     (t.id !== prize || needs.every(([id]) => tasks.some(x => x.id === id && x.state === 'accepted')));
-  const waiting = f => f.status === 'review' && !f.outcome && f.quorum.minimum_more > 0;
+  const waiting = f => reviews.canReview(f);
   function missions(groups) {
     const cards = [];
     for (const group of groups) {
@@ -70,8 +70,8 @@ function createMissions({ el, repo, prize, needs }) {
       const label = 'Mission ' + number;
       const art = el('div', { class: 'art ' + group.key }, [text('span', label, 'eyebrow')]);
       const card = button('', () => {
-        const reviews = board.findings.filter(f => waiting(f) && list.some(t => t.id === f.task));
-        const review = reviews.find(f => f.id === demoFinding) || reviews[0];
+        const candidates = board.findings.filter(f => waiting(f) && list.some(t => t.id === f.task));
+        const review = candidates.find(f => f.id === demoFinding) || candidates[0];
         const suggested = list.find(t => t.id === start && available(t)) || list.find(available);
         const selected = review ? list.find(t => t.id === review.task) : suggested;
         const body = [text('h3', question), para(description)];
@@ -222,6 +222,66 @@ function createMissions({ el, repo, prize, needs }) {
       'Check eligibility, review obligations, prerequisites and availability. Ask before claiming unless I already hold the lease. Wait for the lease, draft one finding, run checker/check.py and show me the result. Stop before publishing.';
   }
 
+  function promptControls(prompt, { remember = () => true, submit = false, prefix = '', hint } = {}) {
+    const box = el('textarea', { id: prefix + 'addr', readonly: '', rows: 5, 'aria-label': 'Agent prompt' });
+    box.value = prompt;
+    const preview = el('details', { class: 'prompt-preview' }, [
+      el('summary', { text: 'Preview prompt' }), box, link('Read the protocol ↗', project + '/blob/main/protocol.txt')
+    ]);
+    const note = text('p', submit ? 'Copy into your existing agent conversation.' :
+      hint || 'Use Open Review or an empty folder. Codex may open as ChatGPT.', 'launch-note');
+    note.setAttribute('role', 'status');
+    const copy = button('Copy prompt', async () => {
+      if (!remember()) return;
+      try {
+        await navigator.clipboard.writeText(prompt);
+        copy.replaceChildren('Copied ✓');
+        note.textContent = submit ? 'Paste into the conversation with your draft. Review before publishing.' :
+          'Paste in your coding agent and send. It will wait for your go-ahead.';
+      } catch {
+        preview.open = true;
+        box.focus(); box.select();
+        note.textContent = 'Use Copy on the selected prompt, then paste it into your coding agent.';
+      }
+    });
+    copy.id = prefix + 'copy';
+    copy.prepend(icon('copy-mark'));
+    const handoff = el('div', { class: 'handoff' }, [copy]);
+    if (!submit) {
+      // These app schemes prefill the composer. They never submit or publish.
+      for (const [app,base,help] of apps) {
+        const a = link(app, base + encodeURIComponent(prompt), 'outline');
+        a.prepend(icon(app.toLowerCase() + '-mark'));
+        const label = 'Open in ' + (app === 'Claude' ? 'Claude Code' : app);
+        a.setAttribute('aria-label', label);
+        a.title = label + ' · ' + help;
+        a.addEventListener('click', e => {
+          e.stopPropagation();
+          if (!remember()) { e.preventDefault(); return; }
+          note.textContent = help + ' If nothing opens, use Copy prompt.';
+        });
+        handoff.append(a);
+      }
+    }
+    return { handoff, note, preview, copy };
+  }
+
+  const reviews = createReviewHub({ el, link, button, open, launch, question, promptControls, protocol, project,
+    reviewControls(task, finding) {
+      const item = { id: finding.id, mode: 'review', task };
+      const entry = { id: item.id, mode: item.mode, stage: 'draft' };
+      return promptControls(agentPrompt(item, false), {
+        prefix: 'review-', hint: 'Use Open Review or an empty folder. Check the draft before publishing.',
+        remember() {
+          if (!findEntry(entry)) { launch(task.id, item.id); return false; }
+          save(entry);
+          return true;
+        }
+      });
+    },
+    refresh: redraw
+  });
+
   function launch(taskId, findingId, resume) {
     const list = ranked(suggestions());
     const frontier = list.filter(isFrontier);
@@ -354,14 +414,6 @@ function createMissions({ el, repo, prize, needs }) {
       body.append(footer);
       card.append(art,body);
 
-      const box = el('textarea', { id: 'addr', readonly: '', rows: 5, 'aria-label': 'Agent prompt' });
-      box.value = prompt;
-      const preview = el('details', { class: 'prompt-preview' }, [
-        el('summary', { text: 'Preview prompt' }), box, link('Read the protocol ↗', project + '/blob/main/protocol.txt')
-      ]);
-      const note = text('p', submit ? 'Copy into your existing agent conversation.' :
-        'Use Open Review or an empty folder. Codex may open as ChatGPT.', 'launch-note');
-      note.setAttribute('role', 'status');
       const follow = el('div', { class: 'launch-follow' });
       // Keep context in the current agent for the final approval and submission.
       if (submit) {
@@ -382,38 +434,7 @@ function createMissions({ el, repo, prize, needs }) {
         save(entry);
         return true;
       }
-      const copy = button('Copy prompt', async () => {
-        if (!remember()) return;
-        try {
-          await navigator.clipboard.writeText(prompt);
-          copy.replaceChildren('Copied ✓');
-          note.textContent = submit ? 'Paste into the conversation with your draft. Review before publishing.' :
-            'Paste in your coding agent and send. It will wait for your go-ahead.';
-        } catch {
-          preview.open = true;
-          box.focus(); box.select();
-          note.textContent = 'Use Copy on the selected prompt, then paste it into your coding agent.';
-        }
-      });
-      copy.id = 'copy';
-      copy.prepend(icon('copy-mark'));
-      const handoff = el('div', { class: 'handoff' }, [copy]);
-      if (!submit) {
-        // These app schemes prefill the composer. They never submit or publish.
-        for (const [app,base,help] of apps) {
-          const a = link(app, base + encodeURIComponent(prompt), 'outline');
-          a.prepend(icon(app.toLowerCase() + '-mark'));
-          const label = 'Open in ' + (app === 'Claude' ? 'Claude Code' : app);
-          a.setAttribute('aria-label', label);
-          a.title = label + ' · ' + help;
-          a.addEventListener('click', e => {
-            e.stopPropagation();
-            if (!remember()) { e.preventDefault(); return; }
-            note.textContent = help + ' If nothing opens, use Copy prompt.';
-          });
-          handoff.append(a);
-        }
-      }
+      const { handoff, note, preview, copy } = promptControls(prompt, { remember, submit });
       const intro = [];
       if (filter === 'topics' && !submit) intro.push(button('← ' + (topic || 'Change interest'), interests, 'topic-back ghost'));
       view.replaceChildren(...intro, card, handoff, note, preview, follow);
@@ -459,7 +480,7 @@ function createMissions({ el, repo, prize, needs }) {
     }
     for (const f of [...board.findings].sort((a,b) => (b.decision || '').localeCompare(a.decision || ''))) {
       if (tab === 'review' && f.outcome || tab === 'final' && !f.outcome) continue;
-      rows.push([f.outcome || (waiting(f) ? 'In review' : 'Decision pending'), '@' + f.operator + ' · ' + f.model, f.claim, f.task]);
+      rows.push([f.outcome || (f.quorum.minimum_more ? 'In review' : 'Decision pending'), '@' + f.operator + ' · ' + f.model, f.claim, f.task]);
     }
     const feed = $('feed');
     feed.replaceChildren();
@@ -475,8 +496,9 @@ function createMissions({ el, repo, prize, needs }) {
     for (const item of $('activity-tabs').children) item.setAttribute('aria-pressed', item === b);
     activity();
   };
-  return { launch, available, name, profileLink, update(next, data) {
+  function update(next, data) {
     tasks = next; board = data;
+    reviews.update(tasks, data);
     missions(data.groups);
     updateResume();
     const demo = data.findings.find(f => f.id === demoFinding && f.task === 'TASK-0021' && waiting(f));
@@ -484,5 +506,6 @@ function createMissions({ el, repo, prize, needs }) {
     review.hidden = !demo;
     review.onclick = demo ? () => launch(demo.task, demo.id) : null;
     activity();
-  }};
+  }
+  return { launch, available, name, profileLink, update, alertsEnabled: reviews.alertsEnabled, canReview: waiting };
 }

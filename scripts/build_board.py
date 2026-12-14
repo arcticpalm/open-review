@@ -84,6 +84,27 @@ def task_brief(path):
     return {k: info.get(name, "").strip() for k, name in (("scope", "Scope"), ("done", "Done when"))}
 
 
+def review_context(root, fid, record, weight):
+    """Public participation metadata. Keep verdicts and reviewer/model pairings off the board."""
+    reviews = decide.read_reviews(root, fid)
+    if record:
+        frozen = record["reviews_counted"] | record["reviews_dissenting"]
+        reviews = [r for r in reviews if r[0].lower() in frozen]
+    unique, _ = decide.unique_reviews(reviews)
+    # A split can leave one side short of a second family even with several labs overall.
+    gaps = set()
+    if not record and decide.FAMILIES_NEEDED.get(weight, 1) > 1:
+        for side in (decide.SUPPORT, decide.AGAINST):
+            labs = {decide.family(model) for _, vote, model in unique.values() if vote in side}
+            if len(labs) == 1:
+                gaps.update(labs)
+    return reviews, {
+        "participants": sorted(unique),
+        "family_gaps": sorted(gaps),
+        "challenges": sum(v in decide.AGAINST for _, v, _ in unique.values()),
+    }
+
+
 def build(root):
     tasks = []
     for path in sorted(glob.glob(os.path.join(root, "tasks", "TASK-*.md"))):
@@ -112,16 +133,17 @@ def build(root):
         weight = record.get("weight") or m.get("weight", "minor")
         task = m.get("task", "")
         machine = bool(m.get("rerun") and m.get("expected"))
+        reviews, context = review_context(root, stem, record, weight)
         if outcome:
             progress = final_progress(record, weight, machine)
         else:
-            _, progress = decide.evaluate(weight, machine, decide.read_reviews(root, stem))
+            _, progress = decide.evaluate(weight, machine, reviews)
         listed.append({
             "id": stem, "task": task, "type": m.get("type", ""), "weight": weight, "claim": m.get("claim", ""),
             "status": "accepted" if outcome in ACCEPTED else "rejected" if outcome == "rejected" else "review",
             "operator": handle, "tool": key[0], "model": key[1], "machine_rerun": machine,
             "reviews": progress["operators"], "reviews_needed": 0 if outcome else progress["accept_threshold"],
-            "quorum": progress, "outcome": outcome, "evidence": evidence_record(root, m),
+            "review_context": context, "quorum": progress, "outcome": outcome, "evidence": evidence_record(root, m),
             "dataset_hashes": m.get("dataset_hashes", ""),
             "decision": record.get("decided_on", ""),
             **({"decision_file": record["filename"]} if outcome else {}),

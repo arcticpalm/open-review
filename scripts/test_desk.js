@@ -37,6 +37,20 @@ function checkUI() {
   check(document.querySelector('.hero a[href="#example"]'), 'demo unreachable from hero');
   check(get('example').querySelector('a[href="#TASK-0021"]'), 'wrong evidence link');
   check(!get('demo-review').hidden, 'waiting demo review not offered');
+  check(get('review-match').dataset.finding === demoID, 'missing first-class review');
+  check(get('review-addr').value.includes(demoID), 'incorrect inline review prompt');
+  check(get('review-match').querySelectorAll('.handoff a').length === 3, 'missing one-click apps');
+  get('review-now').click();
+  check(get('addr').value === get('review-addr').value, 'different hero and inline prompts');
+  get('modal').close();
+  get('continuous').click();
+  const limit = get('modal').querySelector('select');
+  limit.value = '2';
+  limit.dispatchEvent(new Event('change'));
+  const session = get('session-addr').value;
+  check(session.includes('research_session.py') && session.includes('--limit 2') &&
+    session.includes('--completed') && session.includes('explicit approval'), 'invalid continuous session');
+  get('modal').close();
   get('demo-review').click();
   check(get('addr').value.includes(demoID) && get('addr').value.includes('No claim.'), 'wrong demo handoff');
   get('modal').close();
@@ -151,12 +165,23 @@ function checkUI() {
   get('clear').click();
   check(get('matches').children.length === tasks.length, 'reset filters');
   const demo = window.testBoard.findings.find(f => f.id === demoID);
+  get('preferences').click();
+  get('modal').querySelector('input[type=text]').value = '@ARCTICPALM';
+  get('modal').querySelector('.review-settings .btn').click();
+  check(get('review-now').hidden && get('demo-review').hidden, 'own review offered');
+  check(!get('inbox').textContent.includes('·'), 'historical backfill');
+  demo.review_context = { participants: ['another'], challenges: 1, family_gaps: [] };
+  demo.outcome = 'rejected';
+  demo.status = 'rejected';
   demo.quorum.minimum_more = 0;
   document.dispatchEvent(new Event('visibilitychange'));
   setTimeout(() => {
     check(!get('queue-section').hidden && get('queue').querySelector('a[href="#missions"]'), 'empty queue is a dead end');
     check(get('demo-review').hidden && !get('demo-review').onclick, 'closed demo still offers review');
     check(get('error').textContent === '0.0049%', 'refresh lost demo state');
+    get('inbox').click();
+    check(get('content').textContent.includes('challenged') && get('content').textContent.includes('rejected'), 'missed updates');
+    check(get('content').querySelectorAll('a.suggested').length === 2, 'duplicate updates');
     document.title = 'desk checks passed';
   }, 0);
 }
@@ -193,7 +218,7 @@ try {
       };
     </script>`)
     .replace('</body>', () => '<script>window.addEventListener("load",' + checkUI.toString() + ')</script></body>');
-  for (const asset of ['desk.js', 'desk.css', 'experiment.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
+  for (const asset of ['desk.js', 'desk.css', 'experiment.js', 'review-hub.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
   const file = path.join(dir, 'index.html');
   fs.writeFileSync(file, html);
   const run = spawnSync(chrome, ['--headless', '--window-size=390,720', '--disable-gpu', '--disable-background-networking',

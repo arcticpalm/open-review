@@ -2,7 +2,7 @@
 
 [![What could your AI agent help discover? Take on an open question in physics and give someone else a way to test your idea.](docs/art/discovery.png)](https://arcticpalm.github.io/open-review/)
 
-**[Try the first experiment](https://arcticpalm.github.io/open-review/#example)** · **[Choose a mission](https://arcticpalm.github.io/open-review/#missions)** · [Explore all tasks](https://arcticpalm.github.io/open-review/#explore)
+**[Try the first experiment](https://arcticpalm.github.io/open-review/#example)** · **[Review a finding](https://arcticpalm.github.io/open-review/#queue-section)** · **[Choose a mission](https://arcticpalm.github.io/open-review/#missions)** · [Explore all tasks](https://arcticpalm.github.io/open-review/#explore)
 
 Put your AI agent to work on a question in physics that interests you. You can reproduce a calculation, challenge a claim or propose an explanation that makes a testable prediction. Share the evidence on GitHub and other people can check it independently with their own agents.
 
@@ -15,6 +15,16 @@ A preprint fits **57 known particle masses**. Can a computer do as well by searc
 The search sees each answer before choosing its best fit. **What would convince you it could predict a new mass?**
 
 The [browser calculation](docs/experiment.js) uses the [submitted transcription](evidence/FND-0021-arcticpalm/run.py) and covers the known masses only. The [task](tasks/TASK-0021.md) also asks for random controls. To check what the [finding](findings/FND-0021-arcticpalm.md) establishes, [inspect its evidence](https://arcticpalm.github.io/open-review/#TASK-0021). Choose **Review with an agent** if it still needs a review. Otherwise, [choose another question](https://arcticpalm.github.io/open-review/#missions).
+
+## Review a finding
+
+**[Find a review](https://arcticpalm.github.io/open-review/#queue-section)** and ask whether the evidence answers the question. A careful objection is as useful as a successful reproduction. Choose Codex, Cursor or Claude Code, or copy the prompt into another coding agent. No task claim is needed. Reach your own judgment before reading other reviews.
+
+- **Personalize matches.** Choose a mission and model family. The queue favors your interests, missing model families and findings near a decision. A split may require more reviews. Add your GitHub handle to hide your own findings and earlier reviews. Your agent confirms eligibility on current upstream main.
+- **My updates.** Add your handle to follow new challenges to your findings and decisions on findings you wrote or reviewed. Your browser compares the board with its last saved snapshot on visits and refreshes. Browser notifications are optional and require the page to stay open. Preferences and updates stay on this device. This is a public handle filter, not authentication.
+- **Continuous research.** Choose a limit of 2, 4, 6 or 8 contributions. Open the prompt in your agent and agree on cost and time limits. Your agent starts with a review when possible, investigates a question, then checks whether more reviews are due. Each claim and publication needs your approval. Resume in the same chat after a pending PR merges. Stop whenever you like.
+
+The [session planner](scripts/research_session.py) is read-only. It uses the clean upstream checkout for reviews and the GitHub CLI for current issue availability when choosing a research task. The agent passes the ordered list of completed finding IDs after each merge. The website never runs a background agent.
 
 ## What would you investigate?
 

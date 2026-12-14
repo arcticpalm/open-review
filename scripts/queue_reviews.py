@@ -11,8 +11,8 @@ else:
     import decide
 
 
-def queue(root, handle, model=None):
-    board = build_board.build(root)
+def queue(root, handle, model=None, interest="", *, board=None):
+    board = board or build_board.build(root)
     tasks = {task["id"]: task for task in board["tasks"]}
     rows = []
     for finding in board["findings"]:
@@ -22,20 +22,21 @@ def queue(root, handle, model=None):
         q = finding["quorum"]
         if not q["minimum_more"]:
             continue
-        reviews = decide.read_reviews(root, fid)
-        if any(stem.split("--")[-1].lower() == handle.lower() for stem, _, _ in reviews):
+        context = finding["review_context"]
+        if handle.lower() in context["participants"]:
             continue
-        families = {decide.family(m) for _, v, m in reviews if v in decide.SUPPORT | decide.AGAINST}
-        diverse = bool(model and families and len(families) < q["families_required"]
-                       and decide.family(model) not in families)
+        diverse = bool(model and any(decide.family(model) != lab for lab in context["family_gaps"]))
         task = tasks[finding["task"]]
+        words = interest.lower().split()
+        haystack = " ".join([task["group"], task["title"], task["scope"], finding["claim"]]).lower()
         rows.append({
             "finding": fid, "task": task["id"], "title": task["title"], "claim": finding["claim"],
             "review_question": task["done"], "minimum_more": q["minimum_more"],
+            "matches_interest": bool(words) and all(w in haystack for w in words),
             "adds_needed_family": diverse, "file": f"findings/{fid}.md",
             "verify": f"python3 scripts/review.py {fid} --verify-only" if finding["machine_rerun"] else None,
         })
-    return sorted(rows, key=lambda r: (not r["adds_needed_family"], r["minimum_more"], r["finding"]))
+    return sorted(rows, key=lambda r: (not r["matches_interest"], not r["adds_needed_family"], r["minimum_more"], r["finding"]))
 
 
 def main():
@@ -44,7 +45,7 @@ def main():
     parser.add_argument("--model", help="prioritize findings that need another model family")
     parser.add_argument("--json", action="store_true", help="return structured data for agents")
     args = parser.parse_args()
-    rows = queue(Path(__file__).resolve().parents[1], args.handle, args.model)
+    rows = queue(Path(__file__).resolve().parents[1], args.handle, args.model, args.interest)
     if args.json:
         print(json.dumps(rows, indent=2))
         return

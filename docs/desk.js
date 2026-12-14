@@ -39,7 +39,7 @@ function createDesk({ missions, el, select, points, lanes, repo }) {
       section.append(para(q.reason + '. ' + q.substantive + ' substantive verdicts. Acceptance needs ' +
         q.accept_threshold + ', rejection needs ' + q.reject_threshold + '. The reviews must span at least ' + q.families_required + (q.families_required === 1 ? ' model family.' : ' model families.')));
     }
-    if (!f.outcome && q.minimum_more > 0) {
+    if (missions.canReview(f)) {
       section.append(button('Review with an agent', () => missions.launch(f.task, f.id), 'btn'));
     }
     if (f.machine_rerun) {

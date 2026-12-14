@@ -10,7 +10,7 @@ def verify(url, expected, fetch):
     html = fetch(url).decode("utf-8")
     if 'id="sky"' not in html or 'data/board.json' not in html:
         raise ValueError("The site did not serve Open Review")
-    for asset in ("desk.js", "desk.css", "experiment.js", "missions.js", "board.js",
+    for asset in ("desk.js", "desk.css", "experiment.js", "review-hub.js", "missions.js", "board.js",
                   "mark.svg", "art/eclipse.webp", "art/discovery.png"):
         if asset not in html or not fetch(url + asset):
             raise ValueError(f"Missing board asset {asset}")

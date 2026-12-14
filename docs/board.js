@@ -244,7 +244,7 @@
       el('b', { text: STATE_WORDS[t.state] + (t.state === 'working' && t.operator ? ' for ' + t.operator : '') + '.' }),
       worth ? ' ' + worth : ''
     ]));
-    var review = t.state === 'review' && t.finding && t.finding.quorum.minimum_more > 0;
+    var review = t.state === 'review' && t.finding && missions.canReview(t.finding);
     var act;
     if (review || missions.available(t)) {
       act = el('button', { type: 'button', class: 'btn', text: review ? 'Review with an agent' : 'Launch on this task' });
@@ -272,7 +272,9 @@
     return el('table', {}, [el('thead', {}, [el('tr', {}, head.map(function (h, i) { return el('th', { class: i > 1 ? 'num' : null, text: h }); }))]), tb]);
   }
 
+  var snapshot;
   function render(d) {
+    snapshot = d;
     var tasks = current = assemble(d), count = {};
     KEY.forEach(function (k) { count[k[0]] = 0; });
     tasks.forEach(function (t) { count[t.state]++; });
@@ -318,29 +320,6 @@
         b.addEventListener('click', function () { location.hash = t.id; });
         steps.appendChild(el('li', { class: t.state === 'accepted' ? 'done' : null }, [b]));
       });
-    }
-
-    // Findings waiting for a review.
-    var waiting = (d.board.findings || []).filter(function (f) { return f.status === 'review' && f.quorum.minimum_more > 0; });
-    $('queue-link').hidden = !waiting.length;
-    $('queue-section').hidden = false;
-    $('queue-guide').hidden = !waiting.length;
-    var q = $('queue');
-    q.textContent = '';
-    if (waiting.length) {
-      var qb = el('tbody');
-      waiting.forEach(function (f) {
-        var left = f.quorum.minimum_more;
-        qb.appendChild(el('tr', {}, [
-          el('td', {}, [el('a', { href: '#' + f.task, text: f.id }), el('span', { class: 't', text: f.claim })]),
-          el('td', { class: 'num needs' }, ['At least ' + plural(left, 'review', 'reviews'), el('span', { class: 't', text: f.quorum.reason })])
-        ]));
-      });
-      q.appendChild(el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Finding' }), el('th', { class: 'num', text: 'Still needs' })])]), qb]));
-    }
-
-    if (!waiting.length) {
-      q.appendChild(el('p', {}, ['No findings need review right now. ', el('a', { href: '#missions', text: 'Choose a mission →' })]));
     }
 
     // Operators.
@@ -439,14 +418,14 @@
     dotR = r;
     if (moved) { lastK = k; if (current.length) { drawScope(current, lastGroups); showDetail(); } }
   }
-  var missions = createMissions({ el, repo: REPO, prize: PRIZE, needs: PRIZE_NEEDS });
+  var missions = createMissions({ el, repo: REPO, prize: PRIZE, needs: PRIZE_NEEDS, redraw: function () { if (snapshot) render(snapshot); } });
   var desk = createDesk({ missions, el: el, select: select, points: POINTS, lanes: LANE_WORDS, repo: REPO });
   scale();
   if (window.ResizeObserver) new ResizeObserver(scale).observe($('scope')); else window.addEventListener('resize', scale);
 
   refresh();
   if (!window.__OPEN_REVIEW_FIXTURE__) {
-    setInterval(function () { if (!document.hidden) refresh(); }, 5 * 60 * 1000);
+    setInterval(function () { if (!document.hidden || missions.alertsEnabled()) refresh(); }, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
   }
 })();
