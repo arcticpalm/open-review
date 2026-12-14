@@ -7,31 +7,65 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Bot edits do not emit normal issue events. Refresh after the writers finish.
+  workflow_run:
+    workflows: [claim, lease-expiry]
+    types: [completed]
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  issues: read
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  availability:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      revision: ${{ steps.main.outputs.commit }}
+      snapshot: ${{ steps.collect.outputs.snapshot }}
+      publish: ${{ steps.collect.outputs.publish }}
+    steps:
+      # Never use the triggering PR's branch or its artifacts.
+      - uses: actions/checkout@v4
+        id: main
+        with:
+          ref: main
+          persist-credentials: false
+      - id: collect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ steps.main.outputs.commit }}
+        run: python3 scripts/availability.py --revision "$REVISION"
+
+  deploy:
+    needs: availability
+    if: needs.availability.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.availability.outputs.revision }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Test the tools that feed the board
         run: bash scripts/test_all.sh
       - name: Build board data
-        run: python3 scripts/build_board.py --out docs/data/board.json
+        env:
+          AVAILABILITY: ${{ needs.availability.outputs.snapshot }}
+        run: python3 scripts/build_board.py --availability "$AVAILABILITY" --out docs/data/board.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -29,6 +29,15 @@ class SiteTest(unittest.TestCase):
                     return files[key]
                 check_site.verify(url, board, fetch)
 
+    def test_pages_refreshes_after_lease_writers(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/site.yml").read_text()
+        self.assertIn("workflows: [claim, lease-expiry]", workflow)
+        self.assertIn("types: [completed]", workflow)
+        self.assertIn("issues: read", workflow)
+        self.assertIn("ref: main", workflow)
+        self.assertIn("needs.availability.outputs.snapshot", workflow)
+        self.assertNotIn("head_sha", workflow)
+
     def test_pipeline_checks_after_deployment(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/site.yml").read_text()
         self.assertLess(workflow.index("actions/deploy-pages"), workflow.index("scripts/check_site.py"))

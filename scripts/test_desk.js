@@ -13,13 +13,18 @@ function checkUI() {
     get(id).dispatchEvent(new Event('input'));
   }
   function check(condition, message) { if (!condition) throw new Error(message); }
-  const tasks = window.__OPEN_REVIEW_FIXTURE__.board.tasks;
+  const tasks = window.testBoard.tasks;
   check(get('matches').children.length === tasks.length, 'missing tasks');
+  check(window.reads.join(',') === 'data/board.json', 'unexpected network request');
+  check(get('fresh').textContent.startsWith('Updated ') && get('notice').hidden, 'snapshot freshness');
+  check(get('working').textContent.includes('Ada') && get('working').textContent.includes('left'), 'missing lease');
+  check(get('working').querySelector('a').href === 'https://github.com/arcticpalm/open-review/issues/177', 'wrong issue URL');
+  check(get('brief').querySelector('a[href$="/issues/212"]'), 'finding issue link lost');
   check(get('brief').textContent.includes('--verify-only'), 'missing verification command');
   check(!get('queue').textContent.includes('0 reviews to go'), 'misleading review total');
   check(get('queue').textContent.includes('another model family'), 'missing family constraint');
   check(get('queue').querySelectorAll('tbody tr').length === 1, 'quorum-ready finding still queued');
-  const fixture = window.__OPEN_REVIEW_FIXTURE__.board;
+  const fixture = window.testBoard;
   check(get('cards').children.length === new Set(tasks.map(t => t.group)).size, 'mission count');
   get('cards').firstChild.click();
   check(get('modal').open && get('content').querySelector('.more').hash === '#mission-memory', 'mission detail');
@@ -65,6 +70,10 @@ function checkUI() {
   get('content').querySelector('.topic-row').click();
   check(target() === 'TASK-0082', 'mission suggestions');
   choose('topics');
+  for (const id of ['TASK-0077', 'TASK-0076', 'TASK-0075']) {
+    input('interest-search', id);
+    check(!get('content').querySelector('.topic-row'), 'unavailable task offered ' + id);
+  }
   input('interest-search', 'TASK-0040');
   check(!get('content').querySelector('.topic-row'), 'locked proposal offered');
   input('interest-search', 'particles');
@@ -128,9 +137,24 @@ try {
   board.findings = [pending, { ...pending, id: 'FND-0001-test', task: 'TASK-0001', quorum: { minimum_more: 0 } }];
   // Keep this simulated starting point available even as the real season progresses.
   for (const id of ['TASK-0028', 'TASK-0029', 'TASK-0040', 'TASK-0061', 'TASK-0082', 'TASK-0073']) delete board.task_status[id];
-  const fixture = JSON.stringify({ board, issues: [] }).replaceAll('<', '\\u003c');
+  board.availability = { as_of: new Date().toISOString(), issues: {
+    [sample.task]: { number: 212 },
+    'TASK-0077': { number: 177, leased: true, operator: 'Ada', expires: new Date(Date.now() + 3600000).toISOString() },
+    'TASK-0076': { number: 176, closed: true },
+    'TASK-0075': { number: 175, submitted: true }
+  }};
+  for (const id of ['TASK-0077', 'TASK-0076', 'TASK-0075']) delete board.task_status[id];
+  const fixture = JSON.stringify(board).replaceAll('<', '\\u003c');
   const html = fs.readFileSync(path.join(docs, 'index.html'), 'utf8')
-    .replace('<head>', () => '<head><script>window.__OPEN_REVIEW_FIXTURE__=' + fixture + '</script>')
+    .replace('<head>', () => `<head><script>
+      window.testBoard = ${fixture};
+      window.reads = [];
+      window.fetch = async url => {
+        window.reads.push(url);
+        if (url !== 'data/board.json') throw Error('Unexpected request ' + url);
+        return { ok: true, json: async () => window.testBoard };
+      };
+    </script>`)
     .replace('</body>', () => '<script>window.addEventListener("load",' + checkUI.toString() + ')</script></body>');
   for (const asset of ['desk.js', 'desk.css', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
   const file = path.join(dir, 'index.html');

@@ -1,7 +1,6 @@
 (function () {
   'use strict';
   var REPO = 'arcticpalm/open-review';
-  var API = 'https://api.github.com/repos/' + REPO;
   var LANES = ['frontier', 'experiment', 'derivation', 'reproduction', 'data', 'null-test', 'prior-art'];
   var LANE_WORDS = { 'frontier': 'Open question', 'derivation': 'Derivation', 'reproduction': 'Reproduction', 'data': 'Data', 'null-test': 'Null test', 'prior-art': 'Prior art', 'experiment': 'Experiment' };
   var STATE_WORDS = { open: 'Open', working: 'An agent is working on it', review: 'A finding is in review', accepted: 'Accepted', rejected: 'A finding was rejected' };
@@ -11,7 +10,6 @@
   var PRIZE = 'TASK-0040';
   var PRIZE_NEEDS = [['TASK-0029', 'Signal'], ['TASK-0030', 'Noise'], ['TASK-0038', 'Window'], ['TASK-0039', 'Systematics']];
   var SHORT = { memory: 'Electromagnetic memory', anomalies: 'Open anomalies', preprint: 'A viral preprint', topology: 'Topology', agents: 'Brought by agents' };
-  var CACHE = 'open-review-board-v1';
   var SVG = 'http://www.w3.org/2000/svg';
   var $ = function (id) { return document.getElementById(id); };
   var selected = null, hovered = null, current = [], first = true, lastGroups = [], dotR = 8, lastK = 1;
@@ -41,52 +39,24 @@
     return h >= 1 ? h + ' h left' : m + ' min left';
   }
 
-  function load() {
+  async function load() {
     var fx = window.__OPEN_REVIEW_FIXTURE__;
-    if (fx) return Promise.resolve({ board: fx.board, issues: fx.issues, comments: fx.comments || [], at: new Date(), stale: false, simulated: !!fx.simulated });
-    return getJSON('data/board.json').then(function (board) {
-      // Render the checked-in research immediately, even on slow GitHub connections.
-      if (!current.length) render({board, issues: [], comments: [], at: null, loading: true});
-      return Promise.all([
-        getJSON(API + '/issues?labels=task&state=all&per_page=100'),
-        getJSON(API + '/issues/comments?sort=created&direction=desc&per_page=100')
-      ]).then(function (r) {
-        var live = { issues: r[0], comments: r[1], at: Date.now() };
-        try { localStorage.setItem(CACHE, JSON.stringify(live)); } catch (e) {}
-        return { board: board, issues: live.issues, comments: live.comments, at: new Date(live.at), stale: false };
-      }).catch(function () {
-        var old = null;
-        try { old = JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch (e) {}
-        if (old) return { board: board, issues: old.issues, comments: old.comments, at: new Date(old.at), stale: true };
-        return { board: board, issues: [], comments: [], at: null, stale: true };
-      });
-    });
+    var board = fx ? fx.board : await getJSON('data/board.json');
+    var snapshot = board.availability;
+    var at = snapshot && new Date(snapshot.as_of);
+    if (!at || !Number.isFinite(at.getTime())) at = null;
+    return { board: board, issues: snapshot ? snapshot.issues : {}, at: at,
+      stale: !at || Date.now() - at >= 6 * 3600e3, simulated: !!(fx && fx.simulated) };
   }
 
   function assemble(d) {
-    var byTask = {}, expiry = {}, names = {};
-    d.comments.forEach(function (c) {
-      var m = /<!-- lease:(\S+)( extended)? -->/.exec(c.body || '');
-      var num = (/\/issues\/(\d+)$/.exec(c.issue_url || '') || [])[1];
-      if (m && num && !(num in expiry)) expiry[num] = m[1];
-    });
-    d.issues.forEach(function (i) {
-      var id = (/TASK-\d{4}/.exec(i.title || '') || [])[0];
-      if (!id || i.pull_request) return;
-      var labels = (i.labels || []).map(function (l) { return l.name; });
-      byTask[id] = {
-        url: i.html_url, number: i.number, closed: i.state === 'closed',
-        leased: labels.indexOf('leased') >= 0, submitted: labels.indexOf('submitted') >= 0,
-        operator: i.assignees && i.assignees[0] ? i.assignees[0].login : null,
-        expires: expiry[i.number] || null
-      };
-    });
+    var names = {};
     d.board.groups.forEach(function (g) { names[g.key] = g.name; });
     var waiting = {};
     (d.board.findings || []).forEach(function (f) { if (f.status === 'review' && !waiting[f.task]) waiting[f.task] = f; });
     var decided = d.board.task_status || {};
     return d.board.tasks.map(function (t) {
-      var g = byTask[t.id] || {};
+      var g = d.issues[t.id] || {};
       var state = decided[t.id] === 'accepted' ? 'accepted'
         : decided[t.id] === 'review' ? 'review'
         : g.leased ? 'working'
@@ -95,7 +65,7 @@
         : 'open';
       return { id: t.id, lane: t.lane, group: t.group, groupName: names[t.group] || '', title: t.title, state: state,
                ceiling: t.ceiling || 'minor', finding: waiting[t.id] || null,
-               url: g.url || 'https://github.com/' + REPO + '/blob/main/tasks/' + t.id + '.md',
+               url: 'https://github.com/' + REPO + (g.number ? '/issues/' + g.number : '/blob/main/tasks/' + t.id + '.md'),
                closed: g.closed, operator: g.operator, expires: g.expires };
     });
   }
@@ -246,7 +216,7 @@
   function pickOne() {
     // Suggest somewhere useful to start: a finding that needs a review first, then a dark problem.
     var pool = current.filter(function (t) { return t.state === 'review' && t.finding && t.finding.quorum.minimum_more && t.id !== selected; });
-    if (!pool.length) pool = current.filter(function (t) { return t.state === 'open' && t.id !== PRIZE && t.id !== selected; });
+    if (!pool.length) pool = current.filter(function (t) { return t.state === 'open' && !t.closed && t.id !== PRIZE && t.id !== selected; });
     if (pool.length) select(pool[Math.floor(Math.random() * pool.length)].id);
   }
 
@@ -305,12 +275,11 @@
     var note = $('notice');
     note.hidden = !(d.simulated || d.stale);
     if (d.simulated) note.textContent = 'Simulated activity, for a design preview. This is not real data.';
-    else if (d.stale) note.textContent = d.at
-      ? 'GitHub limits how often this page can refresh. Showing leases as they stood at ' + clock(d.at) + '.'
-      : 'Live lease data is unavailable right now. Every problem is shown without it.';
+    else if (d.stale) note.textContent = 'Task availability may be out of date. Check the GitHub issue before claiming.';
     var fresh = $('fresh');
-    fresh.textContent = d.loading ? 'Checking leases…' : d.simulated ? 'Simulated' : d.at ? (d.stale ? 'Last read ' : 'Live · ') + clock(d.at) : 'Not updated';
-    fresh.className = 'fresh' + (d.at && !d.stale && !d.simulated ? ' live' : '');
+    fresh.textContent = d.simulated ? 'Simulated' : !d.at ? 'Offline board' :
+      'Updated ' + (d.at.toDateString() === new Date().toDateString() ? '' : d.at.toLocaleDateString() + ' ') + clock(d.at);
+    fresh.className = 'fresh' + (!d.stale && !d.simulated ? ' live' : '');
 
     lastGroups = d.board.groups;
     drawScope(tasks, lastGroups);
@@ -396,7 +365,7 @@
     var busy = tasks.filter(function (t) { return t.state === 'working'; })
       .sort(function (a, b) { return String(a.expires || '').localeCompare(String(b.expires || '')); });
     if (!busy.length) {
-      w.appendChild(el('p', { class: 'empty', text: d.loading ? 'Checking leases…' : d.stale && !d.at ? 'Lease data is unavailable.' : 'No active leases to show. Claimed tasks appear here and turn gold on the map.' }));
+      w.appendChild(el('p', { class: 'empty', text: !d.at ? 'Lease data is unavailable.' : 'No active leases to show. Claimed tasks appear here and turn gold on the map.' }));
     } else {
       var tb = el('tbody');
       busy.forEach(function (t) {
@@ -431,13 +400,22 @@
     ft.appendChild(el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Each can be taken once' }), el('th', { class: 'num', text: 'Status' })])]), fb]));
   }
 
-  function refresh() {
-    load().then(render).catch(function (error) {
+  var refreshing = false;
+  async function refresh() {
+    if (refreshing) return;
+    refreshing = true;
+    try {
+      render(await load());
+    } catch (error) {
       console.error(error);
-      $('fresh').textContent = 'Board unavailable';
+      $('fresh').className = 'fresh';
+      if (!current.length) $('fresh').textContent = 'Board unavailable';
       $('notice').hidden = false;
-      $('notice').textContent = 'Could not update the board. Refresh to retry or explore the repository on GitHub.';
-    });
+      $('notice').textContent = current.length ? 'Showing the last available board. Check GitHub before claiming.' :
+        'Could not update the board. Refresh to retry or explore the repository on GitHub.';
+    } finally {
+      refreshing = false;
+    }
   }
 
   // Labels inside the scope keep their size whatever the scope's width.
@@ -457,5 +435,8 @@
   if (window.ResizeObserver) new ResizeObserver(scale).observe($('scope')); else window.addEventListener('resize', scale);
 
   refresh();
-  if (!window.__OPEN_REVIEW_FIXTURE__) setInterval(refresh, 5 * 60 * 1000);
+  if (!window.__OPEN_REVIEW_FIXTURE__) {
+    setInterval(function () { if (!document.hidden) refresh(); }, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+  }
 })();

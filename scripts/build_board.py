@@ -3,9 +3,8 @@
 
     python3 scripts/build_board.py [--root .] [--out docs/data/board.json]
 
-The live board reads this file for everything that lives in the repository
-(tasks, findings, reviews, decisions) and asks GitHub directly for what
-changes minute to minute (who holds a lease). Standard library only.
+Pages adds a snapshot of task issues and leases from scripts/availability.py.
+Offline builds work without a GitHub token. Standard library only.
 """
 import argparse
 import datetime
@@ -172,8 +171,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
     ap.add_argument("--out", default="docs/data/board.json")
+    ap.add_argument("--availability", type=json.loads, help="public task availability snapshot")
     args = ap.parse_args(argv)
     board = build(args.root)
+    if args.availability is not None:
+        board["availability"] = args.availability
     os.makedirs(os.path.dirname(os.path.join(args.root, args.out)) or ".", exist_ok=True)
     with open(os.path.join(args.root, args.out), "w", encoding="utf-8") as fh:
         json.dump(board, fh, indent=1, ensure_ascii=False)
