@@ -8,8 +8,10 @@ class SiteTest(unittest.TestCase):
     def test_live_board_requires_both_artifacts(self):
         url = "https://example.test/"
         board = {"tasks": [{"id": "TASK-0001"}]}
-        files = {url: b'<svg id="sky"></svg>data/board.json desk.js desk.css',
+        files = {url: b'<svg id="sky"></svg>data/board.json desk.js desk.css missions.js board.js mark.svg art/eclipse.webp',
                  url + "desk.js": b"script", url + "desk.css": b"style",
+                 url + "missions.js": b"script", url + "board.js": b"script", url + "mark.svg": b"icon",
+                 url + "art/eclipse.webp": b"hero", url + "art/missions.webp": b"missions",
                  url + "data/board.json": json.dumps(board).encode()}
         check_site.verify(url, board, files.__getitem__)
         with self.assertRaisesRegex(ValueError, "match this build"):
