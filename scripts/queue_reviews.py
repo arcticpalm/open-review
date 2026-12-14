@@ -43,6 +43,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--handle", required=True)
     parser.add_argument("--model", help="prioritize findings that need another model family")
+    parser.add_argument("--interest", default="", help="prefer a mission key or topic")
     parser.add_argument("--json", action="store_true", help="return structured data for agents")
     args = parser.parse_args()
     rows = queue(Path(__file__).resolve().parents[1], args.handle, args.model, args.interest)

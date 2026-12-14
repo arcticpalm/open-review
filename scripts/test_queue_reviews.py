@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,6 +8,17 @@ from queue_reviews import queue
 
 
 class QueueTest(unittest.TestCase):
+    def test_agent_commands_parse_defaults_and_interest(self):
+        script = Path(__file__).with_name("queue_reviews.py")
+        for opts in ([], ["--interest", "anomalies"]):
+            result = subprocess.check_output([sys.executable, str(script), "--handle", "review-test",
+                                              "--model", "gpt", "--json", *opts], text=True)
+            self.assertIsInstance(json.loads(result), list)
+        session = subprocess.check_output([sys.executable, str(script.with_name("research_session.py")),
+                                           "--handle", "review-test", "--model", "gpt", "--limit", "2",
+                                           "--completed", "unknown-finding"], text=True)
+        self.assertEqual(json.loads(session)["action"], "stop")
+
     def test_blind_prioritization_and_independence(self):
         with tempfile.TemporaryDirectory() as root:
             def write(name, fields):
