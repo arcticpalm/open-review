@@ -96,26 +96,84 @@ function createMissions({ el, repo, prize, needs }) {
   const resumeKey = 'open-review-handoff-v1';
   let last;
   try { last = JSON.parse(sessionStorage.getItem(resumeKey)); } catch {}
-  function paths() {
-    const work = tasks.filter(available).sort((a,b) => Number(b.lane === 'reproduction') - Number(a.lane === 'reproduction'));
-    return [
-      ['verify', 'Reproduce a result', 'Private · Docker · No account needed', board.findings.filter(f => f.machine_rerun)],
-      ['review', 'Review a finding', 'First contribution · GitHub · Docker optional', board.findings.filter(waiting)],
-      ['research', 'Investigate a question', 'New finding · Eligible GitHub account', work]
-    ].filter(x => x[3].length);
-  }
-  function canResume(entry) {
-    if (entry?.mode === 'research' && tasks.some(t => t.id === entry.id && t.state === 'working')) {
-      return ['draft', 'submit'].includes(entry.stage);
+  // Editorial questions make the existing briefs readable outside the task explorer.
+  // Only fixed IDs go into prompts. Contributor text is displayed as plain text.
+  const questions = {
+    'TASK-0012': 'Can we reproduce four numbers from a physics paper?',
+    'TASK-0019': 'Can a particle model recover the mass it starts with?',
+    'TASK-0021': 'Could a simple formula search match a physics paper?',
+    'TASK-0028': 'Can light give a charged particle a lasting kick?',
+    'TASK-0032': 'What shapes of space have observations ruled out?',
+    'TASK-0042': 'How far apart are the estimates of cosmic expansion?',
+    'TASK-0060': 'Why do two measurements of the fine-structure constant disagree?',
+    'TASK-0061': 'Why do measurements of cosmic expansion disagree?',
+    'TASK-0062': 'Could dark energy change over time?',
+    'TASK-0063': 'Is matter less clumped together than we expect?',
+    'TASK-0064': 'Why might the sky look different in one direction?',
+    'TASK-0065': 'Can we explain patterns in the oldest light we see?',
+    'TASK-0066': 'Where did the missing primordial lithium go?',
+    'TASK-0067': 'How could huge galaxies form so early?',
+    'TASK-0068': 'What sets the rotation speeds of galaxies?',
+    'TASK-0069': 'Can widely separated pairs of stars test gravity?',
+    'TASK-0070': 'Why is it so hard to agree on the strength of gravity?',
+    'TASK-0071': 'What could explain the magnetic behavior of the muon?',
+    'TASK-0072': 'Why do two methods give different neutron lifetimes?',
+    'TASK-0073': 'Why do gallium experiments see fewer neutrinos than expected?',
+    'TASK-0074': 'What could explain an excess of neutrinos over short distances?',
+    'TASK-0075': 'Do B mesons decay into tau leptons more often than expected?',
+    'TASK-0076': 'What could explain the Cabibbo angle anomaly?',
+    'TASK-0077': 'Can we reconcile measurements of the W boson mass?',
+    'TASK-0078': 'Why might just one detector see an ultra-high-energy neutrino?',
+    'TASK-0079': 'Could two mysteries in physics have a single cause?',
+    'TASK-0080': 'Is there a hidden pattern across physics anomalies?',
+    'TASK-0081': 'Which anomalies cannot all be real at once?',
+    'TASK-0082': 'Where else might light leave a permanent trace?',
+    'TASK-0083': 'How much room is there for new physics beyond Maxwell’s equations?'
+  };
+  const actions = { verify: 'Private check', review: 'Independent review', research: 'Investigation' };
+  const question = item => questions[item.task.id] || item.task.title;
+  function suggestions() {
+    const list = [];
+    for (const task of tasks) {
+      if (available(task)) list.push({ task, mode: 'research', id: task.id });
+      for (const f of board.findings.filter(x => x.task === task.id)) {
+        if (waiting(f)) list.push({ task, mode: 'review', id: f.id });
+        if (f.machine_rerun) list.push({ task, mode: 'verify', id: f.id, needsReview: waiting(f) });
+      }
     }
-    return entry && (entry.stage === 'draft' || entry.stage === 'submit' && ['review', 'research'].includes(entry.mode)) &&
-      paths().some(([key,,,list]) => key === entry.mode && list.some(x => x.id === entry.id));
+    return list;
+  }
+  function isFrontier(item) {
+    return item.mode === 'research' && item.task.lane === 'frontier';
+  }
+  function ranked(list) {
+    // Lead with a curated mix of open questions. Order does not imply odds of discovery.
+    const featured = ['TASK-0061', 'TASK-0082', 'TASK-0079', 'TASK-0062'];
+    const score = item => {
+      const pos = featured.indexOf(item.id);
+      if (isFrontier(item)) return pos < 0 ? featured.length : pos;
+      if (item.mode === 'review') return 10;
+      if (item.mode === 'research') return 20;
+      // Start with a private check that can lead directly to a contribution.
+      return item.needsReview ? 30 : 40;
+    };
+    return list.slice().sort((a,b) => score(a) - score(b));
+  }
+  function findEntry(entry) {
+    if (!entry || !['draft', 'submit'].includes(entry.stage) ||
+        (entry.stage === 'submit' && entry.mode === 'verify')) return;
+    const item = suggestions().find(x => x.mode === entry.mode && x.id === entry.id);
+    if (item) return item;
+    // A successful claim moves the task off the open list. The prompt checks ownership.
+    const task = tasks.find(t => t.id === entry.id && t.state === 'working');
+    if (task && entry.mode === 'research' && last?.id === task.id && last.mode === 'research') return { task, id: task.id, mode: 'research' };
   }
   function updateResume() {
     const resume = $('resume');
-    resume.hidden = !canResume(last);
-    if (resume.hidden) return;
-    resume.textContent = 'Resume ' + (last.stage === 'submit' ? 'submission guide' : 'prompt') + ' · ' + last.id + ' →';
+    const item = findEntry(last);
+    resume.hidden = !item;
+    if (!item) return;
+    resume.textContent = 'Resume ' + (last.stage === 'submit' ? 'submission' : actions[item.mode].toLowerCase()) + ' · ' + item.id + ' →';
     resume.onclick = () => launch(null, null, last);
   }
   function save(entry) {
@@ -123,6 +181,7 @@ function createMissions({ el, repo, prize, needs }) {
     try { sessionStorage.setItem(resumeKey, JSON.stringify(last)); } catch {}
     updateResume();
   }
+
   const project = 'https://github.com/' + repo;
   function agentPrompt(mode, id, submit) {
     const setup = 'Read ' + protocol + ' in full. If unavailable, read protocol.txt from ' + project + ' on main. ' +
@@ -151,120 +210,221 @@ function createMissions({ el, repo, prize, needs }) {
       'Read the finding, sources and evidence before reading any other review. Run python3 scripts/review.py ' + id + ' --handle <handle> --tool "<tool>" --model "<model>" with the actual values, or resume my existing draft. ' +
       'If Docker is unavailable and a successful public gate run is verified, add --use-ci and disclose reliance on it. For manual findings follow section 7. ' +
       'Replace both verdict and reasoning placeholders. Test the claim beyond output matching. Run python3 checker/check.py --files <draft path> --author <handle> with actual values. Show me the draft, limitations and check result. Stop before posting.' + guard;
-    return setup + auth + 'Check eligibility, prior review obligations, prerequisites and live availability of ' + id +
+    return setup + 'Read tasks/' + id + '.md and explain the question in plain language. Propose one specific test and what result would change our understanding. I can explore the plan privately without a GitHub account. Only if I want to contribute, proceed as follows. ' +
+      auth + 'Check eligibility, prior review obligations, prerequisites and live availability of ' + id +
       '. If I hold the lease, continue without claiming again. Ask before claiming it if a new lease is required. Only for a new claim after approval, comment /claim on the matching issue and wait for the lease. Use the task brief and section 6 to draft one finding. Validate the new files with checker/check.py and show me the draft. Stop before publishing.' + guard;
   }
 
   function launch(taskId, findingId, resume) {
-    const options = paths();
-    // A successful claim moves the task out of the public list. Keep its handoff on this device.
-    if (resume?.mode === 'research' && tasks.some(t => t.id === resume.id && t.state === 'working')) {
-      const leased = tasks.find(t => t.id === resume.id);
-      const research = options.find(p => p[0] === 'research');
-      if (research) research[3].unshift(leased);
-      else options.push(['research', 'Investigate a question', 'Confirm your existing lease', [leased]]);
-    }
-    if (!options.length) {
-      open('Get started', 'Explore the project', para('No starting points are available right now. Refresh the board or read the protocol to get ready.'), link('Read the protocol ↗', project + '/blob/main/protocol.txt'));
+    const list = ranked(suggestions());
+    const frontier = list.filter(isFrontier);
+    const quick = list.filter(x => x.mode === 'verify');
+    const direct = resume ? findEntry(resume) : list.find(x => findingId
+      ? x.mode === 'review' && x.id === findingId : x.mode === 'research' && x.id === taskId);
+    if ((taskId || findingId || resume) && !direct) return changed();
+    if (!list.length && !direct) {
+      open('Open Review', 'No suggestions available',
+        para('Check the board again in a moment or explore the project on GitHub.'),
+        link('Read the protocol ↗', project + '/blob/main/protocol.txt'));
       return;
     }
-    let selectedId = resume?.id || findingId || taskId;
-    let mode = options.find(p => p[0] === (resume?.mode || (findingId ? 'review' : 'research')) &&
-      p[3].some(x => x.id === selectedId)) || options[0];
-
-    function choose() {
-      const modes = el('div', { class: 'modes' });
-      const select = el('select', { id: 'target', 'aria-label': 'Choose a research task' });
-      const info = para('');
-      const next = button('Get launch prompt →', () => prompt(false));
-      function change() {
-        selectedId = select.value;
-        const item = mode[3].find(x => x.id === selectedId);
-        const t = tasks.find(x => x.id === item.task) || item;
-        const details = {
-          verify: 'Compare the numbers locally. You can then draft a review.',
-          review: 'Review another operator’s work without claiming a task. Accounts under 90 days need a maintainer to merge.',
-          research: 'A six-hour claim requires an account aged 90 days with five public contributions across two months in the past year.'
-        };
-        info.replaceChildren(text('strong', t.title), text('span', details[mode[0]]));
-      }
-      function populate() {
-        for (const [i,b] of [...modes.children].entries()) b.setAttribute('aria-pressed', options[i] === mode);
-        select.replaceChildren(...mode[3].map(x => {
-          const t = tasks.find(y => y.id === x.task) || x;
-          return el('option', { value: x.id, text: x.id + ' · ' + t.title });
-        }));
-        if (mode[3].some(x => x.id === selectedId)) select.value = selectedId;
-        change();
-      }
-      for (const path of options) {
-        const b = button('', () => { mode = path; populate(); }, 'mode');
-        b.append(text('strong', path[1]), text('small', path[2]));
-        modes.append(b);
-      }
-      select.onchange = change;
-      populate();
-      open('Launch an agent', 'Choose a first step',
-        para('Get a prompt for Codex, Claude Code or another coding agent. Nothing is posted here.'),
-        modes, el('label', { for: 'target', text: 'Starting point' }), select, info,
-        el('div', { class: 'launch-actions' }, [next]));
+    function changed() {
+      open('Availability changed', 'Choose another starting point',
+        para('This opportunity has changed. Your local files are unchanged.'),
+        button('See suggestions', () => launch()));
     }
-    function prompt(submit) {
-      const entry = { id: selectedId, mode: mode[0], stage: submit ? 'submit' : 'draft' };
-      const f = board.findings.find(x => x.id === selectedId);
-      if (!canResume(entry)) {
-        open('Availability changed', 'Choose another starting point',
-          para('This task or review is no longer available for that step. Your local files are unchanged.'),
-          button('See available tasks', () => launch()));
-        return;
+
+    const panel = el('div', { class: 'launcher' });
+    const tabs = el('div', { class: 'choices', role: 'group', 'aria-label': 'Find a starting point' });
+    const view = el('div', { id: 'launch-view' });
+    panel.append(tabs, view);
+    let filter, pool, index, topic;
+    const routes = [
+      ['big', 'Big questions', frontier],
+      ['topics', 'By interest', list],
+      ['quick', 'Quick start', quick]
+    ];
+    for (const [id,label,items] of routes) {
+      if (!items.length) continue;
+      const b = button(label, () => id === 'topics' ? interests() : display(id, items, 0), '');
+      b.dataset.route = id;
+      tabs.append(b);
+    }
+    function route(key) {
+      filter = key;
+      for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.route === key);
+      modal.scrollTop = 0;
+    }
+    function interests() {
+      route('topics');
+      const search = el('input', { type: 'search', placeholder: 'Try gravity, particles, dark energy…',
+        'aria-label': 'Search interests', id: 'interest-search' });
+      const results = el('div', { class: 'topic-options' });
+      const status = el('small', { role: 'status' });
+      function matches() {
+        results.replaceChildren();
+        const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        if (!words.length) {
+          status.textContent = 'Choose a mission or search for a specific idea.';
+          for (const group of board.groups) {
+            const items = list.filter(x => x.task.group === group.key);
+            if (!items.length) continue;
+            const b = button('', () => display('topics', items, 0, name(group)), 'topic-row');
+            b.append(el('span', { class: 'art ' + group.key }), text('strong', name(group)), icon('arrow'));
+            results.append(b);
+          }
+          return;
+        }
+        const found = list.filter(x => {
+          const t = x.task;
+          const haystack = [question(x), t.title, t.groupName, t.id, x.id, actions[x.mode],
+            board.tasks.find(y => y.id === t.id)?.scope, topics[t.group]?.[0]].join(' ').toLowerCase();
+          return words.every(w => haystack.includes(w) ||
+            (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') && haystack.includes(w.slice(0, -1))));
+        });
+        status.textContent = found.length ? 'Top matches · ' + found.length + ' available' : 'No matches. Try a broader term or clear the search.';
+        for (const [i,item] of found.slice(0,4).entries()) {
+          const b = button('', () => display('topics', found, i, search.value.trim()), 'topic-row');
+          b.append(el('span', {}, [text('small', actions[item.mode]), text('strong', question(item))]), icon('arrow'));
+          results.append(b);
+        }
       }
-      save(entry);
-      const value = agentPrompt(mode[0], selectedId, submit);
-      const box = el('textarea', { id: 'addr', readonly: '', rows: 4, 'aria-label': 'Launch prompt' });
-      box.value = value;
+      search.oninput = matches;
+      search.onkeydown = e => { if (e.key === 'Enter') results.firstElementChild?.click(); };
+      matches();
+      view.replaceChildren(search, status, results, link('Explore all tasks →', '#explore', 'more'));
+    }
+    function display(key, items, i, label) {
+      route(key);
+      pool = items;
+      index = i;
+      topic = label;
+      show(false);
+    }
+
+    function show(submit) {
+      const item = pool[index], { task, mode, id } = item;
+      const entry = { id, mode, stage: submit ? 'submit' : 'draft' };
+      if (!findEntry(entry)) return changed();
+      const prompt = agentPrompt(mode, id, submit);
+      const card = el('div', { class: 'launch-card', 'data-target': id, 'aria-live': 'polite' });
+      const heading = topics[task.group]?.[0] || task.groupName;
+      const description = {
+        research: isFrontier(item) ? 'Propose an explanation or a new result and work out a prediction someone could test.' :
+          'Plan an investigation and prepare a finding that other people can check.',
+        verify: 'Run the calculation privately with Docker. No GitHub account needed.',
+        review: 'Test another contributor’s evidence and draft a review. No task claim required.'
+      };
+      const why = {
+        'TASK-0061': 'Test an explanation for the Hubble tension by predicting what a different measurement should show.',
+        'TASK-0082': 'Calculate how a burst of light could leave a measurable trace in a new setting.',
+        'TASK-0079': 'Find a single cause for two discrepancies and predict how it would affect a third measurement.',
+        'TASK-0062': 'Propose an explanation and predict a separate observation that could rule it out.'
+      };
+      const art = el('div', { class: 'art ' + task.group, 'aria-hidden': 'true' });
+      const body = el('div', { class: 'launch-body' }, [
+        text('small', submit ? 'Submission guide' : heading + ' · ' + (isFrontier(item) ? 'Open question' : actions[mode])),
+        text('h3', question(item)),
+        para(submit ? 'Use this in the same chat as your draft. Check the files and attribution before approving a public pull request.' :
+          (isFrontier(item) && why[id]) || description[mode])
+      ]);
+      const footer = el('div', { class: 'question-controls' });
+      footer.append(link('View brief ↗', '#' + task.id));
+      if (!submit && pool.length > 1) {
+        const move = step => {
+          index = (index + step + pool.length) % pool.length;
+          show(false);
+          $(step > 0 ? 'next-idea' : 'previous-idea')?.focus({ preventScroll: true });
+        };
+        for (const step of [-1,1]) {
+          if (step === 1) footer.append(text('small', (index + 1) + ' / ' + pool.length));
+          const b = button(step === 1 ? '→' : '←', () => move(step), 'cycle');
+          b.id = step === 1 ? 'next-idea' : 'previous-idea';
+          b.setAttribute('aria-label', step === 1 ? 'Next suggestion' : 'Previous suggestion');
+          footer.append(b);
+        }
+      }
+      body.append(footer);
+      card.append(art,body);
+
+      const box = el('textarea', { id: 'addr', readonly: '', rows: 5, 'aria-label': 'Agent prompt' });
+      box.value = prompt;
+      const preview = el('details', { class: 'prompt-preview' }, [
+        el('summary', { text: 'Preview prompt' }), box, link('Read the protocol ↗', project + '/blob/main/protocol.txt')
+      ]);
+      const note = text('p', submit ? 'Copy into your existing agent conversation.' :
+        'Paste into any coding agent or open a draft in an installed app. You choose when to send.', 'launch-note');
+      note.setAttribute('role', 'status');
+      const follow = el('div', { class: 'launch-follow' });
+      // Keep context in the current agent for the final approval and submission.
+      if (submit) {
+        follow.append(button('← Back to draft', () => show(false), 'ghost'), link('Track task →', '#' + task.id));
+      } else if (mode === 'verify') {
+        if (board.findings.some(f => f.id === id && waiting(f))) {
+          const b = button('Draft a review →', () => launch(task.id, id), 'ghost');
+          b.id = 'continue-review';
+          follow.append(text('small', 'Ready to contribute?'), b);
+        }
+      } else {
+        const guide = button('Submission guide →', () => show(true), 'ghost');
+        guide.id = 'submit-guide';
+        follow.append(text('small', 'Have a draft?'), guide);
+      }
+      function remember() {
+        if (!findEntry(entry)) { changed(); return false; }
+        save(entry);
+        return true;
+      }
       const copy = button('Copy prompt', async () => {
+        if (!remember()) return;
         try {
-          await navigator.clipboard.writeText(value);
+          await navigator.clipboard.writeText(prompt);
           copy.textContent = 'Copied ✓';
-          message.textContent = 'Now paste and send in your ' + (submit ? 'existing agent conversation.' : 'coding agent. Review the plan before saying go.');
+          note.textContent = submit ? 'Paste into the conversation with your draft. Review before publishing.' :
+            'Paste in your coding agent and send. It will wait for your go-ahead.';
         } catch {
+          preview.open = true;
           box.focus(); box.select();
-          message.textContent = 'Use Copy on the selected text, then paste it into your coding agent.';
+          note.textContent = 'Use Copy on the selected prompt, then paste it into your coding agent.';
         }
       });
       copy.id = 'copy';
-      const message = el('p', { role: 'status', class: 'hint', text: submit ?
-        'Use the same agent and checkout. Review the files before approving a public pull request.' :
-        'Paste into a coding agent with terminal access. It will explain the plan and wait for your go-ahead.' });
-      const next = el('div', { class: 'follow-up' });
-      if (submit) {
-        next.append(text('strong', 'After you approve'),
-          para('Follow the GitHub link your agent returns. A passing check can trigger a merge. The project records a decision only when enough eligible reviews agree.'),
-          link('Track the task →', '#' + (f?.task || selectedId)));
-      } else if (mode[0] === 'verify') {
-        next.append(text('strong', 'Want to contribute?'));
-        if (waiting(f)) {
-          const review = button('Draft a review →', () => launch(f.task, selectedId), 'outline');
-          review.id = 'continue-review';
-          next.append(para('A private check earns no credit. Review someone else’s finding with Docker or a verified public run.'), review);
-        } else next.append(para('This finding is closed to new reviews.'), link('Find open reviews →', '#findings'));
-      } else {
-        const guide = button('Get submission prompt →', () => prompt(true), 'outline');
-        guide.id = 'submit-guide';
-        next.append(text('strong', 'Once you have a draft'), para('Check the reasoning and attribution. Your GitHub handle, tool, model and submission will be public and permanent.'), guide);
+      const handoff = el('div', { class: 'handoff' }, [copy]);
+      if (!submit) {
+        // These app schemes prefill the composer. They never submit or publish.
+        for (const [app,base] of [['Codex','codex://threads/new?prompt='], ['Cursor','cursor://anysphere.cursor-deeplink/prompt?text=']]) {
+          const a = link(app + ' ↗', base + encodeURIComponent(prompt), 'outline');
+          a.setAttribute('aria-label', 'Open in ' + app);
+          a.addEventListener('click', e => {
+            e.stopPropagation();
+            if (!remember()) { e.preventDefault(); return; }
+            note.textContent = 'Review the prompt in ' + app + ' before sending. If the app didn’t open, use Copy prompt.';
+          });
+          handoff.append(a);
+        }
       }
-      open(submit ? 'Submit a contribution' : mode[1], submit ? 'Check your draft' : 'Start in your agent',
-        text('small', selectedId), box,
-        el('div', { class: 'actions' }, [copy, button('Back', submit ? () => prompt(false) : choose, 'ghost')]),
-        message, next, link('Read the protocol ↗', project + '/blob/main/protocol.txt', 'more'));
+      const intro = [];
+      if (filter === 'topics' && !submit) intro.push(button('← ' + (topic || 'Change interest'), interests, 'topic-back ghost'));
+      view.replaceChildren(...intro, card, handoff, note, preview, follow);
+      if (submit) { save(entry); modal.scrollTop = 0; copy.focus({ preventScroll: true }); }
     }
-    if (resume) prompt(resume.stage === 'submit');
-    else choose();
+
+    open('Open Review', 'Launch an agent', panel);
+    if (direct) {
+      const key = isFrontier(direct) ? 'big' : direct.mode === 'verify' ? 'quick' : 'topics';
+      const items = key === 'big' ? frontier : key === 'quick' ? quick : list.filter(x => x.task.group === direct.task.group);
+      pool = [direct, ...items.filter(x => x.id !== direct.id || x.mode !== direct.mode)];
+      index = 0;
+      route(key);
+      show(resume?.stage === 'submit');
+    } else if (frontier.length) display('big', frontier, 0);
+    else if (quick.length) display('quick', quick, 0);
+    else interests();
   }
 
   for (const b of document.querySelectorAll('[data-launch]')) b.onclick = () => launch();
   $('how').onclick = () => open('How it works', 'From a question to evidence',
-    text('h3', '01   Choose a question'), para('Pick a mission or start with a private check. Copy a prompt into your coding agent and approve the plan.'),
+    text('h3', '01   Choose a question'), para('Start with a big question, choose a topic or try a private check. Copy the prompt or open it in your coding agent, then approve the plan.'),
     text('h3', '02   Test the idea'), para('Your agent can rerun code or investigate a new question. Reproducing a number only shows that the calculation repeats.'),
     text('h3', '03   Invite scrutiny'), para('Publish through GitHub when ready. Other operators test the claim. A bot records the decision under the project rules. A decision records reviewer agreement. Scientific confirmation takes further evidence.'),
     button('Launch an agent', () => launch()), link('Try the interactive example →', '#example', 'more'));

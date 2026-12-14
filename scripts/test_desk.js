@@ -6,6 +6,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 function checkUI() {
+  window.addEventListener('error', e => { document.title = e.message; });
   const get = id => document.getElementById(id);
   function input(id, value) {
     get(id).value = value;
@@ -23,24 +24,53 @@ function checkUI() {
   get('cards').firstChild.click();
   check(get('modal').open && get('content').querySelector('.more').hash === '#mission-memory', 'mission detail');
   get('content').querySelector('.btn').click();
-  check(get('target').value === 'TASK-0028', 'mission did not select starting task');
-  check(![...get('target').options].some(o => o.value === 'TASK-0040'), 'locked proposal offered');
-  get('content').querySelector('.btn').click();
-  check(get('addr').value.includes('TASK-0028') && get('addr').value.includes('Ask before claiming'), 'research prompt');
+  const target = () => get('content').querySelector('.launch-card').dataset.target;
+  const choose = id => get('content').querySelector('[data-route="' + id + '"]').click();
+  function checkHandoff() {
+    const cta = get('copy').getBoundingClientRect();
+    check(cta.height > 0 && cta.bottom <= get('modal').getBoundingClientRect().bottom, 'primary action clipped');
+    check(get('addr').value.includes(target()), 'wrong task in prompt');
+    for (const [base, param] of [['codex://threads/new', 'prompt'], ['cursor://anysphere.cursor-deeplink/prompt', 'text']]) {
+      const link = get('content').querySelector('.handoff a[href^="' + base + '?"]');
+      check(link && new URL(link.href).searchParams.get(param) === get('addr').value, 'wrong prompt for ' + base);
+    }
+  }
+  check(target() === 'TASK-0028', 'mission did not select starting task');
+  check(get('addr').value.includes('Ask before claiming'), 'research prompt');
   get('modal').close();
   document.querySelector('.hero [data-launch]').click();
-  check(get('target').value === fixture.findings[0].id, 'first run');
-  get('content').querySelector('.btn').click();
+  check(!get('modal').querySelector('select') && target() === 'TASK-0061', 'expected featured question');
+  checkHandoff();
+  get('next-idea').click();
+  check(target() === 'TASK-0082', 'next question');
+  get('previous-idea').click();
+  check(target() === 'TASK-0061', 'previous question');
+  choose('topics');
+  get('content').querySelector('.topic-row').click();
+  check(target() === 'TASK-0082', 'mission suggestions');
+  choose('topics');
+  input('interest-search', 'TASK-0040');
+  check(!get('content').querySelector('.topic-row'), 'locked proposal offered');
+  input('interest-search', 'particles');
+  check(get('content').querySelector('.topic-row'), 'missing particle results');
+  input('interest-search', 'neutrino');
+  get('content').querySelector('.topic-row').click();
+  check(/neutrino/i.test(get('content').querySelector('.launch-card').textContent), 'interest search');
+  checkHandoff();
+  choose('quick');
+  check(target() === fixture.findings[0].id, 'private check');
+  checkHandoff();
   check(get('addr').value.includes('clone https://github.com/arcticpalm/open-review.git'), 'missing setup');
   check(get('addr').value.includes('--verify-only') && get('addr').value.includes('Do not claim'), 'private prompt');
+  get('next-idea').click();
+  check(!get('continue-review'), 'quorum-ready review offered');
+  get('previous-idea').click();
   get('continue-review').click();
-  check(get('target').value === fixture.findings[0].id, 'lost finding between verification and review');
-  const cta = get('content').querySelector('.btn').getBoundingClientRect();
-  check(cta.bottom <= get('modal').getBoundingClientRect().bottom, 'primary action clipped');
-  check(get('target').options.length === 1, 'quorum-ready review offered');
-  get('content').querySelector('.btn').click();
+  check(target() === fixture.findings[0].id, 'lost finding between verification and review');
+  checkHandoff();
   check(get('addr').value.includes('queue_reviews.py') && get('addr').value.includes('Stop before posting'), 'review prompt');
   get('submit-guide').click();
+  check(!get('content').querySelector('.handoff a'), 'submission needs the same chat');
   const submit = get('addr').value;
   for (const text of [fixture.findings[0].id, 'clean copy of upstream main', 'one commit', 'Wait for explicit approval', 'checker/check.py']) {
     check(submit.includes(text), 'missing submission requirement ' + text);
@@ -81,7 +111,7 @@ try {
     quorum: { ...sample.quorum, minimum_more: 1, reason: 'Needs a matching review from another model family' } };
   board.findings = [pending, { ...pending, id: 'FND-0001-test', task: 'TASK-0001', quorum: { minimum_more: 0 } }];
   // Keep this simulated starting point available even as the real season progresses.
-  for (const id of ['TASK-0028', 'TASK-0029', 'TASK-0040']) delete board.task_status[id];
+  for (const id of ['TASK-0028', 'TASK-0029', 'TASK-0040', 'TASK-0061', 'TASK-0082', 'TASK-0073']) delete board.task_status[id];
   const fixture = JSON.stringify({ board, issues: [] }).replaceAll('<', '\\u003c');
   const html = fs.readFileSync(path.join(docs, 'index.html'), 'utf8')
     .replace('<head>', () => '<head><script>window.__OPEN_REVIEW_FIXTURE__=' + fixture + '</script>')
@@ -96,7 +126,7 @@ try {
     console.log('Chrome unavailable. Set CHROME_BIN to run desk tests.');
   } else {
     assert.equal(run.status, 0, String(run.error || run.stderr));
-    assert.ok(run.stdout.includes('<title>desk checks passed</title>'), 'Research explorer failed: ' + run.stderr.slice(-1000));
+    assert.ok(run.stdout.includes('<title>desk checks passed</title>'), 'Research explorer failed: ' + (run.stdout.match(/<title>(.*?)<\/title>/)?.[1] || run.stderr.slice(-1000)));
     console.log('research explorer: all tests passed');
   }
 } finally {
