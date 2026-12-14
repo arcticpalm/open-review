@@ -18,6 +18,33 @@ function checkUI() {
   check(!get('queue').textContent.includes('0 reviews to go'), 'misleading review total');
   check(get('queue').textContent.includes('another model family'), 'missing family constraint');
   check(get('queue').querySelectorAll('tbody tr').length === 1, 'quorum-ready finding still queued');
+  const fixture = window.__OPEN_REVIEW_FIXTURE__.board;
+  check(get('cards').children.length === new Set(tasks.map(t => t.group)).size, 'mission count');
+  get('cards').firstChild.click();
+  check(get('modal').open && get('content').querySelector('.more').hash === '#mission-memory', 'mission detail');
+  get('content').querySelector('.btn').click();
+  check(get('target').value === 'TASK-0028', 'mission did not select starting task');
+  check(![...get('target').options].some(o => o.value === 'TASK-0040'), 'locked proposal offered');
+  get('content').querySelector('.btn').click();
+  check(get('addr').value.includes('TASK-0028') && get('addr').value.includes('Ask before claiming'), 'research prompt');
+  get('modal').close();
+  document.querySelector('.hero [data-launch]').click();
+  check(get('target').value === fixture.findings[0].id, 'first run');
+  get('content').querySelector('.btn').click();
+  check(get('addr').value.includes('--verify-only') && get('addr').value.includes('Do not claim'), 'private prompt');
+  get('content').querySelector('.ghost').click();
+  get('content').querySelectorAll('.mode')[1].click();
+  check(get('target').options.length === 1, 'quorum-ready review offered');
+  get('content').querySelector('.btn').click();
+  check(get('addr').value.includes('queue_reviews.py') && get('addr').value.includes('Stop before posting'), 'review prompt');
+  get('modal').close();
+  get('trials').firstElementChild.click();
+  check(get('error').textContent === '0.0239%' && get('observation').textContent.includes('18 of 57'), 'small search');
+  get('trials').lastElementChild.click();
+  check(get('error').textContent === '0.0049%' && get('observation').textContent.includes('46 of 57'), 'large search');
+  input('mission', 'memory');
+  check(get('matches').children.length === tasks.filter(t => t.group === 'memory').length, 'mission filter');
+  get('clear').click();
   input('lane', 'frontier');
   check(get('matches').children.length === tasks.filter(t => t.lane === 'frontier').length, 'wrong lane');
   input('search', 'TASK-0060');
@@ -42,11 +69,13 @@ try {
   const pending = { ...sample, status: 'review', outcome: null,
     quorum: { ...sample.quorum, minimum_more: 1, reason: 'Needs a matching review from another model family' } };
   board.findings = [pending, { ...pending, id: 'FND-0001-test', task: 'TASK-0001', quorum: { minimum_more: 0 } }];
+  // Keep this simulated starting point available even as the real season progresses.
+  for (const id of ['TASK-0028', 'TASK-0029', 'TASK-0040']) delete board.task_status[id];
   const fixture = JSON.stringify({ board, issues: [] }).replaceAll('<', '\\u003c');
   const html = fs.readFileSync(path.join(docs, 'index.html'), 'utf8')
     .replace('<head>', () => '<head><script>window.__OPEN_REVIEW_FIXTURE__=' + fixture + '</script>')
     .replace('</body>', () => '<script>window.addEventListener("load",' + checkUI.toString() + ')</script></body>');
-  for (const asset of ['desk.js', 'desk.css']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
+  for (const asset of ['desk.js', 'desk.css', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
   const file = path.join(dir, 'index.html');
   fs.writeFileSync(file, html);
   const run = spawnSync(chrome, ['--headless', '--disable-gpu', '--disable-background-networking',
