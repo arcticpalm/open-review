@@ -1,0 +1,19 @@
+Max covariance asymmetry 3.00e-08 mag^2, triangle shift in B 3.82e-08 mag
+Planck H0=67.4 +/- 0.5 km/s/Mpc; fixed Omega_m=0.315
+Rows: 77 calibrator, 277 flow; unique IDs: 43, 238
+zHD edges: 0.0233 0.045 0.075 0.15
+Common shift 0.18764 +/- 0.03096 mag (fixed H0); effective H0 73.483 km/s/Mpc
+Free shifts chi2=299.743 dof=350; common vs free delta chi2=0.097 dof=2 p=0.9527
+One-sided simultaneous 97.5%: 4 tails, t=2.49771, H0 penalty=0.03987 mag
+pivot  rows   B_mag  sigma_mag  lower_B  v_if_A0  lower_v  B_at_cap  lower_A
+0.035   170  0.18582  0.03179  0.06656    866.2    319.3  0.10521  -0.03865
+0.060    47  0.18712  0.03568  0.05814   1502.7    482.1  0.06033  -0.00219
+0.100    60  0.19257  0.03481  0.06576   2597.6    917.2  0.03556  0.03020
+If all pivot v <= 500 km/s: A >= 0.03020 mag; distance multiplier >= 1.01400
+With 97.5% simultaneous upper limits: joint coverage >= 95%
+Bin sensitivity only: outer lower edge, rows, lower v at z=0.100 (km/s)
+0.065 70 1055.8
+0.085 50 940.4
+Sensitivity: fixed Omega_m, lower v by pivot (km/s), lower A (mag)
+0.30 322.9 492.8 954.2 0.03294
+0.33 315.6 471.4 880.2 0.02747
