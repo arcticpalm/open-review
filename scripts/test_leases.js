@@ -51,9 +51,12 @@ function activity(counts, restricted = 0) {
       addAssignees: async () => messages.push('assigned'), addLabels: async () => {},
       createComment: async x => messages.push(x.body) };
     const github = { graphql, rest: { issues, users: { getByUsername: async () => ({ data: { created_at } }) },
-      git: { getTree: async () => ({ data: { tree: [] } }) } } };
+    } };
     await run(github, { repo: {}, payload: { issue, comment: { user: { login: 'Ada' }, body: '/claim' } } },
-      { warn() {}, warning() {} }, name => name.endsWith('.json') ? exceptions : require('./eligibility'));
+      { warn() {}, warning() {} }, name => {
+        if (name === 'child_process') return { execFileSync: () => '{"owed":0}' };
+        return name.endsWith('.json') ? exceptions : require('./eligibility');
+      });
     return messages[0];
   }
   assert.match(await claim(activity([4, 0])), /five public/);

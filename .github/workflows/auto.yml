@@ -72,6 +72,11 @@ jobs:
                 if (tree.truncated) return 'cannot verify uniqueness against a truncated tree';
                 const seen = new Set(tree.tree.map(item => key(item.path)));
                 for (const path of additions) {
+                  // A review may have passed the gate just before the decision landed.
+                  const review = /^reviews\/REV-(FND-\d{4}-.+?)--/.exec(path);
+                  if (review && ['.yml', '.yaml'].some(ext => seen.has(key('decisions/' + review[1] + ext)))) {
+                    return 'already has a final decision: ' + review[1];
+                  }
                   if (seen.has(key(path))) return 'already registered on main: ' + path;
                   seen.add(key(path));
                 }

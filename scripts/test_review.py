@@ -17,6 +17,11 @@ class ReproductionTest(unittest.TestCase):
             Path(root, 'findings').mkdir()
             Path(root, 'findings', fid + '.md').write_text(
                 f'---\nrerun: evidence/{fid}/run.py\nexpected: evidence/{fid}/out.txt\n---\n')
+            Path(root, 'decisions').mkdir()
+            Path(root, 'decisions', fid + '.yaml').write_text('outcome: rejected\n')
+            with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                self.assertEqual(review.main([fid, '--handle', 'bob', '--tool', 'test', '--model', 'm']), 1)
+            self.assertIn('final decision', stdout.getvalue())
             for actual, expected, status in [('197.3269806', '197.3269805', 0), ('0.0', '1.63828462e-47', 1)]:
                 (directory / 'out.txt').write_text(expected)
                 with patch.object(review, 'run_evidence', return_value=('mock', actual, 0, '')), \

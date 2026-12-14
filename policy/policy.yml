@@ -1,4 +1,4 @@
-# Policy v0.9.0. Changes go through a pull request reviewed by a maintainer.
+# Policy v0.9.1. Changes go through a pull request reviewed by a maintainer.
 
 season:
   name: "Season 1: Light"
@@ -29,7 +29,10 @@ leases:
 
 review_debt:
   first_claim_free: true
-  reviews_per_finding: 2          # two reviews in reviews/ for every finding of yours
+  reviews_per_finding: 2
+  substantive_only: true         # cannot-assess earns no credit
+  credit_dissent: true           # counts toward claims only
+  freeze_at_decision: true
   waived_when_nothing_to_review: true
 
 automation:

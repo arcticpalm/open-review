@@ -14,7 +14,7 @@ import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.9.1"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
@@ -381,6 +381,11 @@ def compare(actual_path, expected_path):
     return 1
 
 
+def already_decided(root, finding_id):
+    folder = Path(root, "decisions")
+    return any((folder / (finding_id + ext)).is_file() for ext in (".yml", ".yaml"))
+
+
 def check_review(path, root, errors, pr_author):
     m = REV_RE.match(path)
     finding_id, reviewer = m.group(1), m.group(2)
@@ -396,6 +401,8 @@ def check_review(path, root, errors, pr_author):
         errors.append(f"{path}: finding '{meta.get('finding')}' does not match the file name")
     if not os.path.isfile(os.path.join(root, "findings", f"{finding_id}.md")):
         errors.append(f"{path}: {finding_id} does not exist in findings/")
+    if already_decided(root, finding_id):
+        errors.append(f"{path}: {finding_id} already has a final decision")
     author = finding_id.split("-", 2)[2]
     if reviewer.lower() == author.lower():
         errors.append(f"{path}: you cannot review a finding from your own operator")

@@ -493,6 +493,15 @@ protocol_version: 0.8.0
         self.assertEqual(self.run_gate([g], author="maintainer"), [])
 
 
+    def test_closed_finding_rejects_ordinary_reviews(self):
+        self.finding()
+        r = self.write("reviews/REV-FND-0001-alice--bob.md", REVIEW.format(verdict="valid", reran="yes"))
+        for ext in ("yaml", "yml"):
+            decision = self.write("decisions/FND-0001-alice." + ext, "outcome: accepted\n")
+            self.assertTrue(any("final decision" in err for err in self.run_gate([r], "bob")))
+            Path(self.root, decision).unlink()
+        self.assertEqual(self.run_gate([r], "bob"), [])
+
     def test_review_alias_rejected_even_on_case_insensitive_hosts(self):
         from unittest.mock import patch
         self.finding()

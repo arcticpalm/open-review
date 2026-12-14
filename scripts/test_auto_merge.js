@@ -75,6 +75,19 @@ function world(prs) {
   assert.deepStrictEqual(await autoMerge(race.github, repo, NOW, () => {}), [1]);
   race.github.rest.git.getTree = async () => ({ data: { truncated: true } });
   assert.deepStrictEqual(await autoMerge(race.github, repo, NOW, () => {}), []);
+  // Green on an older base. The decision landed before the next merge sweep.
+  for (const ext of ['yml', 'yaml']) {
+    const stale = world({
+      1: { files: added('reviews/REV-FND-0001-lee--bob.md'), runs: [run()] },
+      2: { files: added('reviews/REV-FND-0002-lee--bob.md'), runs: [run()] }
+    });
+    stale.github.rest.git.getTree = async () => ({
+      data: { tree: [{ path: 'decisions/FND-0001-lee.' + ext }] }
+    });
+    const reasons = [];
+    assert.deepStrictEqual(await autoMerge(stale.github, repo, NOW, m => reasons.push(m)), [2]);
+    assert.match(reasons[0], /already has a final decision/);
+  }
   console.log('autoMerge: all tests passed');
 
   // a task proposal is merged the same way

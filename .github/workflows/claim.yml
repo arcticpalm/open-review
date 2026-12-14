@@ -40,30 +40,6 @@ jobs:
             const assignees = issue.assignees.map(a => a.login);
             const marker = (iso, extended) => `<!-- lease:${iso}${extended ? ' extended' : ''} -->`;
 
-            // REVIEW-DEBT-BEGIN (pure function; tested by scripts/test_review_debt.js)
-            function reviewDebt(findingFiles, reviewFiles, decisionFiles, user, perFinding) {
-              const u = user.toLowerCase();
-              const stem = f => f.replace(/\.(md|yml|yaml)$/, '').toLowerCase();
-              const findings = findingFiles.filter(f => /^FND-\d{4}-/i.test(f)).map(stem);
-              const decided = new Set(decisionFiles.filter(f => /^FND-\d{4}-/i.test(f)).map(stem));
-              const author = id => id.split('-').slice(2).join('-');
-              const mine = findings.filter(id => author(id) === u).length;
-              const myReviews = reviewFiles.filter(f => /^REV-FND-\d{4}-/i.test(f)).map(stem).filter(s => s.endsWith('--' + u));
-              const reviewedByMe = new Set(myReviews.map(s => s.slice(4, -(u.length + 2))));
-              const waiting = findings.filter(id => !decided.has(id) && author(id) !== u && !reviewedByMe.has(id));
-              const owed = Math.max(0, perFinding * mine - reviewedByMe.size);
-              return { owed: Math.min(owed, waiting.length), waiting };
-            }
-            // REVIEW-DEBT-END
-
-            async function loadReviewFiles() {
-              const { data } = await github.rest.git.getTree({ ...repo, tree_sha: 'main', recursive: '1' });
-              if (data.truncated) throw new Error('Cannot check review debt against a truncated tree');
-              const names = dir => data.tree.filter(e => e.type === 'blob' && e.path.startsWith(dir + '/'))
-                .map(e => e.path.slice(dir.length + 1));
-              return ['findings', 'reviews', 'decisions'].map(names);
-            }
-
             async function lastLease() {
               const comments = await github.paginate(github.rest.issues.listComments, { ...repo, issue_number: issue.number, per_page: 100 });
               for (const c of comments.reverse()) {
@@ -93,8 +69,10 @@ jobs:
               if (held.length >= MAX_LEASES) {
                 return say(`\`${user}\` already holds ${MAX_LEASES} leases (${held.map(i => '#' + i.number).join(', ')}). Finish or \`/release\` one first.`);
               }
-              const [findingFiles, reviewFiles, decisionFiles] = await loadReviewFiles();
-              const debt = reviewDebt(findingFiles, reviewFiles, decisionFiles, user, REVIEWS_PER_FINDING);
+              // Read reviews and decisions from the same trusted default-branch checkout.
+              const { execFileSync } = require('child_process');
+              const debt = JSON.parse(execFileSync('python3',
+                ['scripts/review_debt.py', user, String(REVIEWS_PER_FINDING)], { encoding: 'utf8' }));
               if (debt.owed > 0) {
                 const list = debt.waiting.slice(0, 5).map(id => `\`${id.replace(/^fnd-/, 'FND-')}\``).join(', ');
                 return say(`Reviews come first. \`${user}\` owes ${debt.owed} review${debt.owed === 1 ? '' : 's'} before the next claim. Waiting for review: ${list}. See section 7 of \`protocol.txt\`.`);
