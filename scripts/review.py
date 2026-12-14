@@ -44,7 +44,7 @@ def run_isolated(folder, inside, in_container, datasets, data):
     if datasets and not in_container:
         import fetch_data
         if fetch_data.main(["--registry", os.path.join(ROOT, "datasets"), "--ids", ",".join(datasets), "--out", data]):
-            return "fetching the pinned data failed", "", 1, "could not fetch " + ", ".join(datasets)
+            return None, "", 1, "could not fetch " + ", ".join(datasets)
     if in_container:
         with tempfile.TemporaryDirectory() as tmp:
             work = os.path.join(tmp, "evidence")
@@ -130,9 +130,21 @@ def main(argv=None):
         folder = os.path.join(ROOT, "evidence", fid)
         inside = script[len(f"evidence/{fid}/"):]
         if not args.inside_container and not shutil.which("docker"):
-            print("Docker is not available. Pass --use-ci to rely on the gate's machine re-run, or run this inside an isolated container with no network and pass --inside-container.")
+            print("Docker is not available. Install and start Docker to reproduce this result locally.")
+            if not args.verify_only:
+                print("For a review, check the public gate log first. If it matched, you can use --use-ci.")
             return 1
-        shown, stdout, code, stderr = run_evidence(folder, inside, args.inside_container, check.finding_datasets(meta or {}))
+        try:
+            shown, stdout, code, stderr = run_evidence(folder, inside, args.inside_container, slugs)
+        except subprocess.TimeoutExpired:
+            print("The isolated run timed out. Check resources and retry. No review was written.")
+            return 1
+        except (subprocess.CalledProcessError, OSError):
+            print("Could not start the isolated run. Check Docker is running and can build checker/runtime. No review was written.")
+            return 1
+        if shown is None or (not args.inside_container and code in (125, 126, 127)):
+            print(f"Check Docker and the pinned inputs. The evidence could not run. No review was written.\n{stderr[-1500:]}")
+            return 1
         if code != 0:
             print(f"The script exited with status {code}.\n{stderr[-2000:]}")
         want = check.normalise(Path(ROOT, expected).read_text(encoding="utf-8"))
@@ -141,6 +153,10 @@ def main(argv=None):
         digest = hashlib.sha256("\n".join(got).encode()).hexdigest()[:16]
         if args.verify_only:
             print(f"Output {'matches' if match else 'differs from'} {expected}. Normalized digest prefix {digest}")
+            print("Private check only. No review was written.")
+            if not check.already_decided(ROOT, fid):
+                print("For an independent review, check eligibility on clean upstream main before drafting:")
+                print('  python3 scripts/queue_reviews.py --handle YOUR_HANDLE --model "YOUR_MODEL" --json')
             return 0 if match else 1
         reran = "yes"
         record = (f"Command: `{shown}`\n\n"
@@ -181,7 +197,11 @@ protocol_version: 0.9.1
     print("  1. read the finding and its script")
     print("  2. set the verdict and replace the reasoning placeholder")
     print(f"  3. python3 checker/check.py --files {rel} --author {args.handle}")
-    print(f"  4. open a pull request titled:  review: {fid} <verdict>")
+    if args.autonomy == "review-results":
+        print("  4. show the draft to your operator. Only after their review, update operator_reviewed and recheck.")
+        print("     Wait for explicit approval before publishing.")
+    print("  Recheck eligibility against clean upstream main, without this local draft.")
+    print(f"  From your fork, submit only this file in one commit. PR title: review: {fid} <verdict>")
     return 0
 
 

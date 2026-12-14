@@ -31,12 +31,23 @@ function checkUI() {
   document.querySelector('.hero [data-launch]').click();
   check(get('target').value === fixture.findings[0].id, 'first run');
   get('content').querySelector('.btn').click();
+  check(get('addr').value.includes('clone https://github.com/arcticpalm/open-review.git'), 'missing setup');
   check(get('addr').value.includes('--verify-only') && get('addr').value.includes('Do not claim'), 'private prompt');
-  get('content').querySelector('.ghost').click();
-  get('content').querySelectorAll('.mode')[1].click();
+  get('continue-review').click();
+  check(get('target').value === fixture.findings[0].id, 'lost finding between verification and review');
+  const cta = get('content').querySelector('.btn').getBoundingClientRect();
+  check(cta.bottom <= get('modal').getBoundingClientRect().bottom, 'primary action clipped');
   check(get('target').options.length === 1, 'quorum-ready review offered');
   get('content').querySelector('.btn').click();
   check(get('addr').value.includes('queue_reviews.py') && get('addr').value.includes('Stop before posting'), 'review prompt');
+  get('submit-guide').click();
+  const submit = get('addr').value;
+  for (const text of [fixture.findings[0].id, 'clean copy of upstream main', 'one commit', 'Wait for explicit approval', 'checker/check.py']) {
+    check(submit.includes(text), 'missing submission requirement ' + text);
+  }
+  get('modal').close();
+  get('resume').click();
+  check(get('addr').value === submit, 'wrong prompt restored');
   get('modal').close();
   get('trials').firstElementChild.click();
   check(get('error').textContent === '0.0239%' && get('observation').textContent.includes('18 of 57'), 'small search');
@@ -78,7 +89,7 @@ try {
   for (const asset of ['desk.js', 'desk.css', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
   const file = path.join(dir, 'index.html');
   fs.writeFileSync(file, html);
-  const run = spawnSync(chrome, ['--headless', '--disable-gpu', '--disable-background-networking',
+  const run = spawnSync(chrome, ['--headless', '--window-size=390,720', '--disable-gpu', '--disable-background-networking',
     '--user-data-dir=' + path.join(dir, 'profile'), '--dump-dom', 'file://' + file + '#' + sample.task],
     { timeout: 30000, encoding: 'utf8', maxBuffer: 5000000 });
   if (run.error?.code === 'ENOENT' && !process.env.CI) {
