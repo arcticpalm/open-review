@@ -266,7 +266,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     return { handoff, note, preview, copy };
   }
 
-  const reviews = createReviewHub({ el, link, button, open, launch, question, promptControls, protocol, project,
+  const reviews = createReviewHub({ el, link, button, open, launch, question, promptControls, protocol, project, demoFinding,
     reviewControls(task, finding) {
       const item = { id: finding.id, mode: 'review', task };
       const entry = { id: item.id, mode: item.mode, stage: 'draft' };
@@ -444,7 +444,8 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     open('Open Review', 'Launch an agent', panel);
     if (direct) {
       const key = isFrontier(direct) ? 'big' : direct.mode === 'verify' ? 'quick' : 'topics';
-      const items = key === 'big' ? frontier : key === 'quick' ? quick : list.filter(x => x.task.group === direct.task.group);
+      const items = direct.mode === 'review' ? reviews.orderedItems() :
+        key === 'big' ? frontier : key === 'quick' ? quick : list.filter(x => x.task.group === direct.task.group);
       pool = [direct, ...items.filter(x => x.id !== direct.id || x.mode !== direct.mode)];
       index = 0;
       route(key);

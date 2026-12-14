@@ -35,7 +35,7 @@ def next_action(root, handle, model, completed=(), limit=4, interest="", snapsho
         elif user in f["review_context"]["participants"]:
             last = "review"
         else:
-            return stop("Wait for a substantive review to merge or check the panel.")
+            return stop("Wait for your review to merge or check the recorded panel.")
     if len(completed) >= limit:
         return stop("Session limit reached.")
 

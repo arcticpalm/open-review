@@ -363,9 +363,9 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
 .review-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--quiet)}
 .review-meta button,.review-meta summary{min-height:38px;display:inline-flex;align-items:center;text-align:left}
 .review-meta summary{cursor:pointer;color:var(--sun)}
-.review-meta summary:before{content:'＋';margin-right:8px}
+#all-reviews summary:before{content:'＋';margin-right:8px}
 .review-meta details[open]{flex:1 1 100%;min-width:0}
-.review-meta details[open] summary:before{content:'−'}
+#all-reviews[open] summary:before{content:'−'}
 #review-match{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(390px,.95fr);gap:clamp(20px,4vw,64px);padding:clamp(20px,2.4vw,36px);border-radius:16px;border:1px solid #2a494c;background:radial-gradient(ellipse at top left,#133235,transparent 70%),#0c121d;margin:12px 0}
 #review-match:not([data-finding]){display:block}
 .review-info,.review-actions{min-width:0;overflow-wrap:anywhere}
@@ -396,4 +396,10 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
  #review-now,.hero .btn{font-size:12px;padding:0 8px}
  #review-match{padding:14px}
  .review-actions .handoff{gap:4px}
+}
+.review-actions .review-meta .prompt-preview[open]{flex-basis:100%}
+.review-actions .prompt-preview[open] textarea{margin:4px 0}
+.review-actions .review-meta .ghost{font-size:13px}
+@media(min-width:521px) and (max-width:600px){
+ .review-settings .handoff .outline,.review-settings .handoff .btn{padding:0 3px;font-size:13px}
 }

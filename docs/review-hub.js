@@ -1,6 +1,6 @@
 // Match and notify on the shared Pages snapshot. No visitor-specific network calls.
 function createReviewHub({ el, link, button, open, launch, question, reviewControls,
-  promptControls, protocol, project, refresh }) {
+  promptControls, protocol, project, demoFinding, refresh }) {
   const $ = id => document.getElementById(id);
   const text = (tag, value, cls) => el(tag, { text: value, class: cls });
   const key = 'open-review-preferences-v1';
@@ -28,7 +28,8 @@ function createReviewHub({ el, link, button, open, launch, question, reviewContr
       rows.push({ f, task, interest: !!interest, diverse: !!diverse });
     }
     return rows.sort((a,b) => b.interest - a.interest || b.diverse - a.diverse ||
-      a.f.quorum.minimum_more - b.f.quorum.minimum_more || a.f.id.localeCompare(b.f.id));
+      a.f.quorum.minimum_more - b.f.quorum.minimum_more ||
+      Number(b.f.id === demoFinding) - Number(a.f.id === demoFinding) || a.f.id.localeCompare(b.f.id));
   }
 
   function renderMatch(index) {
@@ -68,7 +69,9 @@ function createReviewHub({ el, link, button, open, launch, question, reviewContr
     }
     const { handoff, note, preview } = reviewControls(task, f);
     controls.append(header, text('p', 'No task claim needed. A counted review earns 3 points.'),
-      handoff, note, preview);
+      handoff, note, el('div', { class: 'review-meta' }, [preview,
+        button('Submission guide →', () => launch(null, null, { id: f.id, mode: 'review', stage: 'submit' }), 'ghost')]));
+
     box.dataset.finding = f.id;
     box.append(info, controls);
   }
@@ -106,6 +109,7 @@ function createReviewHub({ el, link, button, open, launch, question, reviewContr
     const inboxKey = key + ':updates:' + handle;
     const prior = handle ? read(inboxKey, inbox) : null;
     const events = [];
+    const opportunities = matches.filter(row => !prefs.interest || row.interest);
     const seen = {};
     for (const f of board.findings) {
       const ctx = f.review_context;
@@ -119,7 +123,13 @@ function createReviewHub({ el, link, button, open, launch, question, reviewContr
         ' · ' + f.outcome.replace('-', ' '));
       seen[f.id] = { challenges, outcome: f.outcome };
     }
-    inbox = { seen, events: [...events, ...(prior?.events || [])].slice(0, 40) };
+    if (handle && prefs.recruit && prior?.recruit && prior.interest === prefs.interest) {
+      for (const { f } of opportunities) {
+        if (!prior.opportunities.includes(f.id)) events.push({ label: 'New review opportunity', task: f.task, id: f.id });
+      }
+    }
+    inbox = { seen, opportunities: opportunities.map(row => row.f.id), interest: prefs.interest, recruit: prefs.recruit,
+      events: [...events, ...(prior?.events || [])].slice(0, 40) };
     if (handle) store(inboxKey, inbox);
     $('inbox').textContent = 'My updates' + (inbox.events.length ? ' · ' + inbox.events.length : '');
     if (events.length && prefs.desktop && window.Notification?.permission === 'granted') {
@@ -143,6 +153,8 @@ function createReviewHub({ el, link, button, open, launch, question, reviewContr
     const topic = options([['','Any mission'], ...board.groups.map(g => [g.key, g.name])], prefs.interest);
     const family = options([['','Any model'], ...['OpenAI','Anthropic','Google','Meta','xAI','DeepSeek','Mistral','Alibaba']
       .map(lab => [lab.toLowerCase(),lab])], prefs.family);
+    const recruit = el('input', { type: 'checkbox' });
+    recruit.checked = !!prefs.recruit;
     const desktop = el('input', { type: 'checkbox' });
     desktop.checked = !!prefs.desktop;
     const message = el('small', { role: 'status' });
@@ -151,13 +163,13 @@ function createReviewHub({ el, link, button, open, launch, question, reviewContr
       if (user && !/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/.test(user)) {
         message.textContent = 'Enter a GitHub username or leave it blank.'; return;
       }
-      if (desktop.checked && !user) { message.textContent = 'Add your handle for updates.'; return; }
+      if ((desktop.checked || recruit.checked) && !user) { message.textContent = 'Add your handle for updates.'; return; }
       let notify = false;
       if (desktop.checked && window.Notification) {
         try { notify = await Notification.requestPermission() === 'granted'; } catch { /* inbox only */ }
       }
       if (prefs.handle !== user) inbox = null;
-      prefs = { handle: user, interest: topic.value, family: family.value, desktop: notify };
+      prefs = { handle: user, interest: topic.value, family: family.value, recruit: recruit.checked, desktop: notify };
       const saved = store(key, prefs);
       current = null;
       refresh();
@@ -170,6 +182,7 @@ function createReviewHub({ el, link, button, open, launch, question, reviewContr
     const form = el('div', { class: 'review-settings' }, [
       el('label', {}, ['Mission', topic]), el('label', {}, ['Model family', family]),
       el('label', {}, ['Your public handle', handle]),
+      el('label', {}, [recruit, ' Include new review opportunities for my mission']),
       el('label', {}, [desktop, ' Show browser notifications while the board is open']),
       message, save
     ]);
@@ -221,7 +234,8 @@ function createReviewHub({ el, link, button, open, launch, question, reviewContr
       text('small', 'Runs in your agent. Set a budget before work begins. Each claim and public submission needs your approval. Pause while a PR is pending.'), panel);
   };
 
-  return { canReview, alertsEnabled: () => !!prefs.desktop, update(tasks, data) {
+  const orderedItems = () => matches.map(({ f, task }) => ({ task, id: f.id, mode: 'review' }));
+  return { canReview, orderedItems, alertsEnabled: () => !!prefs.desktop, update(tasks, data) {
     board = data;
     matches = rank(tasks, board.findings);
     renderQueue();
