@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arcticpalm.github.io/open-review/sitemap.xml
