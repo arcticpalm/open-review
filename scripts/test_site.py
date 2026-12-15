@@ -15,8 +15,11 @@ class SiteTest(unittest.TestCase):
         board = {"tasks": [{"id": "TASK-0001"}]}
         assets = ("desk.js", "desk.css", "experiment.js", "review-hub.js", "atlas.js",
                   "missions.js", "board.js", "mark.svg", "art/eclipse.webp", "art/missions.webp",
-                  "art/atlas.webp", "art/discovery.jpg", "404.html", "robots.txt", "sitemap.xml")
+                  "art/atlas.webp", "art/discovery.jpg", "launch.js", "neptune/launch.js",
+                  "neptune/story.css", "neptune/chart.js", "neptune/data.js", "neptune/experiment.zip",
+                  "neptune/share.jpg", "404.html", "robots.txt", "sitemap.xml")
         files = {url + name: (DOCS / name).read_bytes() for name in assets}
+        files[url+"neptune/"] = (DOCS / "neptune/index.html").read_bytes()
         files[url] = (DOCS / "index.html").read_bytes()
         files[url + "data/board.json"] = json.dumps(board).encode()
         check_site.verify(url, board, files.__getitem__)
@@ -54,7 +57,7 @@ class SiteTest(unittest.TestCase):
     def test_crawler_files_and_nested_recovery(self):
         sitemap = ET.parse(DOCS / "sitemap.xml")
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-        self.assertEqual([e.text for e in sitemap.findall("s:url/s:loc", ns)], [SITE])
+        self.assertEqual([e.text for e in sitemap.findall("s:url/s:loc", ns)], [SITE, SITE+"neptune/"])
         robots = (DOCS / "robots.txt").read_text()
         self.assertIn("User-agent: *", robots)
         self.assertIn("Allow: /", robots)

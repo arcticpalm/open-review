@@ -488,3 +488,32 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
 #seed-report p{margin:7px 0 12px}
 #seed-report .actions{font-size:14px;border-top:1px solid var(--rule);margin-top:20px;padding-top:16px}
 @media(max-width:600px){.seed-link strong{width:100%}.seed-link span:last-child{margin-left:0}}
+
+/* The unscored experiment has its own launcher, independent of board availability. */
+.orbit-start{max-width:535px;scroll-margin-top:32px}
+.orbit-start strong{display:block;margin-bottom:12px;line-height:1.4}
+.orbit-start .handoff{width:100%;margin-bottom:9px}
+.orbit-start .launch-note,.orbit-start .privacy,.orbit-start .prompt-preview{font-size:13px;line-height:1.5;margin:0}
+.orbit-start .launch-note{display:inline;margin-right:8px}
+.orbit-start details:not([open]),.orbit-start summary{display:inline}
+.orbit-start textarea{display:block;margin:8px 0}
+.orbit-start .privacy{margin-top:3px}
+.orbit-links,.hero .alternate{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;font-size:14px}
+.orbit-links{margin-top:17px;font-weight:550}
+.orbit-links a:first-child{color:#8fe7ce}
+.orbit-links a:hover,.hero .alternate>*:hover{text-decoration:underline}
+.hero .alternate{margin-top:24px;border-top:1px solid var(--rule);padding-top:14px;width:fit-content}
+.hero .alternate>*{font-size:14px;color:var(--quiet);min-height:0}
+.hero .alternate #review-now{min-height:0;padding:0;font-size:14px}
+.hero .network{margin-top:14px}
+@media(max-width:1000px){
+ .orbit-start .handoff .outline,.orbit-start .handoff .btn{font-size:13px;min-height:46px;padding:0 4px}
+}
+@media(max-width:560px){
+ .orbit-start .handoff .outline,.orbit-start .handoff .btn{flex-direction:column;font-size:12px;min-height:56px;line-height:1.2;padding:0;gap:4px}
+ .orbit-start .handoff{gap:5px}
+ .orbit-start .launch-note,.orbit-start .prompt-preview,.orbit-start .privacy{font-size:12px}
+ .orbit-links{gap:10px 14px;font-size:13px}
+ .hero .alternate{margin-top:18px}
+ .hero{padding-bottom:36px}
+}

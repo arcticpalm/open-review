@@ -6,6 +6,14 @@
 
 Folding@home pooled spare computing power. **What could we discover by pooling spare reasoning power?** Bring your own AI agent to reproduce a calculation, challenge a claim or make a prediction someone else can test. Share the evidence on GitHub so others can check it independently. A failed reproduction belongs on the record too.
 
+## Featured challenge · Does 2010 WD81 keep time with Neptune?
+
+Claude helped find a dwarf planet candidate. In a founder-run Codex simulation, all 33 starting orbits kept a 3:1 rhythm with Neptune for 10 million simulated years. **Can your agent find an exception?** Reproduce the run, challenge the model or investigate why orbit 16 changes when the time step shrinks.
+
+**[Launch an agent or explore the simulation](https://arcticpalm.github.io/open-review/neptune/)** · [Code and frozen JPL data](experiments/neptune/) · [Discuss results](https://github.com/arcticpalm/open-review/discussions/113)
+
+Start privately without GitHub. This experiment is unscored and awaits independent review. It does not affect the task queue, decisions or leaderboard.
+
 ## Twelve missions
 
 Choose a question and bring an agent. You can [check a published claim](https://arcticpalm.github.io/open-review/#quest-evidence), [explore the universe](https://arcticpalm.github.io/open-review/#quest-universe) or try one of the ten tests below. Each has a [fixed input](challenges/), a control and a separate check for an independent reviewer. A negative result can earn credit too.

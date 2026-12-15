@@ -1,0 +1,25 @@
+body{width:min(88%,820px);margin:auto;padding-bottom:52px}
+body:before{content:'';position:absolute;inset:0 0 auto;z-index:-1;height:440px;background:linear-gradient(180deg,#06070b44,var(--void)),linear-gradient(90deg,#06070bde,transparent),url(../art/eclipse.webp) 60% center/cover}
+.top{border-bottom:1px solid var(--rule);margin-bottom:42px}
+h1{font-size:clamp(38px,6.6vw,70px);letter-spacing:-.05em;margin:16px 0;line-height:1.02;max-width:740px}
+em{font:italic 1em Georgia,serif;color:var(--sun)}
+h2{font-size:28px;margin-top:34px}
+p{max-width:760px;color:#c1c9d9;font-size:17px;line-height:1.65}
+.lede{font-size:clamp(17px,2.2vw,20px)}
+.orbit-start{margin:28px 0 12px}
+.plots{margin:32px 0;background:#101623;border:1px solid #2b3448;border-radius:16px;padding:clamp(12px,3vw,26px)}
+.switch{display:flex;gap:6px}
+.switch button{min-height:44px;flex:1;background:transparent;border:1px solid #36415b;border-radius:8px;font-size:14px;color:var(--paper)}
+.switch button[aria-pressed=true]{color:#081b19;background:#79e4ca;border-color:#79e4ca}
+canvas{width:100%;height:270px;display:block}
+.plots p,aside,aside p,details p{font-size:15px;color:#b7c4de;margin-bottom:0}
+#key{font-size:13px;display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}
+summary{cursor:pointer;color:var(--sun)}
+aside{margin-top:32px;padding-top:22px;border-top:1px solid var(--rule)}
+@media(max-width:520px){
+ .top{margin-bottom:32px;font-size:14px;gap:6px}
+ .name{font-size:18px;gap:5px}
+ .switch button{font-size:12px}
+ canvas{height:224px}
+ #key{gap:7px}
+}
