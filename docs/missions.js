@@ -67,10 +67,10 @@ function createMissions({ el, repo, prize, needs, redraw }) {
       if (!list.length) continue;
       const [title, question, description, start] = topics[group.key] || [group.name, group.blurb, group.blurb];
       const number = String(cards.length + 1).padStart(2, '0');
-      const label = 'Mission ' + number;
+      const label = 'Project ' + number;
       const art = el('div', { class: 'art ' + group.key }, [text('span', label, 'eyebrow')]);
       const adopted = reviews.interest() === group.key;
-      if (adopted) art.firstChild.textContent = 'Your mission';
+      if (adopted) art.firstChild.textContent = 'Your project';
       const card = button('', () => {
         const candidates = board.findings.filter(f => waiting(f) && list.some(t => t.id === f.task));
         const review = candidates.find(f => f.id === demoFinding) || candidates[0];
@@ -119,8 +119,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     }
     // Board totals are public. Personalized review eligibility never changes them.
     const count = (n, label) => n + ' ' + label + (n === 1 ? '' : 's');
-    const chosen = groups.find(g => g.key === reviews.interest() && tasks.some(t => t.group === g.key));
-    $('mission-count').textContent = chosen ? 'My mission · ' + name(chosen) : count(cards.length, 'mission');
+    atlas.update(tasks, board);
     $('question-count').textContent = count(tasks.length, 'question');
     $('finding-count').textContent = count(board.findings.filter(f => f.status === 'review').length, 'finding') + ' in review';
     $('network').hidden = false;
@@ -318,7 +317,10 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     refresh: redraw
   });
 
+  const atlas = createAtlas({ el, button, text, link, open, promptControls, reviews,
+    projectName: key => topics[key][0], launch });
   function launch(taskId, findingId, resume) {
+    if (!taskId && !findingId && !resume && atlas.launchPlan()) return;
     const list = ranked(suggestions());
     const frontier = list.filter(isFrontier);
     const quick = list.filter(x => x.mode === 'verify');
@@ -368,7 +370,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
         results.replaceChildren();
         const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
         if (!words.length) {
-          status.textContent = 'Choose a mission or search for a specific idea.';
+          status.textContent = 'Choose a public project or search across all missions.';
           for (const group of board.groups) {
             const items = list.filter(x => x.task.group === group.key);
             if (!items.length) continue;
@@ -385,7 +387,9 @@ function createMissions({ el, repo, prize, needs, redraw }) {
           return words.every(w => haystack.includes(w) ||
             (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') && haystack.includes(w.slice(0, -1))));
         });
-        status.textContent = found.length ? 'Top matches · ' + found.length + ' available' : 'No matches. Try a broader term or clear the search.';
+        const plans = atlas.search(search.value);
+        status.textContent = found.length + plans.length ? 'Top matches · ' + (found.length + plans.length) + ' available' : 'No matches. Try a broader term or clear the search.';
+        results.append(...plans.slice(0, 2));
         for (const [i,item] of found.slice(0,4).entries()) {
           const b = button('', () => display('topics', found, i, search.value.trim()), 'topic-row');
           b.append(el('span', {}, [text('small', actions[item.mode]), text('strong', question(item))]), icon('arrow'));
@@ -395,7 +399,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
       search.oninput = matches;
       search.onkeydown = e => { if (e.key === 'Enter') results.firstElementChild?.click(); };
       matches();
-      view.replaceChildren(search, status, results, link('Explore all tasks →', '#explore', 'more'));
+      view.replaceChildren(search, status, results, link('Explore all missions →', '#missions', 'more'));
     }
     function display(key, items, i, label) {
       route(key);
@@ -549,5 +553,5 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     review.onclick = demo ? () => launch(demo.task, demo.id) : null;
     activity();
   }
-  return { launch, available, name, profileLink, update, alertsEnabled: reviews.alertsEnabled, canReview: waiting };
+  return { launch, routeMission: atlas.route, available, name, profileLink, update, alertsEnabled: reviews.alertsEnabled, canReview: waiting };
 }

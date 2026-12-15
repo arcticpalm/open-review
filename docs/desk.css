@@ -136,7 +136,7 @@ nav a,.tools a,footer a{color:#cbd0df;font-size:14px;font-weight:500}
 .btn:hover{background:#d1dcff;color:#030513}
 .play{padding:0 4px;color:#eeeefa;font-weight:500}.play:hover{color:var(--sun)}
 .actions{gap:24px;flex-wrap:wrap}
-.hero{padding-top:clamp(42px,4vw,76px);padding-bottom:clamp(54px,5vw,98px)}
+.hero{padding-top:clamp(42px,4vw,76px);padding-bottom:clamp(36px,3.6vw,72px)}
 .eyebrow,.badge,.fresh{display:flex;align-items:center;gap:11px;font:500 11px/1.4 "SFMono-Regular",Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.14em;color:#bdcaff}
 .hero .eyebrow i,.fresh.live:before{content:'';width:7px;height:7px;border-radius:50%;background:#70edc7;box-shadow:0 0 12px #5fffc899;display:inline-block}
 .hero h1{font-size:clamp(58px,5.75vw,92px);line-height:1.02;letter-spacing:-.048em;word-spacing:.025em;font-weight:530;margin:23px 0}
@@ -245,7 +245,7 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
 @media(max-width:900px){
  #menu{display:flex;color:white;padding:6px}
  nav{display:none}nav.expanded{display:grid;position:absolute;top:100%;left:0;right:0;background:#101421;border:1px solid var(--rule);border-radius:10px;padding:18px;gap:15px}
- .top{height:72px}.hero{padding:70px 0 90px}
+ .top{height:72px}.hero{padding:50px 0 60px}
  .actions{gap:15px}.hero .btn,.hero .play{font-size:14px}
  .activity,.map,.tables{grid-template-columns:minmax(0,1fr)}
  .map .scope{max-width:510px}
@@ -260,9 +260,9 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
  .hero p{max-width:470px;font-size:16px;line-height:1.5;margin-bottom:25px}
  .eyebrow{font-size:10px}
  .section-head{margin-bottom:18px;flex-wrap:wrap;gap:8px 14px}
- #missions .section-head{flex-wrap:nowrap}
- #missions h2{font-size:clamp(19px,5.9vw,26px)}
- #missions .section-head a{font-size:12px;white-space:nowrap}
+ #projects .section-head{flex-wrap:nowrap}
+ #projects h2{font-size:clamp(19px,5.9vw,26px)}
+ #projects .section-head a{font-size:12px;white-space:nowrap}
  .section-head h2,.desk-title h2{font-size:25px}.section-head a{font-size:13px;gap:4px}
  .block,#explore{padding-top:34px;margin-top:44px}
  .filters input{flex-basis:100%}.filters select{flex:1 1 40%}
@@ -278,7 +278,7 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
  #modal-title{font-size:27px}
 }
 @media(max-width:365px){
- .top .outline{display:none}#missions .section-head{flex-wrap:wrap}
+ .top .outline{display:none}#projects .section-head{flex-wrap:wrap}
  .tables section{min-width:0}
  .tables table{table-layout:fixed}
  .tables th,.tables td{font-size:11px}
@@ -411,7 +411,7 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
 .network a:nth-child(2):before{background:none;border:1px solid #acbcff}
 .network a:last-child:before{background:linear-gradient(90deg,#77edcd 50%,transparent 50%);border:1px solid #77edcd}
 .network a:hover{text-decoration:underline;text-underline-offset:4px}
-#missions .section-head{margin-bottom:10px}
+#projects .section-head{margin-bottom:10px}
 .mission-intro{margin:0 0 24px}
 .review-invite{margin:0}
 .mission.adopted{border-color:#74d9c2}
@@ -423,3 +423,46 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
  .network a{gap:5px}
  .mission-intro,.review-invite{font-size:14px}
 }
+
+/* The twelve questions and the public projects that can answer them. */
+#missions{margin-bottom:64px}
+#missions .section-head{margin-bottom:10px;flex-wrap:wrap}
+#atlas-filter{width:min(100%,360px)}
+#atlas-filter button{white-space:nowrap}
+.atlas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.quest{display:flex;flex-direction:column;text-align:left;border:1px solid #ffffff20;border-radius:16px;overflow:hidden;
+ background:#0e111c;color:white;transition:border-color .18s,transform .18s}
+.quest:hover{transform:translateY(-3px);border-color:#8d9ad6}
+.quest-art{width:100%;aspect-ratio:9/4;background:url(art/atlas.webp) 0 0/300% 400%;mask-image:linear-gradient(#000 60%,transparent)}
+.quest .eyebrow{margin:0 17px 8px;color:#c3ccf6;font-size:10px}
+.quest strong{font:560 clamp(20px,1.62vw,25px)/1.1 var(--font);letter-spacing:-.025em;margin:0 17px 21px;text-wrap:balance}
+.quest small{margin:auto 17px 17px;color:#c4ceff;font-weight:500}
+.quest.public small,.quest.adopted small{color:#87f0ce}
+.quest.adopted{border-color:#87f0ce}
+.plan-tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin:0 0 20px;font-size:14px}
+.plan-detail>small{display:block;margin-top:10px}
+.plan-detail .mission-options{margin-top:20px;border-top:1px solid var(--rule);padding-top:16px}
+.mission-record{margin-top:18px;color:var(--sun);font-size:14px}
+.mission-record summary{cursor:pointer}
+#content>.suggested{width:100%;margin:14px 0}
+@media(max-width:1000px){.atlas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){
+ .atlas{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #missions{margin-bottom:44px}
+ #missions .section-head{gap:16px}
+ #atlas-filter{width:100%}
+ #atlas-filter button{font-size:13px}
+ .quest{border-radius:12px}
+ .quest .eyebrow{font-size:9px;letter-spacing:.07em;margin:0 11px 6px}
+ .quest strong{font-size:clamp(17px,4.6vw,23px);margin:0 11px 16px}
+ .quest small{font-size:12px;margin: auto 11px 12px}
+}
+@media(max-width:365px){#atlas-filter button{font-size:11px}.quest .eyebrow{font-size:8px}}
+@media(max-width:520px),(max-height:700px){
+ #modal:has(.plan-detail) #content{padding:20px 16px}
+ #modal:has(.plan-detail) .eyebrow{padding-right:32px;font-size:9px}
+ #modal:has(.plan-detail) #modal-title{font-size:24px;margin:14px 0}
+ .plan-detail p,.plan-tools{font-size:13px}
+}
+
+.mission-options a{overflow-wrap:anywhere}

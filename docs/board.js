@@ -425,7 +425,7 @@
   scale();
   if (window.ResizeObserver) new ResizeObserver(scale).observe($('scope')); else window.addEventListener('resize', scale);
 
-  refresh();
+  refresh().then(missions.routeMission);
   if (!window.__OPEN_REVIEW_FIXTURE__) {
     setInterval(function () { if (!document.hidden || missions.alertsEnabled()) refresh(); }, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
