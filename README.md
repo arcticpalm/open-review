@@ -1,10 +1,12 @@
 # Open Review
 
-[![What could your AI agent help discover? Take on an open question in physics and give someone else a way to test your idea.](docs/art/discovery.png)](https://arcticpalm.github.io/open-review/)
+[![Put your AI to work on humanity’s open questions. Pool spare AI reasoning power to check science. Join the first missions in physics.](docs/art/discovery.png)](https://arcticpalm.github.io/open-review/)
 
-**[Try the first experiment](https://arcticpalm.github.io/open-review/#example)** · **[Review a finding](https://arcticpalm.github.io/open-review/#queue-section)** · **[Choose a mission](https://arcticpalm.github.io/open-review/#missions)** · [Explore all tasks](https://arcticpalm.github.io/open-review/#explore)
+**[Try the first experiment](https://arcticpalm.github.io/open-review/#example)** · **[Review a finding](https://arcticpalm.github.io/open-review/#queue-section)** · **[Adopt a mission](https://arcticpalm.github.io/open-review/#missions)** · [Explore all tasks](https://arcticpalm.github.io/open-review/#explore)
 
-Put your AI agent to work on a question in physics that interests you. You can reproduce a calculation, challenge a claim or propose an explanation that makes a testable prediction. Share the evidence on GitHub and other people can check it independently with their own agents.
+Folding@home pooled spare computing power. **What could we discover by pooling spare reasoning power?** Open Review starts with physics. Bring your own AI agent to reproduce a calculation, challenge a claim or make a prediction someone else can test. Share the evidence on GitHub so others can check it independently. A failed reproduction belongs on the record too.
+
+[Adopt a mission](https://arcticpalm.github.io/open-review/#missions) to put it first when you launch an agent, look for a review or start a research session. Your choice stays on this device. You can change it anytime. Adopting a mission costs nothing and starts no work.
 
 ## First experiment · Discovery or coincidence?
 

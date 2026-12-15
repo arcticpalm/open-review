@@ -69,6 +69,8 @@ function createMissions({ el, repo, prize, needs, redraw }) {
       const number = String(cards.length + 1).padStart(2, '0');
       const label = 'Mission ' + number;
       const art = el('div', { class: 'art ' + group.key }, [text('span', label, 'eyebrow')]);
+      const adopted = reviews.interest() === group.key;
+      if (adopted) art.firstChild.textContent = 'Your mission';
       const card = button('', () => {
         const candidates = board.findings.filter(f => waiting(f) && list.some(t => t.id === f.task));
         const review = candidates.find(f => f.id === demoFinding) || candidates[0];
@@ -80,15 +82,48 @@ function createMissions({ el, repo, prize, needs, redraw }) {
             link(selected.title, '#' + selected.id, 'suggested'),
             button('Launch on this mission', () => launch(selected.id, review?.id)));
         }
-        body.push(link('Explore all ' + list.length + ' tasks →', '#mission-' + group.key, 'more'));
+        const status = text('small', '', 'mission-status');
+        status.setAttribute('role', 'status');
+        const adopt = button('', () => {
+          const saved = reviews.setMission(reviews.interest() === group.key ? '' : group.key);
+          updateChoice();
+          if (!saved) status.textContent += ' Storage unavailable. Changes last until reload.';
+        }, 'outline');
+        adopt.id = 'adopt';
+        function updateChoice() {
+          const active = reviews.interest() === group.key;
+          adopt.textContent = active ? 'Unfollow mission' : 'Adopt mission';
+          status.textContent = active ? 'Your mission on this device. Launches and review matches prioritize it.' :
+            'Adopt one mission on this device to prioritize it for launches and reviews. No task claim or automatic work.';
+        }
+        updateChoice();
+        body.push(el('div', { class: 'mission-options' }, [adopt,
+          button('Continuous research ↗', () => reviews.session(group.key), 'ghost')]), status,
+          link('Explore all ' + list.length + ' tasks →', '#mission-' + group.key, 'more'));
         open(label, title, ...body);
+        // Updating preferences rebuilds the cards, including the original focus target.
+        modal.addEventListener('close', () => {
+          if (card.isConnected || modal.open) return;
+          if (document.activeElement === document.body || modal.contains(document.activeElement)) {
+            [...$('cards').children].find(c => c.dataset.mission === group.key)?.focus({ preventScroll: true });
+          }
+        }, { once: true });
       }, 'mission');
       const hold = el('div', { class: 'card-body' }, [text('h3', title), para(question)]);
       const count = list.filter(t => t.state === 'review').length;
       hold.append(el('div', { class: 'card-foot' }, [text('span', list.length + ' tasks' + (count ? '  ·  ' + count + ' in review' : '')), icon('arrow')]));
+      card.dataset.mission = group.key;
+      card.classList.toggle('adopted', adopted);
       card.append(art, hold);
       cards.push(card);
     }
+    // Board totals are public. Personalized review eligibility never changes them.
+    const count = (n, label) => n + ' ' + label + (n === 1 ? '' : 's');
+    const chosen = groups.find(g => g.key === reviews.interest() && tasks.some(t => t.group === g.key));
+    $('mission-count').textContent = chosen ? 'My mission · ' + name(chosen) : count(cards.length, 'mission');
+    $('question-count').textContent = count(tasks.length, 'question');
+    $('finding-count').textContent = count(board.findings.filter(f => f.status === 'review').length, 'finding') + ' in review';
+    $('network').hidden = false;
     $('cards').replaceChildren(...cards);
     $('browse').firstChild.textContent = 'All ' + tasks.length + ' tasks ';
   }
@@ -129,7 +164,8 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     'TASK-0080': 'Is there a hidden pattern across physics anomalies?',
     'TASK-0081': 'Which anomalies cannot all be real at once?',
     'TASK-0082': 'Where else might light leave a permanent trace?',
-    'TASK-0083': 'How much room is there for new physics beyond Maxwell’s equations?'
+    'TASK-0083': 'How much room is there for new physics beyond Maxwell’s equations?',
+    'TASK-0084': 'What do independent measurements say about the expansion rate of the universe?'
   };
   const demoFinding = 'FND-0021-arcticpalm';
   const actions = { verify: 'Private check', review: 'Independent review', research: 'Investigation' };
@@ -266,7 +302,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     return { handoff, note, preview, copy };
   }
 
-  const reviews = createReviewHub({ el, link, button, open, launch, question, promptControls, protocol, project, demoFinding,
+  const reviews = createReviewHub({ el, link, button, open, launch, question, missionName: name, promptControls, protocol, project, demoFinding,
     reviewControls(task, finding) {
       const item = { id: finding.id, mode: 'review', task };
       const entry = { id: item.id, mode: item.mode, stage: 'draft' };
@@ -450,9 +486,14 @@ function createMissions({ el, repo, prize, needs, redraw }) {
       index = 0;
       route(key);
       show(resume?.stage === 'submit');
-    } else if (frontier.length) display('big', frontier, 0);
-    else if (quick.length) display('quick', quick, 0);
-    else interests();
+    } else {
+      const mission = board.groups?.find(g => g.key === reviews.interest());
+      const preferred = list.filter(x => x.task.group === mission?.key);
+      if (preferred.length) display('topics', preferred, 0, name(mission));
+      else if (frontier.length) display('big', frontier, 0);
+      else if (quick.length) display('quick', quick, 0);
+      else interests();
+    }
   }
 
   for (const b of document.querySelectorAll('[data-launch]')) b.onclick = () => launch();

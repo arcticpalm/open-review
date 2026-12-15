@@ -403,3 +403,23 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
 @media(min-width:521px) and (max-width:600px){
  .review-settings .handoff .outline,.review-settings .handoff .btn{padding:0 3px;font-size:13px}
 }
+
+/* Public board totals and the mission saved on this device. */
+.network{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;margin-top:24px;font-size:14px}
+.network a{display:inline-flex;gap:8px;align-items:center;color:#d9def4}
+.network a:before{content:'';width:7px;height:7px;border-radius:50%;background:#acbcff}
+.network a:nth-child(2):before{background:none;border:1px solid #acbcff}
+.network a:last-child:before{background:linear-gradient(90deg,#77edcd 50%,transparent 50%);border:1px solid #77edcd}
+.network a:hover{text-decoration:underline;text-underline-offset:4px}
+#missions .section-head{margin-bottom:10px}
+.mission-intro{margin:0 0 24px}
+.review-invite{margin:0}
+.mission.adopted{border-color:#74d9c2}
+.adopted .art .eyebrow{background:#102d30;color:#90ffe4;border-color:#74d9c288}
+.mission-options{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin:18px 0 10px;font-size:14px}
+.mission-status{display:block}
+@media(max-width:700px){
+ .network{gap:6px 14px;font-size:13px;margin-top:18px}
+ .network a{gap:5px}
+ .mission-intro,.review-invite{font-size:14px}
+}
