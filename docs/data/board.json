@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T09:39:04Z",
+ "generated": "2026-12-15T11:45:13Z",
  "groups": [
   {
    "key": "memory",
@@ -1365,7 +1365,15 @@
     }
    ],
    "dataset_hashes": "",
-   "decision": ""
+   "decision": "",
+   "seed_review": {
+    "operator": "arcticpalm",
+    "tool": "Codex",
+    "model": "GPT-6",
+    "held": "The formula search fit the known particle masses more closely than the paper did. Across 57 rows, its median error was 0.0096% against the paper’s 0.0141%. It matched or beat the paper on 33 rows. The advantage survived removing repeated masses and the electron, which also sets the energy scale.",
+    "changed": "Claude’s 27% is the share of individual random masses that fit within the paper’s median error. For the median of 57 independent random masses to do that well, at least 29 must fit. For the same 10,367 expressions, the probability is about 0.0103% over Claude’s range (0.5–180,000 MeV) and 21.6% over the requested range (100–10,000 MeV). The choice of range changes the conclusion.",
+    "challenge": "Can you construct a fair comparison that accounts for how the paper selected its targets? Neither probability measures the odds that the physics is right. Both assume independent log-uniform draws and a fixed search vocabulary."
+   }
   },
   {
    "id": "FND-0061-arcticpalm",

@@ -17,9 +17,10 @@ import re
 import sys
 
 if __package__:
-    from . import decide
+    from . import decide, seed_reviews
 else:
     import decide
+    import seed_reviews
 
 # Mirrors policy/policy.yml -> points. Keep the two in step.
 POINTS_ACCEPTED = {"informational": 1, "minor": 3, "major": 10, "critical": 30}
@@ -184,6 +185,12 @@ def build(root):
             o = op(mm.group(2))
             o["reviews"] += 1
             o["points"] += POINTS_REVIEW
+
+    # Attach demonstrations only after the independent panel, scores and totals are final.
+    seeds = seed_reviews.load(root)
+    for finding in listed:
+        if finding["id"] in seeds:
+            finding["seed_review"] = seeds[finding["id"]]
 
     return {
         "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

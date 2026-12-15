@@ -27,6 +27,23 @@ function checkUI() {
   check(get('queue').textContent.includes('another model family'), 'missing family constraint');
   check(get('queue').querySelectorAll('tbody tr').length === 1, 'quorum-ready finding still queued');
   const demoID = 'FND-0021-arcticpalm';
+  const seed = window.testBoard.findings.find(f => f.id === demoID).seed_review;
+  for (const area of ['demo-seed', 'brief', 'review-match']) {
+    const badge = get(area).querySelector('.seed-link');
+    check(badge?.hash === '#seed-' + demoID && badge.textContent.includes('Founder-run seed review') &&
+      badge.textContent.includes('0 votes · 0 points') && badge.textContent.includes('@arcticpalm ran both'),
+      'missing seed disclosure in ' + area);
+  }
+  check(!get('review-addr').value.includes(seed.changed) && !get('review-match').textContent.includes(seed.held),
+    'seed conclusions leaked into independent review');
+  const prior = location.hash;
+  history.replaceState(null, '', '#seed-' + demoID);
+  window.dispatchEvent(new Event('hashchange'));
+  check(get('modal').open && get('seed-report').textContent.includes(seed.changed) &&
+    get('seed-report').textContent.includes('0 votes · 0 points') &&
+    !get('seed-report').querySelector('button'), 'seed report missing or offered as a vote');
+  get('modal').close();
+  history.replaceState(null, '', prior);
   function launchFromMap(id) {
     get('sky').querySelector('[data-id="' + id + '"]').dispatchEvent(new MouseEvent('click'));
     get('detail').querySelector('.btn').click();
@@ -302,7 +319,7 @@ function checkUI() {
       check(!get('content').querySelector('.btn'), 'unavailable launch ' + mission);
       get('close').click();
     }
-    const finding = { ...demo, id: 'FND-0086-test', task: 'TASK-0086', status: 'review',
+    const finding = { ...demo, id: 'FND-0086-test', seed_review: null, task: 'TASK-0086', status: 'review',
       outcome: null, operator: 'test', quorum: { ...demo.quorum, minimum_more: 1 } };
     window.testBoard.findings.push(finding);
     window.testBoard.task_status[finding.task] = 'review';
@@ -328,7 +345,7 @@ try {
   const pending = { ...sample, status: 'review', outcome: null,
     quorum: { ...sample.quorum, minimum_more: 1, reason: 'Needs a matching review from another model family' } };
   board.task_status[sample.task] = 'review';
-  board.findings = [{ ...pending, id: 'FND-0001-test', task: 'TASK-0001', quorum: { minimum_more: 0 } }, pending];
+  board.findings = [{ ...pending, id: 'FND-0001-test', seed_review: null, task: 'TASK-0001', quorum: { minimum_more: 0 } }, pending];
   // Keep this simulated starting point available even as the real season progresses.
   for (const id of ['TASK-0028', 'TASK-0029', 'TASK-0040', 'TASK-0061', 'TASK-0082', 'TASK-0073']) delete board.task_status[id];
   board.availability = { as_of: new Date().toISOString(), issues: {

@@ -1,5 +1,5 @@
 // Match and notify on the shared Pages snapshot. No visitor-specific network calls.
-function createReviewHub({ el, link, button, open, launch, question, missionName, reviewControls,
+function createReviewHub({ el, link, button, open, launch, question, seedLink, missionName, reviewControls,
   promptControls, protocol, project, demoFinding, refresh }) {
   const $ = id => document.getElementById(id);
   const text = (tag, value, cls) => el(tag, { text: value, class: cls });
@@ -57,6 +57,7 @@ function createReviewHub({ el, link, button, open, launch, question, missionName
       text('p', f.claim),
       link('Check the evidence →', '#' + task.id)
     ]);
+    if (f.seed_review) info.append(seedLink(f));
     const controls = el('div', { class: 'review-actions' });
     const header = el('div', { class: 'review-meta' }, [text('strong', 'Start an independent review')]);
     if (matches.length > 1) {
@@ -93,7 +94,8 @@ function createReviewHub({ el, link, button, open, launch, question, missionName
       for (const { f } of matches) {
         const count = f.quorum.minimum_more;
         body.append(el('tr', {}, [
-          el('td', {}, [link(f.id, '#' + f.task), text('span', f.claim, 't')]),
+          el('td', {}, [link(f.id, '#' + f.task), text('span', f.claim, 't'),
+            f.seed_review ? text('small', 'Founder-run seed review · 0 votes · 0 points') : null]),
           el('td', { class: 'needs' }, [text('strong', 'At least ' + count + ' more'),
             text('span', f.quorum.reason, 't'), button('Review →', () => launch(f.task, f.id), 'ghost')])
         ]));

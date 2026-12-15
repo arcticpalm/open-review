@@ -15,7 +15,7 @@ import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.9.1", "0.9.2"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.9.1", "0.9.2", "0.9.3"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
@@ -572,6 +572,16 @@ def check(files, root=".", pr_author=None, statuses=None):
         f.startswith(("findings/", "reviews/", "evidence/", "proposals/", "datasets/")) and not f.endswith(("_template.md", "README.md", ".gitkeep"))
         for f in list(files) + list(statuses)
     )
+    if any(name.startswith("seed-reviews/") for name in [*files, *statuses]):
+        # In CI this path belongs to the trusted base checkout, never the PR.
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        try:
+            import seed_reviews
+            seed_reviews.load(root, pr_author)
+        except (ValueError, OSError) as exc:
+            errors.append(f"Founder-run seed review: {exc}")
+        finally:
+            sys.path.pop(0)
     if not contributor:
         return errors  # maintainer change (tasks, policy, docs): nothing to gate here
     main = len(findings) + len(reviews) + len(proposals)
