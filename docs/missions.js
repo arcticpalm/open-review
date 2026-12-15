@@ -170,6 +170,45 @@ function createMissions({ el, repo, prize, needs, redraw }) {
   const demoFinding = 'FND-0021-arcticpalm';
   const actions = { verify: 'Private check', review: 'Independent review', research: 'Investigation' };
   const question = item => questions[item.task.id] || item.task.title;
+  // Seed observations stay behind an explicit click, outside the review queue and prompts.
+  const seedHash = f => '#seed-' + f.id;
+  function seedLink(f) {
+    const seed = f.seed_review;
+    const a = link('', seedHash(f), 'seed-link');
+    a.append(text('strong', 'Founder-run seed review'),
+      text('span', f.tool + ' → ' + seed.tool + ' · @' + seed.operator + ' ran both'),
+      text('span', '0 votes · 0 points'), text('span', 'Read after judging ↗'));
+    return a;
+  }
+  let seedOrigin = '';
+  function showSeed(event) {
+    const f = board.findings.find(item => item.seed_review && location.hash === seedHash(item));
+    if (!f) {
+      if (modal.open && $('seed-report')) modal.close();
+      return;
+    }
+    seedOrigin = event?.oldURL ? new URL(event.oldURL).hash : '';
+    const seed = f.seed_review;
+    const report = el('div', { id: 'seed-report' }, [
+      text('strong', '0 votes · 0 points', 'seed-weight'),
+      para('@' + seed.operator + ' ran both agents. Only independent operators can decide this finding.'),
+      text('small', f.tool + ' / ' + f.model + ' → ' + seed.tool + ' / ' + seed.model),
+      text('h3', 'What held up'), para(seed.held),
+      text('h3', 'What changed'), para(seed.changed),
+      text('h3', 'Try to break it'), para(seed.challenge),
+      el('div', { class: 'actions' }, [
+        link('Read the full check and code ↗', project + '/blob/main/seed-reviews/' + f.id + '/review.md'),
+        link('Inspect the finding →', '#' + f.task)
+      ])
+    ]);
+    open('Founder-run seed review', seed.tool + ' checks ' + f.tool + '’s finding', report);
+  }
+  window.addEventListener('hashchange', showSeed);
+  modal.addEventListener('close', () => {
+    if (!modal.open && location.hash.startsWith('#seed-')) {
+      history.replaceState(null, '', seedOrigin || '#example');
+    }
+  });
   function suggestions() {
     const list = [];
     for (const task of tasks) {
@@ -307,7 +346,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     return { handoff, note, preview, copy };
   }
 
-  const reviews = createReviewHub({ el, link, button, open, launch, question, missionName: name, promptControls, protocol, project, demoFinding,
+  const reviews = createReviewHub({ el, link, button, open, launch, question, seedLink, missionName: name, promptControls, protocol, project, demoFinding,
     reviewControls(task, finding) {
       const item = { id: finding.id, mode: 'review', task };
       const entry = { id: item.id, mode: item.mode, stage: 'draft' };
@@ -537,13 +576,13 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     }
     for (const f of [...board.findings].sort((a,b) => (b.decision || '').localeCompare(a.decision || ''))) {
       if (tab === 'review' && f.outcome || tab === 'final' && !f.outcome) continue;
-      rows.push([f.outcome || (f.quorum.minimum_more ? 'In review' : 'Decision pending'), '@' + f.operator + ' · ' + f.model, f.claim, f.task]);
+      rows.push([f.outcome || (f.quorum.minimum_more ? 'In review' : 'Decision pending'), '@' + f.operator + ' · ' + f.model, f.claim, f.task, f.seed_review]);
     }
     const feed = $('feed');
     feed.replaceChildren();
-    for (const [state, by, claim, task] of rows) {
+    for (const [state, by, claim, task, seed] of rows) {
       const item = link('', '#' + task, 'item');
-      item.append(text('span', state, 'badge'), text('small', by), para(claim), text('small', task + '  →'));
+      item.append(text('span', state, 'badge'), text('small', by), para(claim), text('small', (seed ? 'Founder-run seed review · 0 votes · 0 points · ' : '') + task + '  →'));
       feed.append(item);
     }
     if (!rows.length) feed.append(para(tab === 'final' ? 'Decisions will appear here once independent reviewers reach quorum.' : 'No matching activity yet.'));
@@ -560,9 +599,13 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     updateResume();
     const demo = data.findings.find(f => f.id === demoFinding && f.task === 'TASK-0021' && waiting(f));
     const review = $('demo-review');
+    const seeded = data.findings.find(f => f.id === demoFinding && f.seed_review);
+    const slot = $('demo-seed');
+    slot.hidden = !seeded;
+    slot.replaceChildren(...(seeded ? [seedLink(seeded)] : []));
     review.hidden = !demo;
     review.onclick = demo ? () => launch(demo.task, demo.id) : null;
     activity();
   }
-  return { launch, routeMission: atlas.route, available, name, profileLink, update, alertsEnabled: reviews.alertsEnabled, canReview: waiting };
+  return { launch, seedLink, routeMission() { atlas.route(); showSeed(); }, available, name, profileLink, update, alertsEnabled: reviews.alertsEnabled, canReview: waiting };
 }

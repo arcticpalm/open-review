@@ -470,3 +470,21 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
 .launch-card .quest-art{display:block;height:94px;width:100%;aspect-ratio:auto}
 .topic-row .quest-art{width:72px;flex:none;border-radius:6px}
 @media(max-width:600px),(max-height:750px){.launch-card .quest-art{height:62px}}
+
+/* Unscored demonstrations stay distinct from the independent review controls. */
+#demo-seed{grid-column:1/-1}
+.seed-link,#brief .record .seed-link{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;
+ padding:12px 15px;border-left:2px solid #e4bd81;border-radius:0 8px 8px 0;background:#efbf7910;
+ font-size:13px;color:#d1d2de;line-height:1.5;overflow-wrap:anywhere}
+.seed-link:hover{background:#efbf791b}
+.seed-link strong,.seed-weight,#content:has(#seed-report)>.eyebrow{color:#f2cd92}
+.seed-link span:last-child{color:var(--sun);font-weight:550;margin-left:auto}
+.review-info .seed-link,#brief .record .seed-link{margin:16px 0 0;font-size:13px}
+.review-info .seed-link strong,#brief .seed-link strong{width:100%}
+#content:has(#seed-report)>.eyebrow{padding-right:30px}
+#modal:has(#seed-report){width:min(630px,94vw)}
+#modal:has(#seed-report) #modal-title{font-size:clamp(25px,4vw,34px)}
+#seed-report{overflow-wrap:anywhere}
+#seed-report p{margin:7px 0 12px}
+#seed-report .actions{font-size:14px;border-top:1px solid var(--rule);margin-top:20px;padding-top:16px}
+@media(max-width:600px){.seed-link strong{width:100%}.seed-link span:last-child{margin-left:0}}

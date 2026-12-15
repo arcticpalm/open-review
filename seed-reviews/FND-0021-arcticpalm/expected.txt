@@ -1,0 +1,13 @@
+Paper: 57 rows, 55 distinct masses, median 0.0141%
+A: 1625 expressions, median 0.023884%, wins 18/57
+  Unique, excluding electron: n=54, search 0.021902%, paper 0.013800%
+  0.5..180000 MeV: hits 141/2000, median 0.184613%, upper middle 0.184690%, P(one hit) 0.064551, P(median hit) 7.6131889e-20
+  100..10000 MeV: hits 246/2000, median 0.076476%, upper middle 0.076499%, P(one hit) 0.136957, P(median hit) 2.6043225e-11
+B: 10367 expressions, median 0.009593%, wins 33/57
+  Unique, excluding electron: n=54, search 0.009323%, paper 0.013800%
+  0.5..180000 MeV: hits 545/2000, median 0.030920%, upper middle 0.030928%, P(one hit) 0.269236, P(median hit) 0.00010295933
+  100..10000 MeV: hits 891/2000, median 0.016853%, upper middle 0.016856%, P(one hit) 0.448323, P(median hit) 0.21597786
+C: 31101 expressions, median 0.004915%, wins 46/57
+  Unique, excluding electron: n=54, search 0.004441%, paper 0.013800%
+  0.5..180000 MeV: hits 1073/2000, median 0.012267%, upper middle 0.012267%, P(one hit) 0.531923, P(median hit) 0.68603596
+  100..10000 MeV: hits 1536/2000, median 0.005883%, upper middle 0.005890%, P(one hit) 0.778455, P(median hit) 0.99999809

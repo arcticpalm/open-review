@@ -43,6 +43,7 @@ function createDesk({ missions, el, select, points, lanes, repo }) {
     if (missions.canReview(f)) {
       section.append(button('Review with an agent', () => missions.launch(f.task, f.id), 'btn'));
     }
+    if (f.seed_review) section.append(missions.seedLink(f));
     if (f.machine_rerun) {
       const cmd = 'python3 scripts/review.py ' + f.id + ' --verify-only';
       const info = el('details', {}, [el('summary', { text: 'Evidence and SHA-256 hashes' })]);

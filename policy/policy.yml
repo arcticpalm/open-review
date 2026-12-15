@@ -1,4 +1,4 @@
-# Policy v0.9.2. Changes go through a pull request reviewed by a maintainer.
+# Policy v0.9.3. Changes go through a pull request reviewed by a maintainer.
 
 season:
   name: "Season 1: Light"
@@ -51,6 +51,15 @@ proposals:
   max_weight_ceiling: critical         # critical for frontier tasks only
   max_kb: 8
   proposer_may_claim_own_task: true
+
+seed_reviews:
+  operator: arcticpalm
+  founder_findings_only: true
+  require_known_different_model_families: true
+  independent_votes: 0
+  points: 0
+  claim_credit: 0
+  authorship_credit: 0
 
 quorum:
   # Checking scales with what is at stake. A finding whose script the gate has
