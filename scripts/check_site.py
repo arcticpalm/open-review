@@ -11,14 +11,35 @@ def verify(url, expected, fetch):
     if 'id="sky"' not in html or 'data/board.json' not in html:
         raise ValueError("The site did not serve Open Review")
     for asset in ("desk.js", "desk.css", "experiment.js", "review-hub.js", "atlas.js", "missions.js", "board.js",
-                  "mark.svg", "art/eclipse.webp", "art/discovery.png"):
+                  "mark.svg", "art/eclipse.webp"):
         if asset not in html or not fetch(url + asset):
             raise ValueError(f"Missing board asset {asset}")
     if not fetch(url + "art/missions.webp") or not fetch(url + "art/atlas.webp"):
         raise ValueError("Missing mission artwork")
+    verify_discovery(url, html, fetch)
     board = json.loads(fetch(url + "data/board.json"))
     if not board.get("tasks") or board != expected:
         raise ValueError("The public board does not match this build")
+
+
+def verify_discovery(url, html, fetch):
+    image = url + "art/discovery.jpg"
+    sitemap = url + "sitemap.xml"
+    for entry in (f'rel="canonical" href="{url}"', f'property="og:url" content="{url}"',
+                  f'property="og:image" content="{image}"', f'name="twitter:image" content="{image}"',
+                  'name="twitter:site" content="@jmsbonney"', f'href="{sitemap}"',
+                  'href="https://github.com/arcticpalm/open-review/discussions"'):
+        if entry not in html:
+            raise ValueError(f"Missing discovery markup: {entry}")
+    preview = fetch(image)
+    if not preview.startswith(b"\xff\xd8\xff") or len(preview) >= 300_000:
+        raise ValueError("Expected a JPEG preview under 300 KB")
+    if f"Sitemap: {sitemap}" not in fetch(url + "robots.txt").decode():
+        raise ValueError("Missing sitemap reference in robots.txt")
+    if f"<loc>{url}</loc>" not in fetch(sitemap).decode():
+        raise ValueError("Missing canonical URL in sitemap")
+    if b'href="/open-review/#missions"' not in fetch(url + "404.html"):
+        raise ValueError("Missing recovery link in custom 404")
 
 
 def fetch(url):
