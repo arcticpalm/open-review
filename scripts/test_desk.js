@@ -36,6 +36,11 @@ function checkUI() {
   check(document.querySelector('.hero .privacy'), 'missing privacy and cost notice');
   check(document.querySelector('.hero a[href="#example"]'), 'demo unreachable from hero');
   check(get('example').querySelector('a[href="#TASK-0021"]'), 'wrong evidence link');
+  check(!get('network').hidden && get('mission-count').hash === '#missions' &&
+    get('mission-count').textContent === '12 missions' && get('cards').children.length === new Set(tasks.map(t => t.group)).size,
+    'mission count must exclude empty groups');
+  check(parseInt(get('question-count').textContent) === tasks.length, 'wrong question count');
+  check(get('finding-count').textContent === '2 findings in review', 'missing pending finding');
   check(!get('demo-review').hidden, 'waiting demo review not offered');
   check(get('review-match').dataset.finding === demoID, 'missing first-class review');
   check(get('review-addr').value.includes(demoID), 'incorrect inline review prompt');
@@ -164,12 +169,82 @@ function checkUI() {
   check(get('matches').children.length === 1, 'save task');
   get('clear').click();
   check(get('matches').children.length === tasks.length, 'reset filters');
+  const quests = [...get('atlas').children];
+  check(quests.length === 12 && new Set(quests.map(c => c.dataset.quest)).size === 12, 'mission directory');
+  const filter = name => get('atlas-filter').querySelector('[data-view="' + name + '"]').click();
+  filter('public');
+  check(quests.filter(c => !c.hidden).length === 2, 'public mission count');
+  get('atlas').querySelector('[data-quest="evidence"]').click();
+  check(get('modal').querySelector('.suggested').textContent.includes('Discovery or chance'), 'public project links');
+  get('modal').querySelector('.btn').click();
+  check(get('addr').value.includes(demoID), 'wrong public launch');
+  get('close').click();
+  filter('plans');
+  const plans = quests.filter(c => !c.hidden);
+  check(plans.length === 10, 'private mission count');
+  const prompts = new Set();
+  for (const card of plans) {
+    card.click();
+    for (let i = 0; i < 2; i++) {
+      const plan = get('plan-addr').value;
+      prompts.add(plan);
+      check(location.hash === '#quest-' + card.dataset.quest + (i ? '-2' : ''), 'lost test permalink');
+      check(plan.includes(get('modal').querySelector('.plan-tools a').href) &&
+        plan.includes('go-ahead') && plan.includes('Stop before running') && !/TASK-|FND-|\/claim/.test(plan),
+        'unscoped plan or invented public work');
+      check(get('modal').querySelectorAll('.handoff a').length === 3, 'private agent handoffs');
+      get('other-test').click();
+    }
+    get('close').click();
+    check(location.hash === '#missions', 'closed mission restored on reload');
+  }
+  check(prompts.size === 20, 'duplicate plan');
+  filter('all');
+  get('atlas').querySelector('[data-quest="climate"]').click();
+  get('other-test').click();
+  const other = get('plan-addr').value;
+  get('adopt-plan').click();
+  get('close').click();
+  document.querySelector('.hero [data-launch]').click();
+  check(get('plan-addr').value === other, 'lost adopted test');
+  get('adopt-plan').click();
+  get('close').click();
+  check(get('review-addr').value.includes(demoID), 'private plan changed review');
+  const missionCard = key => get('cards').querySelector('[data-mission="' + key + '"]');
+  missionCard('memory').click();
+  get('adopt').click();
+  check(missionCard('memory').classList.contains('adopted') &&
+    get('mission-count').textContent.includes('The universe'), 'adoption not reflected');
+  get('modal').close();
+  document.querySelector('.hero [data-launch]').click();
+  check(get('content').querySelector('.art.memory'), 'launch ignored adopted mission');
+  get('modal').close();
+  get('continuous').click();
+  check(get('session-addr').value.includes('--interest memory'), 'session ignored adoption');
+  get('modal').close();
+  missionCard('preprint').click();
+  get('modal').querySelector('.mission-options .ghost').click();
+  check(get('session-addr').value.includes('--interest preprint') &&
+    missionCard('memory').classList.contains('adopted'), 'one-off session changed adopted mission');
+  get('modal').close();
+  missionCard('preprint').click();
+  get('adopt').click();
+  check(get('cards').querySelectorAll('.adopted').length === 1 &&
+    get('review-match').textContent.includes('Your interest'), 'adoption did not update reviews');
+  get('adopt').click();
+  get('modal').close();
+  check(!get('cards').querySelector('.adopted'), 'mission not cleared');
+  get('continuous').click();
+  check(!get('session-addr').value.includes('--interest'), 'stale mission in session prompt');
+  get('modal').close();
   const demo = window.testBoard.findings.find(f => f.id === demoID);
   get('preferences').click();
   get('modal').querySelector('input[type=text]').value = '@ARCTICPALM';
   get('modal').querySelector('.review-settings .btn').click();
   check(get('review-now').hidden && get('demo-review').hidden, 'own review offered');
   check(!get('inbox').textContent.includes('·'), 'historical backfill');
+  check(get('finding-count').textContent === '2 findings in review', 'personalized queue changed public totals');
+  window.testBoard.availability.as_of = new Date(Date.now() - 7 * 3600e3).toISOString();
   demo.review_context = { participants: ['another'], challenges: 1, family_gaps: [] };
   demo.outcome = 'rejected';
   demo.status = 'rejected';
@@ -178,6 +253,8 @@ function checkUI() {
   setTimeout(() => {
     check(!get('queue-section').hidden && get('queue').querySelector('a[href="#missions"]'), 'empty queue is a dead end');
     check(get('demo-review').hidden && !get('demo-review').onclick, 'closed demo still offers review');
+    check(get('finding-count').textContent === '1 finding in review', 'stale finding count');
+    check(!get('notice').hidden && get('notice').querySelector('a[href*="/issues?"]'), 'missing stale board fallback');
     check(get('error').textContent === '0.0049%', 'refresh lost demo state');
     get('inbox').click();
     check(get('content').textContent.includes('challenged') && get('content').textContent.includes('rejected'), 'missed updates');
@@ -218,7 +295,7 @@ try {
       };
     </script>`)
     .replace('</body>', () => '<script>window.addEventListener("load",' + checkUI.toString() + ')</script></body>');
-  for (const asset of ['desk.js', 'desk.css', 'experiment.js', 'review-hub.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
+  for (const asset of ['desk.js', 'desk.css', 'experiment.js', 'review-hub.js', 'atlas.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
   const file = path.join(dir, 'index.html');
   fs.writeFileSync(file, html);
   const run = spawnSync(chrome, ['--headless', '--window-size=390,720', '--disable-gpu', '--disable-background-networking',

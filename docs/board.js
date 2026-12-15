@@ -282,7 +282,9 @@
     var note = $('notice');
     note.hidden = !(d.simulated || d.stale);
     if (d.simulated) note.textContent = 'Simulated activity, for a design preview. This is not real data.';
-    else if (d.stale) note.textContent = 'Task availability may be out of date. Check the GitHub issue before claiming.';
+    else if (d.stale) note.replaceChildren('Task availability may be out of date. ',
+      el('a', { href: 'https://github.com/' + REPO + '/issues?q=is%3Aissue+is%3Aopen+label%3Atask',
+        text: 'Check open tasks on GitHub →' }));
     var fresh = $('fresh');
     fresh.textContent = d.simulated ? 'Simulated' : !d.at ? 'Offline board' :
       'Updated ' + (d.at.toDateString() === new Date().toDateString() ? '' : d.at.toLocaleDateString() + ' ') + clock(d.at);
@@ -423,7 +425,7 @@
   scale();
   if (window.ResizeObserver) new ResizeObserver(scale).observe($('scope')); else window.addEventListener('resize', scale);
 
-  refresh();
+  refresh().then(missions.routeMission);
   if (!window.__OPEN_REVIEW_FIXTURE__) {
     setInterval(function () { if (!document.hidden || missions.alertsEnabled()) refresh(); }, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });

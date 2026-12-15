@@ -8,7 +8,8 @@ class SiteTest(unittest.TestCase):
     def test_live_board_requires_both_artifacts(self):
         url = "https://example.test/"
         board = {"tasks": [{"id": "TASK-0001"}]}
-        files = {url: b'<svg id="sky"></svg>data/board.json desk.js desk.css experiment.js review-hub.js missions.js board.js mark.svg art/eclipse.webp art/discovery.png',
+        files = {url: b'<svg id="sky"></svg>data/board.json desk.js desk.css experiment.js review-hub.js atlas.js missions.js board.js mark.svg art/eclipse.webp art/discovery.png',
+                 url + "atlas.js": b"atlas", url + "art/atlas.webp": b"art",
                  url + "review-hub.js": b"hub", url + "experiment.js": b"demo", url + "art/discovery.png": b"cover",
                  url + "desk.js": b"script", url + "desk.css": b"style",
                  url + "missions.js": b"script", url + "board.js": b"script", url + "mark.svg": b"icon",
