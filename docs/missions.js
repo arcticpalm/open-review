@@ -57,12 +57,13 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     if (e.key === 'Escape' && $('nav').classList.contains('expanded')) $('menu').click();
   });
   let tasks = [], board = { findings: [] }, tab = 'all';
-  const available = t => t.state === 'open' && !t.closed &&
+  const available = t => t.state === 'open' && !t.closed && !t.pendingIssue &&
     (t.id !== prize || needs.every(([id]) => tasks.some(x => x.id === id && x.state === 'accepted')));
   const waiting = f => reviews.canReview(f);
   function missions(groups) {
     const cards = [];
     for (const group of groups) {
+      if (group.role === 'challenge') continue;
       const list = tasks.filter(t => t.group === group.key);
       if (!list.length) continue;
       const [title, question, description, start] = topics[group.key] || [group.name, group.blurb, group.blurb];
@@ -250,11 +251,16 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     if (mode === 'verify') return setup +
       'Check Docker, then run python3 scripts/review.py ' + id + ' --verify-only. Explain the result and its limits. If Docker is unavailable, suggest a local environment or a verified gate run without claiming a rerun. Do not claim, submit or post.';
     const auth = 'Verify my handle with gh api user --jq .login. Let me sign in myself if needed. Never ask for a token. ';
+    const challenge = task.challenge ? 'Read challenges/README.md. ' : '';
     if (mode === 'review') return setup + auth +
-      'No claim. Check scripts/queue_reviews.py --handle <handle> --model "<model>" --json on clean upstream main. Stop if ineligible. Independently test ' + id + ' beyond matching output before reading any reviews. Follow section 7 and use scripts/review.py with my handle and your actual tool/model for machine findings. Use --use-ci only for a verified gate run and disclose it. Complete the verdict and reasoning, run checker/check.py and show me the draft and limitations. Stop before posting.';
+      'No claim. Check scripts/queue_reviews.py --handle <handle> --model "<model>" --json on clean upstream main. Stop if ineligible. ' +
+      (task.challenge ? challenge + 'Read tasks/' + task.id + '.md. Verify use of inputs.json. Perform the separate test and report your method and result under ## Independent check. ' : '') +
+      'Independently test ' + id + ' beyond matching output before reading any reviews. Follow section 7 and use scripts/review.py with my handle and your actual tool/model for machine findings. Use --use-ci only for a verified gate run and disclose it. Complete the verdict and reasoning, run checker/check.py and show me the draft and limitations. Stop before posting.';
     return setup + 'Read tasks/' + id + '.md privately. Explain the question, one test and what would change our understanding. No GitHub account needed for planning.\n\n' +
       'Only if I opt into contributing, follow sections 2–3 and 6. ' + auth +
-      'Check eligibility, review obligations, prerequisites and availability. Ask before claiming unless I already hold the lease. Wait for the lease, draft one finding, run checker/check.py and show me the result. Stop before publishing.';
+      'Check eligibility, review obligations, prerequisites and availability. Ask before claiming unless I already hold the lease. Wait for the lease. ' +
+      (task.challenge ? challenge + 'Copy challenges/' + id + '.json unchanged to inputs.json in evidence. Read it in the offline script, include expected output and report ## Control and ## Limitations. ' : '') +
+      'Draft one finding, run checker/check.py and show me the result. Stop before publishing.';
   }
 
   function promptControls(prompt, { remember = () => true, submit = false, prefix = '', hint } = {}) {
@@ -317,7 +323,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     refresh: redraw
   });
 
-  const atlas = createAtlas({ el, button, text, link, open, promptControls, reviews,
+  const atlas = createAtlas({ el, button, text, link, open, promptControls, reviews, available,
     projectName: key => topics[key][0], launch });
   function launch(taskId, findingId, resume) {
     if (!taskId && !findingId && !resume && atlas.launchPlan()) return;
@@ -375,26 +381,30 @@ function createMissions({ el, repo, prize, needs, redraw }) {
             const items = list.filter(x => x.task.group === group.key);
             if (!items.length) continue;
             const b = button('', () => display('topics', items, 0, name(group)), 'topic-row');
-            b.append(el('span', { class: 'art ' + group.key }), text('strong', name(group)), icon('arrow'));
+            b.append(atlas.art(group.key) || el('span', { class: 'art ' + group.key }), text('strong', name(group)), icon('arrow'));
             results.append(b);
           }
           return;
         }
         const found = list.filter(x => {
           const t = x.task;
-          const haystack = [question(x), t.title, t.groupName, t.id, x.id, actions[x.mode],
+          const haystack = [question(x), t.title, t.group, t.groupName, t.id, x.id, actions[x.mode],
             board.tasks.find(y => y.id === t.id)?.scope, topics[t.group]?.[0]].join(' ').toLowerCase();
           return words.every(w => haystack.includes(w) ||
             (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') && haystack.includes(w.slice(0, -1))));
         });
+        const exact = search.value.toLowerCase().trim();
+        const priority = item => [item.task.group, item.task.groupName.toLowerCase()].includes(exact);
+        found.sort((a, b) => Number(priority(b)) - Number(priority(a)));
         const plans = atlas.search(search.value);
         status.textContent = found.length + plans.length ? 'Top matches · ' + (found.length + plans.length) + ' available' : 'No matches. Try a broader term or clear the search.';
-        results.append(...plans.slice(0, 2));
+        if (!found.length) results.append(...plans.slice(0, 2));
         for (const [i,item] of found.slice(0,4).entries()) {
           const b = button('', () => display('topics', found, i, search.value.trim()), 'topic-row');
           b.append(el('span', {}, [text('small', actions[item.mode]), text('strong', question(item))]), icon('arrow'));
           results.append(b);
         }
+        if (found.length) results.append(...plans.slice(0, 2));
       }
       search.oninput = matches;
       search.onkeydown = e => { if (e.key === 'Enter') results.firstElementChild?.click(); };
@@ -417,7 +427,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
       const card = el('div', { class: 'launch-card', 'data-target': id, 'aria-live': 'polite' });
       const heading = topics[task.group]?.[0] || task.groupName;
       const description = {
-        research: isFrontier(item) ? 'Propose an explanation or a new result and work out a prediction someone could test.' :
+        research: task.challenge ? 'Run the fixed test and a control. Even a negative result can earn credit after independent review.' : isFrontier(item) ? 'Propose an explanation or a new result and work out a prediction someone could test.' :
           'Plan an investigation and prepare a finding that other people can check.',
         verify: 'Run the calculation privately with Docker. No GitHub account needed.',
         review: 'Test another contributor’s evidence and draft a review. No task claim required.'
@@ -428,7 +438,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
         'TASK-0079': 'Find a single cause for two discrepancies and predict how it would affect a third measurement.',
         'TASK-0062': 'Propose an explanation and predict a separate observation that could rule it out.'
       };
-      const art = el('div', { class: 'art ' + task.group, 'aria-hidden': 'true' });
+      const art = atlas.art(task.group) || el('div', { class: 'art ' + task.group, 'aria-hidden': 'true' });
       const body = el('div', { class: 'launch-body' }, [
         text('small', submit ? 'Submission guide' : heading + ' · ' + (isFrontier(item) ? 'Open question' : actions[mode])),
         text('h3', question(item)),
@@ -493,7 +503,8 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     } else {
       const mission = board.groups?.find(g => g.key === reviews.interest());
       const preferred = list.filter(x => x.task.group === mission?.key);
-      if (preferred.length) display('topics', preferred, 0, name(mission));
+      if (mission?.role === 'challenge' && !preferred.length) atlas.challenge(mission.key);
+      else if (preferred.length) display('topics', preferred, 0, name(mission));
       else if (frontier.length) display('big', frontier, 0);
       else if (quick.length) display('quick', quick, 0);
       else interests();

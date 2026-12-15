@@ -8,13 +8,14 @@ Usage (from the repository root):
 Standard library only. Exit code 0 = pass, 1 = fail.
 """
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 
-PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.9.1"}
+PROTOCOL_VERSIONS = {"0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.9.1", "0.9.2"}
 TYPES = {
     "error", "non-reproduction", "data-conflict", "chance-fit", "survives-test",
     "prior-art", "experiment-proposal", "search-result",
@@ -134,6 +135,25 @@ def deliverables(value):
     return [t.strip() for t in re.split(r",|\bor\b", value or "") if t.strip()]
 
 
+def require_explanation(path, body, name, errors):
+    value = section_text(body, name)
+    if len(value) < 20 or value.startswith("<"):
+        errors.append(f"{path}: complete the '{name}' section for this challenge")
+
+
+def check_challenge(path, root, fid, meta, body, digest, errors):
+    """Bind the exact task inputs to the evidence folder mounted in the offline run."""
+    folder = Path(root, "evidence", fid)
+    data = folder / "inputs.json"
+    if not data.is_file() or data.is_symlink() or hashlib.sha256(data.read_bytes()).hexdigest() != digest:
+        errors.append(f"{path}: copy challenges/{meta['task']}.json unchanged to evidence/{fid}/inputs.json")
+    spec = check_rerun(path, fid, meta, root, [])
+    if not spec or not all(Path(root, name).read_bytes().strip() for name in spec):
+        errors.append(f"{path}: challenge requires a nonempty rerun script and expected output")
+    for name in ("Control", "Limitations"):
+        require_explanation(path, body, name, errors)
+
+
 def check_finding(path, root, errors):
     m = FND_RE.match(path)
     text = Path(root, path).read_text(encoding="utf-8")
@@ -154,6 +174,8 @@ def check_finding(path, root, errors):
     else:
         tmeta, _ = front_matter(Path(task_file).read_text(encoding="utf-8"))
         tmeta = tmeta or {}
+        if tmeta.get("input_sha256"):
+            check_challenge(path, root, m.group(1), meta, body, tmeta["input_sha256"], errors)
         ceiling = tmeta.get("weight_ceiling")
         wanted = deliverables(tmeta.get("deliverable"))
         if not wanted or meta.get("type") not in wanted:
@@ -427,6 +449,11 @@ def check_review(path, root, errors, pr_author):
         if not (fmeta and fmeta.get("rerun") and fmeta.get("expected")):
             errors.append(f"{path}: reran: ci is only allowed when the finding declares a machine re-run")
     common_meta(meta, errors, path)
+    task_path = Path(root, "tasks", "TASK-" + finding_id.split("-")[1] + ".md")
+    if task_path.is_file() and verdict != "cannot-assess":
+        task_meta, _ = front_matter(task_path.read_text(encoding="utf-8"))
+        if (task_meta or {}).get("input_sha256"):
+            require_explanation(path, body, "Independent check", errors)
     for name in ("What I re-ran", "Reasoning"):
         if not has_section(body, name) or len(section_text(body, name)) < 20:
             errors.append(f"{path}: section '{name}' is missing or empty")

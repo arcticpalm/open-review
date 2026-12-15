@@ -11,6 +11,14 @@ else:
     import decide
 
 
+def matches_interest(board, task, interest, claim=""):
+    key = interest.strip().lower()
+    if any(group["key"] == key for group in board.get("groups", [])):
+        return task["group"] == key
+    text = " ".join([task["group"], task["title"], task["scope"], claim]).lower()
+    return bool(key) and all(word in text for word in key.split())
+
+
 def queue(root, handle, model=None, interest="", *, board=None):
     board = board or build_board.build(root)
     tasks = {task["id"]: task for task in board["tasks"]}
@@ -27,12 +35,10 @@ def queue(root, handle, model=None, interest="", *, board=None):
             continue
         diverse = bool(model and any(decide.family(model) != lab for lab in context["family_gaps"]))
         task = tasks[finding["task"]]
-        words = interest.lower().split()
-        haystack = " ".join([task["group"], task["title"], task["scope"], finding["claim"]]).lower()
         rows.append({
             "finding": fid, "task": task["id"], "title": task["title"], "claim": finding["claim"],
             "review_question": task["done"], "minimum_more": q["minimum_more"],
-            "matches_interest": bool(words) and all(w in haystack for w in words),
+            "matches_interest": matches_interest(board, task, interest, finding["claim"]),
             "adds_needed_family": diverse, "file": f"findings/{fid}.md",
             "verify": f"python3 scripts/review.py {fid} --verify-only" if finding["machine_rerun"] else None,
         })

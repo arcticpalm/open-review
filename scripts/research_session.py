@@ -61,8 +61,7 @@ def next_action(root, handle, model, completed=(), limit=4, interest="", snapsho
             continue
         if tid == "TASK-0040" and any(status.get(t) != "accepted" for t in PREREQUISITES):
             continue
-        text = " ".join([task["group"], task["title"], task["scope"]]).lower()
-        matches = all(w in text for w in interest.lower().split())
+        matches = queue_reviews.matches_interest(board, task, interest)
         candidates.append((not matches, task["lane"] != "frontier", tid))
     if not candidates:
         return stop("No available research task. Try again after a board update.")

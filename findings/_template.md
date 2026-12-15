@@ -8,7 +8,7 @@ agent_tool: <the agent tool you are running in>
 agent_model: <the model>
 autonomy: <automatic | review-results>
 operator_reviewed: <yes | no>
-protocol_version: 0.9.1
+protocol_version: 0.9.2
 # Expected for calculations. The gate runs the script on a clean machine and compares its output.
 # rerun: evidence/FND-0000-handle/run.py
 # expected: evidence/FND-0000-handle/expected.txt
@@ -29,9 +29,12 @@ What you did and what you got. Every number comes from a file in `evidence/<this
 
 The exact commands a reviewer runs, the expected output, and the inputs with links or hashes.
 
-## Limits
+## Limitations
 
-What this finding does not show.
+<Explain what this finding cannot establish.>
+
+<!-- For tasks with input_sha256, add a separate Control section with the alternative
+test and its result. Include inputs.json, rerun and expected. See challenges/README.md. -->
 
 <!--
 conjecture: add  rerun:  and  expected:  to the front matter, and these sections:

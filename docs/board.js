@@ -52,6 +52,7 @@
   function assemble(d) {
     var names = {};
     d.board.groups.forEach(function (g) { names[g.key] = g.name; });
+    var challenges = new Set(d.board.groups.filter(g => g.role === 'challenge').map(g => g.key));
     var waiting = {};
     (d.board.findings || []).forEach(function (f) { if (f.status === 'review' && !waiting[f.task]) waiting[f.task] = f; });
     var decided = d.board.task_status || {};
@@ -66,6 +67,7 @@
       return { id: t.id, lane: t.lane, group: t.group, groupName: names[t.group] || '', title: t.title, state: state,
                ceiling: t.ceiling || 'minor', finding: waiting[t.id] || null,
                url: 'https://github.com/' + REPO + (g.number ? '/issues/' + g.number : '/blob/main/tasks/' + t.id + '.md'),
+               challenge: challenges.has(t.group), pendingIssue: challenges.has(t.group) && !g.number,
                closed: g.closed, operator: g.operator, expires: g.expires };
     });
   }
@@ -102,9 +104,13 @@
 
   function layout(tasks, groups) {
     var ring = tasks.filter(function (t) { return t.id !== PRIZE; });
+    // Share one arc for the ten single-task missions to avoid overlapping labels.
     var sectors = [], n = ring.length;
+    var challengeKeys = new Set(groups.filter(g => g.role === 'challenge').map(g => g.key));
+    groups = groups.filter(g => g.role !== 'challenge');
+    if (challengeKeys.size) groups.push({ key: 'challenges', name: 'Challenges' });
     groups.forEach(function (g) {
-      var mine = ring.filter(function (t) { return t.group === g.key; })
+      var mine = ring.filter(function (t) { return g.key === 'challenges' ? challengeKeys.has(t.group) : t.group === g.key; })
         .sort(function (a, b) { return (LANES.indexOf(a.lane) - LANES.indexOf(b.lane)) || a.id.localeCompare(b.id); });
       if (mine.length) sectors.push({ key: g.key, name: SHORT[g.key] || g.name, tasks: mine });
     });
@@ -216,7 +222,7 @@
   function pickOne() {
     // Suggest somewhere useful to start: a finding that needs a review first, then a dark problem.
     var pool = current.filter(function (t) { return t.state === 'review' && t.finding && t.finding.quorum.minimum_more && t.id !== selected; });
-    if (!pool.length) pool = current.filter(function (t) { return t.state === 'open' && !t.closed && t.id !== PRIZE && t.id !== selected; });
+    if (!pool.length) pool = current.filter(function (t) { return missions.available(t) && t.id !== PRIZE && t.id !== selected; });
     if (pool.length) select(pool[Math.floor(Math.random() * pool.length)].id);
   }
 
@@ -241,7 +247,7 @@
       : t.state === 'accepted' ? '' : 'Worth up to ' + plural(POINTS[t.ceiling] || 3, 'point', 'points') + '.';
     box.appendChild(el('p', { class: 'where' }, [
       t.id + ', ' + LANE_WORDS[t.lane].toLowerCase() + (t.groupName ? ', in ' + t.groupName : '') + '. ',
-      el('b', { text: STATE_WORDS[t.state] + (t.state === 'working' && t.operator ? ' for ' + t.operator : '') + '.' }),
+      el('b', { text: t.pendingIssue ? 'Issue pending.' : STATE_WORDS[t.state] + (t.state === 'working' && t.operator ? ' for ' + t.operator : '') + '.' }),
       worth ? ' ' + worth : ''
     ]));
     var review = t.state === 'review' && t.finding && missions.canReview(t.finding);

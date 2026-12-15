@@ -466,3 +466,7 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
 }
 
 .mission-options a{overflow-wrap:anywhere}
+
+.launch-card .quest-art{display:block;height:94px;width:100%;aspect-ratio:auto}
+.topic-row .quest-art{width:72px;flex:none;border-radius:6px}
+@media(max-width:600px),(max-height:750px){.launch-card .quest-art{height:62px}}
