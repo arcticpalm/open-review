@@ -23,16 +23,6 @@ function createMissions({ el, repo, prize, needs, redraw }) {
     b.onclick = onClick;
     return b;
   }
-  function icon(id) {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    const use = document.createElementNS(ns, 'use');
-    use.setAttribute('href', '#' + id);
-    svg.setAttribute('class', 'icon');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.append(use);
-    return svg;
-  }
   function open(kicker, title, ...children) {
     content.replaceChildren(text('span', kicker, 'eyebrow'), el('h2', { id: 'modal-title', text: title, tabindex: -1 }), ...children);
     if (!modal.open) modal.showModal();
@@ -112,7 +102,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
       }, 'mission');
       const hold = el('div', { class: 'card-body' }, [text('h3', title), para(question)]);
       const count = list.filter(t => t.state === 'review').length;
-      hold.append(el('div', { class: 'card-foot' }, [text('span', list.length + ' tasks' + (count ? '  ·  ' + count + ' in review' : '')), icon('arrow')]));
+      hold.append(el('div', { class: 'card-foot' }, [text('span', list.length + ' tasks' + (count ? '  ·  ' + count + ' in review' : '')), launchIcon('arrow')]));
       card.dataset.mission = group.key;
       card.classList.toggle('adopted', adopted);
       card.append(art, hold);
@@ -261,12 +251,6 @@ function createMissions({ el, repo, prize, needs, redraw }) {
   }
 
   const project = 'https://github.com/' + repo;
-  const apps = [
-    ['Codex', 'codex://threads/new?originUrl=' + encodeURIComponent(project + '.git') + '&prompt=',
-      'Open ChatGPT if asked. Select Open Review or a new empty folder before sending.'],
-    ['Cursor', 'cursor://anysphere.cursor-deeplink/prompt?text=', 'Review the prompt, choose Create Chat, then check Local or Cloud before sending.'],
-    ['Claude', 'claude://code/new?q=', 'In Claude Desktop, sign in if asked. Check the Code folder and review the full draft before sending.']
-  ];
   function agentPrompt({ mode, id, task }, submit) {
     const guard = ' If blocked, explain why and offer a safe next step. Never switch tasks or make public changes without my explicit approval.';
     if (submit) {
@@ -302,49 +286,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
       'Draft one finding, run checker/check.py and show me the result. Stop before publishing.';
   }
 
-  function promptControls(prompt, { remember = () => true, submit = false, prefix = '', hint } = {}) {
-    const box = el('textarea', { id: prefix + 'addr', readonly: '', rows: 5, 'aria-label': 'Agent prompt' });
-    box.value = prompt;
-    const preview = el('details', { class: 'prompt-preview' }, [
-      el('summary', { text: 'Preview prompt' }), box, link('Read the protocol ↗', project + '/blob/main/protocol.txt')
-    ]);
-    const note = text('p', submit ? 'Copy into your existing agent conversation.' :
-      hint || 'Use Open Review or an empty folder. Codex may open as ChatGPT.', 'launch-note');
-    note.setAttribute('role', 'status');
-    const copy = button('Copy prompt', async () => {
-      if (!remember()) return;
-      try {
-        await navigator.clipboard.writeText(prompt);
-        copy.replaceChildren('Copied ✓');
-        note.textContent = submit ? 'Paste into the conversation with your draft. Review before publishing.' :
-          'Paste in your coding agent and send. It will wait for your go-ahead.';
-      } catch {
-        preview.open = true;
-        box.focus(); box.select();
-        note.textContent = 'Use Copy on the selected prompt, then paste it into your coding agent.';
-      }
-    });
-    copy.id = prefix + 'copy';
-    copy.prepend(icon('copy-mark'));
-    const handoff = el('div', { class: 'handoff' }, [copy]);
-    if (!submit) {
-      // These app schemes prefill the composer. They never submit or publish.
-      for (const [app,base,help] of apps) {
-        const a = link(app, base + encodeURIComponent(prompt), 'outline');
-        a.prepend(icon(app.toLowerCase() + '-mark'));
-        const label = 'Open in ' + (app === 'Claude' ? 'Claude Code' : app);
-        a.setAttribute('aria-label', label);
-        a.title = label + ' · ' + help;
-        a.addEventListener('click', e => {
-          e.stopPropagation();
-          if (!remember()) { e.preventDefault(); return; }
-          note.textContent = help + ' If nothing opens, use Copy prompt.';
-        });
-        handoff.append(a);
-      }
-    }
-    return { handoff, note, preview, copy };
-  }
+  const promptControls = createPromptControls(project);
 
   const reviews = createReviewHub({ el, link, button, open, launch, question, seedLink, missionName: name, promptControls, protocol, project, demoFinding,
     reviewControls(task, finding) {
@@ -420,7 +362,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
             const items = list.filter(x => x.task.group === group.key);
             if (!items.length) continue;
             const b = button('', () => display('topics', items, 0, name(group)), 'topic-row');
-            b.append(atlas.art(group.key) || el('span', { class: 'art ' + group.key }), text('strong', name(group)), icon('arrow'));
+            b.append(atlas.art(group.key) || el('span', { class: 'art ' + group.key }), text('strong', name(group)), launchIcon('arrow'));
             results.append(b);
           }
           return;
@@ -440,7 +382,7 @@ function createMissions({ el, repo, prize, needs, redraw }) {
         if (!found.length) results.append(...plans.slice(0, 2));
         for (const [i,item] of found.slice(0,4).entries()) {
           const b = button('', () => display('topics', found, i, search.value.trim()), 'topic-row');
-          b.append(el('span', {}, [text('small', actions[item.mode]), text('strong', question(item))]), icon('arrow'));
+          b.append(el('span', {}, [text('small', actions[item.mode]), text('strong', question(item))]), launchIcon('arrow'));
           results.append(b);
         }
         if (found.length) results.append(...plans.slice(0, 2));

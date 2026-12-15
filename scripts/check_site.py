@@ -17,9 +17,22 @@ def verify(url, expected, fetch):
     if not fetch(url + "art/missions.webp") or not fetch(url + "art/atlas.webp"):
         raise ValueError("Missing mission artwork")
     verify_discovery(url, html, fetch)
+    verify_challenge(url, html, fetch)
     board = json.loads(fetch(url + "data/board.json"))
     if not board.get("tasks") or board != expected:
         raise ValueError("The public board does not match this build")
+
+
+def verify_challenge(url, home, fetch):
+    page = url + "neptune/"
+    story = fetch(page).decode()
+    if 'href="neptune/"' not in home or any("data-neptune-launch" not in h for h in (home, story)):
+        raise ValueError("Missing featured challenge")
+    for asset in ("launch.js", "neptune/launch.js", "neptune/story.css", "neptune/chart.js",
+                  "neptune/data.js", "neptune/experiment.zip", "neptune/share.jpg"):
+        data = fetch(url + asset)
+        if data != (Path(__file__).resolve().parents[1] / "docs" / asset).read_bytes():
+            raise ValueError(f"Incorrect challenge asset {asset}")
 
 
 def verify_discovery(url, html, fetch):

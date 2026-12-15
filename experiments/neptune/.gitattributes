@@ -1,0 +1,3 @@
+# Preserve exact downloaded data, including JPL's padded columns, for SHA256SUMS.
+vectors*.txt -text whitespace=-blank-at-eol
+jpl.json -text

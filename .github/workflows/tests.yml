@@ -2,7 +2,7 @@ name: regression tests
 on:
   pull_request:
     branches: [main]
-    paths: ['checker/**', 'scripts/**', 'seed-reviews/**', 'docs/**', 'tasks/**', 'policy/**', '.github/workflows/**']
+    paths: ['checker/**', 'scripts/**', 'seed-reviews/**', 'experiments/**', 'docs/**', 'tasks/**', 'policy/**', '.github/workflows/**']
   workflow_dispatch:
 permissions:
   contents: read

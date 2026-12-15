@@ -26,6 +26,20 @@ function checkUI() {
   check(!get('queue').textContent.includes('0 reviews to go'), 'misleading review total');
   check(get('queue').textContent.includes('another model family'), 'missing family constraint');
   check(get('queue').querySelectorAll('tbody tr').length === 1, 'quorum-ready finding still queued');
+  const featured = document.querySelector('.hero [data-neptune-launch]');
+  const draft = get('orbit-addr').value;
+  check(featured && document.querySelector('.hero a[href="neptune/"]'), 'featured route missing');
+  for (const word of ['2010 WD81', 'go-ahead and stop', 'smoke --quick', 'orbit 16', 'Never publish', 'Without tools']) {
+    check(draft.includes(word), 'challenge instruction missing ' + word);
+  }
+  check(!draft.includes('/claim') && !draft.includes('TASK-'), 'unscored challenge routed as a task');
+  for (const [scheme, param] of [['codex','prompt'], ['cursor','text'], ['claude','q']]) {
+    const a = featured.querySelector('a[href^="' + scheme + ':"]');
+    check(a.href.length < 2048 && new URL(a.href).searchParams.get(param) === draft, 'featured handoff ' + scheme);
+    a.addEventListener('click', e => e.preventDefault(), {once:true});
+    a.click();
+    check(featured.querySelector('.launch-note').textContent.includes('Copy prompt'), 'missing copy fallback');
+  }
   const demoID = 'FND-0021-arcticpalm';
   const seed = window.testBoard.findings.find(f => f.id === demoID).seed_review;
   for (const area of ['demo-seed', 'brief', 'review-match']) {
@@ -372,7 +386,8 @@ try {
       };
     </script>`)
     .replace('</body>', () => '<script>window.addEventListener("load",' + checkUI.toString() + ')</script></body>');
-  for (const asset of ['desk.js', 'desk.css', 'experiment.js', 'review-hub.js', 'atlas.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
+  fs.mkdirSync(path.join(dir, 'neptune'));
+  for (const asset of ['launch.js', 'neptune/launch.js', 'desk.js', 'desk.css', 'experiment.js', 'review-hub.js', 'atlas.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
   const file = path.join(dir, 'index.html');
   fs.writeFileSync(file, html);
   const run = spawnSync(chrome, ['--headless', '--window-size=390,720', '--disable-gpu', '--disable-background-networking',
