@@ -1,0 +1,96 @@
+{
+  "TASK-0085": {
+    "credit": "NASA Exoplanet Archive, Kepler DR25 KOI table",
+    "reference": "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+    "files": [
+      {
+        "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select%20kepid%2Ckepoi_name%2Ckoi_period%2Ckoi_pdisposition%2Ckoi_fpflag_nt%20from%20q1_q17_dr25_koi&format=csv",
+        "sha256": "222abb0a06697a581768554eee825f0464c647f6857b0ce5791fec5a43546a4b"
+      }
+    ]
+  },
+  "TASK-0086": {
+    "credit": "NSIDC Sea Ice Index v4, Northern Hemisphere monthly extent in millions of square kilometres",
+    "reference": "https://nsidc.org/data/seaice_index/data-and-image-archive",
+    "files": [
+      {
+        "url": "https://noaadata.apps.nsidc.org/NOAA/G02135/north/monthly/data/N_06_extent_v4.0.csv",
+        "sha256": "33f08540d96b62554ebcd8e27030364815be3e0836d03453e9bb078ef4452d0f"
+      },
+      {
+        "url": "https://noaadata.apps.nsidc.org/NOAA/G02135/north/monthly/data/N_09_extent_v4.0.csv",
+        "sha256": "3968dfdbe73b8361712da9136cfeff6dbc9a6d87ab3e75daa30cc254615eab1f"
+      }
+    ]
+  },
+  "TASK-0087": {
+    "credit": "OpenAI GSM8K test split, integer binary calculator annotations only, MIT license",
+    "reference": "https://github.com/openai/grade-school-math",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+        "sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14"
+      }
+    ]
+  },
+  "TASK-0088": {
+    "credit": "Rösler, EEG Eye State, UCI Machine Learning Repository, CC BY 4.0. Derived block medians and eye-state counts",
+    "reference": "https://doi.org/10.24432/C57G7J",
+    "files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/264/eeg+eye+state.zip",
+        "sha256": "49e7cbd14d303d63e772c7fcffa6b063bc52b97a7fa01b1135a9907b7715f415"
+      }
+    ]
+  },
+  "TASK-0089": {
+    "credit": "Clay Mathematics Institute, Hamiltonian path background. The finite graph specification is original to this challenge",
+    "reference": "https://www.claymath.org/millennium/p-vs-np/",
+    "files": []
+  },
+  "TASK-0090": {
+    "credit": "Our World in Data Energy Dataset, electricity generation shares from Ember and Energy Institute via OWID. Derived two-year extract",
+    "reference": "https://github.com/owid/energy-data",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
+        "sha256": "266f2e2baad7975351bc9bb4aa061d22b1da9fe4c47d51d2ac6071e01e171f76"
+      }
+    ]
+  },
+  "TASK-0091": {
+    "credit": "Nutman et al. (2016), Allwood et al. (2018) and Allwood et al. (2006). Published formation ages and competing interpretations",
+    "reference": "https://doi.org/10.1038/s41586-018-0610-4",
+    "files": []
+  },
+  "TASK-0092": {
+    "credit": "UNESCO Institute for Statistics via Our World in Data. Primary completion rates in percent, three-year extract",
+    "reference": "https://ourworldindata.org/grapher/school-completion",
+    "files": [
+      {
+        "url": "https://ourworldindata.org/grapher/school-completion.csv",
+        "sha256": "dcbc5d9abb5f0fe637c6e9ed62372a02fbf1ba627dd2a4ba3da5bce8ab3f20bc"
+      }
+    ]
+  },
+  "TASK-0093": {
+    "credit": "UN World Population Prospects and historical data via Our World in Data. Period expected ages at death",
+    "reference": "https://ourworldindata.org/grapher/life-expectancy-at-different-ages",
+    "files": [
+      {
+        "url": "https://ourworldindata.org/grapher/life-expectancy-at-different-ages.csv",
+        "sha256": "03205fec5cd517bb87376fa34aa443ba2d272b4a0ccd3dc08bee5dea6eada5c0"
+      }
+    ]
+  },
+  "TASK-0094": {
+    "credit": "Oracc Royal Inscriptions of Assyria Online, RIA 1 corpus, CC0. Short sequences of transliterated word forms",
+    "reference": "https://oracc.museum.upenn.edu/json/",
+    "files": [
+      {
+        "url": "https://oracc.museum.upenn.edu/json/riao-ria1.zip",
+        "sha256": "dc50d55c73574631d4fb1afb2a218d5bde965759f58739487c7ac10a8e6e71e6"
+      }
+    ]
+  }
+}

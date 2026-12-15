@@ -14,6 +14,8 @@ function checkUI() {
   }
   function check(condition, message) { if (!condition) throw new Error(message); }
   const tasks = window.testBoard.tasks;
+  const challengeKeys = window.testBoard.groups.filter(g => g.role === 'challenge').map(g => g.key);
+  const projects = new Set(tasks.filter(t => !challengeKeys.includes(t.group)).map(t => t.group));
   check(get('matches').children.length === tasks.length, 'missing tasks');
   check(window.reads.join(',') === 'data/board.json', 'unexpected network request');
   check(get('fresh').textContent.startsWith('Updated ') && get('notice').hidden, 'snapshot freshness');
@@ -37,7 +39,7 @@ function checkUI() {
   check(document.querySelector('.hero a[href="#example"]'), 'demo unreachable from hero');
   check(get('example').querySelector('a[href="#TASK-0021"]'), 'wrong evidence link');
   check(!get('network').hidden && get('mission-count').hash === '#missions' &&
-    get('mission-count').textContent === '12 missions' && get('cards').children.length === new Set(tasks.map(t => t.group)).size,
+    get('mission-count').textContent === '12 missions' && get('cards').children.length === projects.size,
     'mission count must exclude empty groups');
   check(parseInt(get('question-count').textContent) === tasks.length, 'wrong question count');
   check(get('finding-count').textContent === '2 findings in review', 'missing pending finding');
@@ -64,7 +66,7 @@ function checkUI() {
   get('content').querySelector('.btn').click();
   check(get('addr').value.includes(demoID), 'particle mission opened wrong finding');
   get('modal').close();
-  check(get('cards').children.length === new Set(tasks.map(t => t.group)).size, 'mission count');
+  check(get('cards').children.length === projects.size, 'mission count');
   get('cards').firstChild.click();
   check(get('modal').open && get('content').querySelector('.more').hash === '#mission-memory', 'mission detail');
   get('content').querySelector('.btn').click();
@@ -115,6 +117,12 @@ function checkUI() {
   }
   input('interest-search', 'TASK-0040');
   check(!get('content').querySelector('.topic-row'), 'locked proposal offered');
+  for (const [word, id] of [['energy', 'TASK-0090'], ['life', 'TASK-0085']]) {
+    input('interest-search', word);
+    get('content').querySelector('.topic-row').click();
+    check(target() === id, 'mission outranked by substring ' + word);
+    choose('topics');
+  }
   input('interest-search', 'particles');
   check(get('content').querySelector('.topic-row'), 'missing particle results');
   input('interest-search', 'neutrino');
@@ -173,7 +181,20 @@ function checkUI() {
   check(quests.length === 12 && new Set(quests.map(c => c.dataset.quest)).size === 12, 'mission directory');
   const filter = name => get('atlas-filter').querySelector('[data-view="' + name + '"]').click();
   filter('public');
-  check(quests.filter(c => !c.hidden).length === 2, 'public mission count');
+  check(quests.filter(c => !c.hidden).length === 12, 'public mission count');
+  check(challengeKeys.length === 10, 'missing challenge groups');
+  for (const key of challengeKeys) {
+    const card = quests.find(c => c.dataset.quest === key);
+    const task = tasks.find(t => t.group === key);
+    check(card.textContent.includes('Open challenge'), 'missing challenge ' + key);
+    card.click();
+    check(location.hash === '#challenge-' + key, 'wrong public link');
+    get('modal').querySelector('.btn').click();
+    check(get('addr').value.includes(task.id) && get('addr').value.includes('inputs.json') &&
+      get('addr').value.includes('Ask before claiming'), 'wrong research handoff ' + key);
+    get('close').click();
+    check(get('sky').querySelector('[data-id="' + task.id + '"]'), 'missing point ' + key);
+  }
   get('atlas').querySelector('[data-quest="evidence"]').click();
   check(get('modal').querySelector('.suggested').textContent.includes('Discovery or chance'), 'public project links');
   get('modal').querySelector('.btn').click();
@@ -199,7 +220,6 @@ function checkUI() {
     check(location.hash === '#missions', 'closed mission restored on reload');
   }
   check(prompts.size === 20, 'duplicate plan');
-  filter('all');
   get('atlas').querySelector('[data-quest="climate"]').click();
   get('other-test').click();
   const other = get('plan-addr').value;
@@ -210,6 +230,16 @@ function checkUI() {
   get('adopt-plan').click();
   get('close').click();
   check(get('review-addr').value.includes(demoID), 'private plan changed review');
+  filter('all');
+  get('atlas').querySelector('[data-quest="climate"]').click();
+  get('content').querySelector('.mission-options .outline').click();
+  get('close').click();
+  get('continuous').click();
+  check(get('session-addr').value.includes('--interest climate'), 'session dropped challenge interest');
+  get('close').click();
+  document.querySelector('.hero [data-launch]').click();
+  check(get('addr').value.includes('TASK-0086'), 'adopted public challenge lost');
+  get('close').click();
   const missionCard = key => get('cards').querySelector('[data-mission="' + key + '"]');
   missionCard('memory').click();
   get('adopt').click();
@@ -245,6 +275,10 @@ function checkUI() {
   check(!get('inbox').textContent.includes('·'), 'historical backfill');
   check(get('finding-count').textContent === '2 findings in review', 'personalized queue changed public totals');
   window.testBoard.availability.as_of = new Date(Date.now() - 7 * 3600e3).toISOString();
+  delete window.testBoard.availability.issues['TASK-0085'];
+  window.testBoard.availability.issues['TASK-0087'].leased = true;
+  window.testBoard.task_status['TASK-0088'] = 'accepted';
+  window.testBoard.task_status['TASK-0089'] = 'rejected';
   demo.review_context = { participants: ['another'], challenges: 1, family_gaps: [] };
   demo.outcome = 'rejected';
   demo.status = 'rejected';
@@ -259,7 +293,28 @@ function checkUI() {
     get('inbox').click();
     check(get('content').textContent.includes('challenged') && get('content').textContent.includes('rejected'), 'missed updates');
     check(get('content').querySelectorAll('a.suggested').length === 2, 'duplicate updates');
-    document.title = 'desk checks passed';
+    get('close').click();
+    for (const [mission, state] of [['life', 'Issue pending'], ['intelligence', 'In progress'],
+      ['mind', 'Accepted'], ['math', 'Rejected']]) {
+      const card = get('atlas').querySelector('[data-quest="' + mission + '"]');
+      check(card.textContent.includes(state), 'stale mission status ' + mission);
+      card.click();
+      check(!get('content').querySelector('.btn'), 'unavailable launch ' + mission);
+      get('close').click();
+    }
+    const finding = { ...demo, id: 'FND-0086-test', task: 'TASK-0086', status: 'review',
+      outcome: null, operator: 'test', quorum: { ...demo.quorum, minimum_more: 1 } };
+    window.testBoard.findings.push(finding);
+    window.testBoard.task_status[finding.task] = 'review';
+    document.dispatchEvent(new Event('visibilitychange'));
+    setTimeout(() => {
+      get('atlas').querySelector('[data-quest="climate"]').click();
+      get('content').querySelector('.btn').click();
+      const prompt = get('addr').value;
+      check(prompt.includes(finding.id) && prompt.includes('## Independent check') &&
+        prompt.includes('No claim.'), 'missing independent challenge review');
+      document.title = 'desk checks passed';
+    }, 0);
   }, 0);
 }
 
@@ -283,6 +338,11 @@ try {
     'TASK-0075': { number: 175, submitted: true }
   }};
   for (const id of ['TASK-0077', 'TASK-0076', 'TASK-0075']) delete board.task_status[id];
+  for (const group of board.groups.filter(g => g.role === 'challenge')) {
+    const t = board.tasks.find(t => t.group === group.key);
+    delete board.task_status[t.id];
+    board.availability.issues[t.id] = {number: 500 + Number(t.id.slice(5))};
+  }
   const fixture = JSON.stringify(board).replaceAll('<', '\\u003c');
   const html = fs.readFileSync(path.join(docs, 'index.html'), 'utf8')
     .replace('<head>', () => `<head><script>
@@ -299,7 +359,7 @@ try {
   const file = path.join(dir, 'index.html');
   fs.writeFileSync(file, html);
   const run = spawnSync(chrome, ['--headless', '--window-size=390,720', '--disable-gpu', '--disable-background-networking',
-    '--user-data-dir=' + path.join(dir, 'profile'), '--dump-dom', 'file://' + file + '#' + sample.task],
+    '--user-data-dir=' + path.join(dir, 'profile'), '--virtual-time-budget=1000', '--dump-dom', 'file://' + file + '#' + sample.task],
     { timeout: 30000, encoding: 'utf8', maxBuffer: 5000000 });
   if (run.error?.code === 'ENOENT' && !process.env.CI) {
     console.log('Chrome unavailable. Set CHROME_BIN to run desk tests.');

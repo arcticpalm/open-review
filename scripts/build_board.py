@@ -81,7 +81,10 @@ def task_brief(path):
     body = Path(path).read_text(encoding="utf-8")
     sections = re.split(r"^## (.+?)\s*$", body, flags=re.M)
     info = dict(zip(sections[1::2], sections[2::2]))
-    return {k: info.get(name, "").strip() for k, name in (("scope", "Scope"), ("done", "Done when"))}
+    brief = {k: info.get(name, "").strip() for k, name in (("scope", "Scope"), ("done", "Done when"))}
+    if "Independent check" in info:
+        brief["independent"] = info["Independent check"].strip()
+    return brief
 
 
 def review_context(root, fid, record, weight):
@@ -107,9 +110,14 @@ def review_context(root, fid, record, weight):
 
 def build(root):
     tasks = []
+    missions = {}
     for path in sorted(glob.glob(os.path.join(root, "tasks", "TASK-*.md"))):
         m = front_matter(path)
-        tasks.append({**task_brief(path), "id": m["id"], "lane": m["lane"], "group": group_of(m.get("pin", "")), "title": m["title"],
+        group = group_of(m.get("pin", ""))
+        if m.get("input_sha256") and m.get("mission"):
+            group = m["mission"]
+            missions[group] = dict(key=group, name=m["mission_name"], role="challenge", blurb=m["title"])
+        tasks.append({**task_brief(path), "id": m["id"], "lane": m["lane"], "group": group, "title": m["title"],
                       "ceiling": m.get("weight_ceiling", "minor"), "pin": m.get("pin", ""),
                       "deliverable": m.get("deliverable", ""), "proposed_by": m.get("proposed_by", "")})
 
@@ -179,7 +187,7 @@ def build(root):
 
     return {
         "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "groups": [{k: g[k] for k in ("key", "name", "role", "blurb")} for g in GROUPS],
+        "groups": [{k: g[k] for k in ("key", "name", "role", "blurb")} for g in GROUPS] + list(missions.values()),
         "tasks": tasks,
         "task_status": task_status,
         "totals": totals,

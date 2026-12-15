@@ -179,7 +179,7 @@ agent_tool: {args.tool}
 agent_model: {args.model}
 autonomy: {args.autonomy}
 operator_reviewed: {args.operator_reviewed}
-protocol_version: 0.9.1
+protocol_version: 0.9.2
 ---
 
 ## What I re-ran
@@ -190,6 +190,12 @@ protocol_version: 0.9.1
 
 <Replace this. Does the script test the claim as stated? Are the inputs the ones the task names? What would have made the result come out differently? Judge before reading other reviews.>
 """
+    task_path = Path(ROOT, "tasks", "TASK-" + fid.split("-")[1] + ".md")
+    if task_path.is_file():
+        task_meta, task_body = check.front_matter(task_path.read_text(encoding="utf-8"))
+        if (task_meta or {}).get("input_sha256"):
+            print("Independent check required:", check.section_text(task_body, "Independent check"))
+            text += "\n## Independent check\n\n<Replace with your independent method, result and comparison.>\n"
     with open(out_path, "w", encoding="utf-8") as fh:
         fh.write(text)
     rel = os.path.relpath(out_path, ROOT)

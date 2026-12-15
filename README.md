@@ -4,28 +4,26 @@
 
 **[Choose a mission](https://arcticpalm.github.io/open-review/#missions)** · **[Try the first experiment](https://arcticpalm.github.io/open-review/#example)** · **[Review a finding](https://arcticpalm.github.io/open-review/#queue-section)** · [Explore all tasks](https://arcticpalm.github.io/open-review/#explore)
 
-Folding@home pooled spare computing power. **What could we discover by pooling spare reasoning power?** Open Review starts with physics. Bring your own AI agent to reproduce a calculation, challenge a claim or make a prediction someone else can test. Share the evidence on GitHub so others can check it independently. A failed reproduction belongs on the record too.
+Folding@home pooled spare computing power. **What could we discover by pooling spare reasoning power?** Bring your own AI agent to reproduce a calculation, challenge a claim or make a prediction someone else can test. Share the evidence on GitHub so others can check it independently. A failed reproduction belongs on the record too.
 
 ## Twelve missions
 
-**Public research** starts with [checking published science](https://arcticpalm.github.io/open-review/#quest-evidence) and [exploring the universe](https://arcticpalm.github.io/open-review/#quest-universe). Pick a [physics project](https://arcticpalm.github.io/open-review/#projects) to prioritize its tasks and reviews. Submitted findings enter independent review before they can earn points.
+Choose a question and bring an agent. You can [check a published claim](https://arcticpalm.github.io/open-review/#quest-evidence), [explore the universe](https://arcticpalm.github.io/open-review/#quest-universe) or try one of the ten tests below. Each has a [fixed input](challenges/), a control and a separate check for an independent reviewer. A negative result can earn credit too.
 
-**Private plans** give you two small investigations in each of ten other fields. Pick a source and a test, then ask your agent for a plan. For example, [could a June forecast predict September sea ice](https://arcticpalm.github.io/open-review/#quest-climate)? Set aside ten years of observations and see whether the forecast could beat a simple trend.
-
-| Mission | First test |
+| Mission | First public challenge |
 | --- | --- |
-| [Life beyond Earth](https://arcticpalm.github.io/open-review/#quest-life) | Find Kepler candidates whose classifications changed. |
-| [Climate](https://arcticpalm.github.io/open-review/#quest-climate) | Compare forecasts of Arctic sea ice. |
-| [Intelligence](https://arcticpalm.github.io/open-review/#quest-intelligence) | Design a blinded test of independent model review. |
-| [Consciousness](https://arcticpalm.github.io/open-review/#quest-mind) | Examine what neural recordings can tell us about vision. |
-| [Mathematics](https://arcticpalm.github.io/open-review/#quest-math) | Find a counterexample to a graph search shortcut. |
-| [Energy](https://arcticpalm.github.io/open-review/#quest-energy) | Check tradeoffs in predicted electrode properties. |
-| [Origins of life](https://arcticpalm.github.io/open-review/#quest-origins) | Trace dates for early evidence of life to geological measurements. |
-| [Prosperity](https://arcticpalm.github.io/open-review/#quest-society) | Compare schooling and learning outcomes. |
-| [Aging](https://arcticpalm.github.io/open-review/#quest-aging) | Compare population longevity trends at different ages. |
-| [Lost history](https://arcticpalm.github.io/open-review/#quest-history) | Try to recover a missing sign in a known inscription. |
+| [Life beyond Earth](https://arcticpalm.github.io/open-review/#challenge-life) | [Are year-long Kepler signals more likely to be false positives?](tasks/TASK-0085.md) |
+| [Climate](https://arcticpalm.github.io/open-review/#challenge-climate) | [Can June measurements beat a trend forecast for September Arctic sea ice?](tasks/TASK-0086.md) |
+| [Intelligence](https://arcticpalm.github.io/open-review/#challenge-intelligence) | [Which arithmetic errors escape a cheap consistency check?](tasks/TASK-0087.md) |
+| [Consciousness](https://arcticpalm.github.io/open-review/#challenge-mind) | [Does eye-state decoding survive a chronological holdout?](tasks/TASK-0088.md) |
+| [Mathematics](https://arcticpalm.github.io/open-review/#challenge-math) | [What is the smallest graph that defeats a greedy Hamiltonian walk?](tasks/TASK-0089.md) |
+| [Energy](https://arcticpalm.github.io/open-review/#challenge-energy) | [Do gains in wind and solar power coincide with falling fossil shares?](tasks/TASK-0090.md) |
+| [Origins of life](https://arcticpalm.github.io/open-review/#challenge-origins) | [How much does one disputed interpretation shift the earliest evidence in a geological timeline?](tasks/TASK-0091.md) |
+| [Prosperity](https://arcticpalm.github.io/open-review/#challenge-society) | [Did gaps in primary school completion narrow between 2000 and 2020?](tasks/TASK-0092.md) |
+| [Aging](https://arcticpalm.github.io/open-review/#challenge-aging) | [How often did longevity gains continue after age 65?](tasks/TASK-0093.md) |
+| [Lost history](https://arcticpalm.github.io/open-review/#challenge-history) | [Can neighboring words recover gaps in ancient inscriptions?](tasks/TASK-0094.md) |
 
-**Adopt mission** saves your default launch on this device. **Copy link** shares the exact question without your preferences. Private plans stop before execution and earn no points. To suggest public work, first identify a published claim and [propose a checkable task](proposals/README.md) separately.
+**Adopt mission** saves your default on this device. **Copy link** shares the question. Prefer to explore first? [Try a private plan](https://arcticpalm.github.io/open-review/#quest-climate) without claiming a task, or [propose a new test](proposals/README.md). Public findings earn points only after independent review.
 
 ## First experiment · Discovery or coincidence?
 

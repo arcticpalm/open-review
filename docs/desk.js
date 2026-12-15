@@ -3,6 +3,7 @@ function createDesk({ missions, el, select, points, lanes, repo }) {
   const $ = id => document.getElementById(id);
   const base = 'https://github.com/' + repo + '/blob/main/';
   const names = { open: 'Open', review: 'In review', working: 'In progress', accepted: 'Accepted', rejected: 'Rejected' };
+  const stateName = t => t.pendingIssue ? 'Issue pending' : t.closed && t.state === 'open' ? 'Closed' : names[t.state];
   const saved = new Set();
   const key = 'open-review-saved';
   try { JSON.parse(localStorage.getItem(key) || '[]').forEach(id => saved.add(id)); } catch {}
@@ -60,9 +61,10 @@ function createDesk({ missions, el, select, points, lanes, repo }) {
       return;
     }
     const pin = t.pin || '';
-    panel.append(el('small', { text: [t.id, t.groupName, lanes[t.lane], names[t.state]].join(' · ') }),
+    panel.append(el('small', { text: [t.id, t.groupName, lanes[t.lane], stateName(t)].join(' · ') }),
       el('h3', { text: t.title }), para(t.scope), el('h4', { text: 'What counts' }), para(t.done),
       para('Submit ' + t.deliverable + ' · Up to ' + points[t.ceiling] + ' points'));
+    if (t.challenge && t.independent) panel.append(el('h4', { text: 'Independent check' }), para(t.independent));
     const toggle = button(saved.has(t.id) ? 'Remove from saved' : 'Save task', () => {
       if (saved.has(t.id)) saved.delete(t.id); else saved.add(t.id);
       try { localStorage.setItem(key, JSON.stringify([...saved])); } catch {}
@@ -70,10 +72,12 @@ function createDesk({ missions, el, select, points, lanes, repo }) {
     });
     const taskURL = base + 'tasks/' + t.id + '.md';
     const tools = [el('a', { class: 'btn', href: taskURL, text: 'Task and sources' })];
+    if (t.challenge) tools.push(link('Fixed input', base + 'challenges/' + t.id + '.json'));
     if (t.url !== taskURL) tools.push(link('GitHub issue', t.url));
     tools.push(toggle, copy('Copy link', location.href.split('#')[0] + '#' + t.id));
     panel.append(actions(tools));
     if (missions.available(t)) panel.append(button('Launch on this task', () => missions.launch(t.id), 'btn'));
+    else if (t.pendingIssue) panel.append(para('Waiting for the task issue. Check back before claiming.'));
     else if (t.state === 'open' && t.closed) panel.append(para('The issue is closed. Check GitHub before claiming.'));
     else if (t.state === 'open') panel.append(para('The proposal unlocks once all four supporting tasks are accepted.'));
     t.results.forEach(f => panel.append(finding(f)));
@@ -100,7 +104,7 @@ function createDesk({ missions, el, select, points, lanes, repo }) {
     const tokens = $('search').value.toLowerCase().trim().split(/\s+/);
     const state = $('status').value, lane = $('lane').value;
     const shown = records.filter(t => (!$('mission').value || $('mission').value === t.group) && (!lane || t.lane === lane) &&
-      (!state || (state === 'saved' ? saved.has(t.id) : state === t.state)) && tokens.every(w => /^(ledger|pin)-/.test(w) ? (t.pin || '').toLowerCase() === w : t.search.includes(w)));
+      (!state || (state === 'saved' ? saved.has(t.id) : state === t.state && (state !== 'open' || (!t.pendingIssue && !t.closed)))) && tokens.every(w => /^(ledger|pin)-/.test(w) ? (t.pin || '').toLowerCase() === w : t.search.includes(w)));
     if (!shown.some(t => t.id === active)) active = shown[0]?.id || '';
     $('count').textContent = shown.length + ' of ' + records.length + ' tasks';
     $('matches').replaceChildren(...shown.map(t => {
@@ -112,7 +116,7 @@ function createDesk({ missions, el, select, points, lanes, repo }) {
         show(t);
         if (window.matchMedia('(max-width:700px)').matches) $('brief').focus();
       }, 'match');
-      item.prepend(el('small', { text: [t.id, names[t.state], lanes[t.lane], saved.has(t.id) ? 'Saved' : ''].filter(Boolean).join(' · ') }));
+      item.prepend(el('small', { text: [t.id, stateName(t), lanes[t.lane], saved.has(t.id) ? 'Saved' : ''].filter(Boolean).join(' · ') }));
       item.setAttribute('aria-pressed', String(t.id === active));
       return item;
     }));

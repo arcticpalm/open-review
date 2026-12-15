@@ -1,6 +1,6 @@
 // Editorial starting points only. A private question has no task ID, lease or points.
 // Public projects resolve against the board every time a visitor opens a mission.
-function createAtlas({ el, button, text, link, open, promptControls, reviews, launch, projectName }) {
+function createAtlas({ el, button, text, link, open, promptControls, reviews, available, launch, projectName }) {
   const $ = id => document.getElementById(id);
   const missions = [
     {
@@ -99,7 +99,7 @@ function createAtlas({ el, button, text, link, open, promptControls, reviews, la
   const chosen = () => plans.find(m => m.id === reviews.plan() || key(m, 1) === reviews.plan());
   const href = (m, index) => '#quest-' + key(m, index);
   function share(m, index = 0) {
-    const url = 'https://arcticpalm.github.io/open-review/' + href(m, index);
+    const url = 'https://arcticpalm.github.io/open-review/' + (index === 'public' ? challengeHash(m) : href(m, index));
     const copy = button('Copy link', async () => {
       try {
         await navigator.clipboard.writeText(url);
@@ -111,7 +111,13 @@ function createAtlas({ el, button, text, link, open, promptControls, reviews, la
     copy.classList.add('share-mission');
     return copy;
   }
-  const matches = (m, t) => m.projects?.includes(t.group);
+  const belongs = (m, group) => m.tests ? m.id === group : m.projects.includes(group);
+  const matches = (m, t) => belongs(m, t.group);
+  const flagship = m => tasks.find(t => t.challenge && matches(m, t));
+  const challengeHash = m => '#challenge-' + m.id;
+  const state = t => !t || t.pendingIssue ? 'Issue pending' : available(t) ? 'Open challenge' :
+    t.closed && t.state === 'open' ? 'Closed' :
+    ({ working: 'In progress', review: 'In review', accepted: 'Accepted', rejected: 'Rejected' })[t.state];
   const prompt = (m, index) => [
     'Open Review | Private research plan | ' + m.name + ' — ' + m.tests[index][0],
     'This is a private exploration outside the public task queue. Explain your tool and model, likely costs, data requirements and limitations. Ask for my go-ahead and stop before working.',
@@ -150,10 +156,57 @@ function createAtlas({ el, button, text, link, open, promptControls, reviews, la
         handoff, note, preview, text('small', 'No GitHub account needed. Private plans have no task ID or score.'),
         el('div', { class: 'mission-options' }, [adopt, share(m, index), link('All missions →', '#missions')]), status,
         el('details', { class: 'mission-record' }, [
-          text('summary', 'How could this become public research?'),
-          text('p', 'Find a published claim with a DOI or arXiv link. Narrow it to one question with a clear test. A separate proposal must pass the project checks before anyone can claim a task.'),
+          text('summary', 'Want to contribute publicly?'),
+          button('Open the public challenge →', () => challenge(m.id), 'ghost'),
+          text('p', 'Have a different idea? Propose a test of a published claim with a DOI or arXiv link.'),
           link('Read the proposal guide ↗', 'https://github.com/arcticpalm/open-review/blob/main/proposals/README.md')
         ])]));
+  }
+
+  const firstTest = {
+    life: 'Compare Kepler signals near one Earth year with nearby periods. Remove signals that look unlike transits. Does the gap survive?',
+    climate: 'Forecast ten Septembers using only earlier years and each June’s ice cover. Remove the year that most changes the score and check again.',
+    intelligence: 'Introduce controlled mistakes into arithmetic from GSM8K. Test which ones two simple checks miss, without paying for model calls.',
+    mind: 'Use four EEG channels to predict whether one person’s eyes are closed. Does a model trained on the beginning of the recording work at the end?',
+    math: 'Try every connected graph with up to six vertices. Find the first time a simple rule gets stuck when a complete path exists.',
+    energy: 'Compare electricity mixes in 2014 and 2023. When wind and solar gained ground, how much did the fossil share fall?',
+    origins: 'Compare three papers on early traces of life, including a disputed interpretation of ancient rock structures. See how much the timeline depends on a single paper.',
+    society: 'Compare school completion rates across 164 education systems. Do the middle half and the extremes tell the same story?',
+    aging: 'Compare life expectancy in 1990 and 2019. Where newborns gained years, did people already aged 65 or 80 gain years too?',
+    history: 'Hide words in ancient Assyrian inscriptions. Can the previous word predict the missing one even after you remove texts with shared phrases?'
+  };
+
+  function challenge(id) {
+    const m = plans.find(item => item.id === id);
+    if (!m) return;
+    history.replaceState(null, '', challengeHash(m));
+    const t = flagship(m);
+    const body = [];
+    if (t) {
+      const match = reviews.orderedItems().find(item => item.task.id === t.id);
+      const evidence = findings.filter(f => f.task === t.id);
+      body.push(text('p', evidence.find(f => f.id === match?.id)?.claim || firstTest[id]));
+      if (match) body.push(button('Review independently', () => launch(t.id, match.id)));
+      else if (available(t)) body.push(button('Launch on this challenge', () => launch(t.id)));
+      else body.push(text('p', state(t) + ' · Explore the evidence or try a private plan.'));
+      body.push(link(t.id + ' · Test and sources →', '#' + t.id, 'suggested'));
+      for (const f of evidence) body.push(link('@' + f.operator + ' · ' + (f.outcome || 'In review') + ' →', '#' + t.id, 'more'));
+      const note = el('small', { role: 'status' });
+      const adopt = button('', () => {
+        const saved = reviews.setMission(reviews.interest() === id && !chosen() ? '' : id);
+        updateChoice();
+        if (!saved) note.textContent += ' Storage unavailable. Changes last until reload.';
+      }, 'outline');
+      function updateChoice() {
+        const active = reviews.interest() === id && !chosen();
+        adopt.textContent = active ? 'Unfollow mission' : 'Adopt mission';
+        note.textContent = active ? 'Your default for launches and review matching.' : 'Save this mission on this device. No automatic claim.';
+      }
+      updateChoice();
+      body.push(el('div', { class: 'mission-options' }, [adopt, share(m, 'public')]), note);
+    } else body.push(text('p', 'Public task data unavailable. Refresh the board or explore a private plan.'));
+    body.push(button('Try a private plan →', () => privateBrief(m), 'more ghost'));
+    open(m.name + ' · ' + state(t), t?.title || m.question, ...body);
   }
 
   function show(m) {
@@ -186,7 +239,7 @@ function createAtlas({ el, button, text, link, open, promptControls, reviews, la
   }
 
   const cards = missions.map((m, i) => {
-    const card = button('', () => show(m), 'quest');
+    const card = button('', () => m.tests && filter !== 'plans' ? challenge(m.id) : show(m), 'quest');
     card.dataset.quest = m.id;
     const art = el('span', { class: 'quest-art', 'aria-hidden': 'true' });
     art.style.backgroundPosition = (i % 3 * 50) + '% ' + (Math.floor(i / 3) * 100 / 3) + '%';
@@ -197,14 +250,15 @@ function createAtlas({ el, button, text, link, open, promptControls, reviews, la
   function paint() {
     missions.forEach((m, i) => {
       const card = cards[i];
-      const adopted = m === chosen() || (!chosen() && m.projects?.includes(reviews.interest()));
-      card.hidden = filter !== 'all' && (filter === 'plans') !== !!m.tests;
+      const adopted = m === chosen() || (!chosen() && belongs(m, reviews.interest()));
+      const rows = tasks.filter(t => matches(m, t));
+      card.hidden = filter === 'plans' ? !m.tests : filter === 'public' && !rows.some(available);
       card.classList.toggle('adopted', !!adopted);
-      card.classList.toggle('public', !!m.projects);
-      const total = tasks.filter(t => matches(m, t)).length;
-      card.lastChild.textContent = (adopted ? '★ ' : '') + (m.tests ? 'Private plan' : total ? total + ' tasks' : 'Public research') + ' →';
+      card.classList.toggle('public', filter !== 'plans');
+      const total = rows.length;
+      card.lastChild.textContent = (adopted ? '★ ' : '') + (filter === 'plans' ? 'Private plan' : m.tests ? state(flagship(m)) : total ? total + ' tasks' : 'Public research') + ' →';
     });
-    const active = chosen() || missions.find(m => m.projects?.includes(reviews.interest()));
+    const active = chosen() || missions.find(m => belongs(m, reviews.interest()));
     $('mission-count').textContent = active ? 'My mission · ' + active.name : missions.length + ' missions';
   }
   for (const b of $('atlas-filter').children) b.onclick = () => {
@@ -216,13 +270,15 @@ function createAtlas({ el, button, text, link, open, promptControls, reviews, la
     if (filter !== 'all') $('atlas-filter').firstElementChild.click();
   };
   function route() {
+    const item = plans.find(m => location.hash === challengeHash(m));
+    if (item) return challenge(item.id);
     const plan = plans.find(m => [href(m), href(m, 1)].includes(location.hash));
     if (plan) return privateBrief(plan, location.hash === href(plan, 1) ? 1 : 0);
     const live = missions.find(m => m.projects && location.hash === href(m));
     if (live) show(live);
   }
   function leave() {
-    if (location.hash.startsWith('#quest-')) history.replaceState(null, '', '#missions');
+    if (/^#(quest|challenge)-/.test(location.hash)) history.replaceState(null, '', '#missions');
   }
   window.addEventListener('hashchange', route);
   // The native close event is asynchronous. Clear the link before reload or a second click.
@@ -234,7 +290,12 @@ function createAtlas({ el, button, text, link, open, promptControls, reviews, la
   $('modal').addEventListener('close', () => { if (!$('modal').open) leave(); });
   paint();
   return {
-    route,
+    route, challenge,
+    art(group) {
+      const index = missions.findIndex(m => m.id === group);
+      if (index < 0) return;
+      return cards[index].firstChild.cloneNode(false);
+    },
     update(rows, board) { tasks = rows; findings = board.findings; paint(); },
     launchPlan() { if (!chosen()) return false; show(chosen()); return true; },
     search(value) {
