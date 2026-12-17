@@ -12,6 +12,8 @@ Folding@home pooled spare computing power. **What could we discover by pooling s
 
 Explore [48 recent human and AI discoveries](https://arcticpalm.github.io/open-review/catalogue/#view=discoveries&period=2025%E2%80%9326) across 24 disciplines. Including earlier studies, the catalogue ranks [72 applications](https://arcticpalm.github.io/open-review/catalogue/#view=applications) and proposes [24 connections across fields](https://arcticpalm.github.io/open-review/catalogue/#view=connections). Follow the sources and see what could rule each idea out.
 
+The [research monitor](monitor/README.md) checks 24 fields for new papers and follows up on existing applications. Agents look for field results, deployment costs and setbacks. A source check and maintainer review come before any public update.
+
 Rankings combine potential impact, evidence, readiness, economics, scalability and time to use. Missing data widens the score range. The estimates are provisional and every proposed connection remains untested here.
 
 The [homepage](https://arcticpalm.github.io/open-review/) starts with a field trial. [MIT’s water panel](https://news.mit.edu/2025/window-sized-device-taps-air-safe-drinking-water-0611) collected less than a cup a day in Death Valley. Would several panels compete for moisture? Open a private agent draft to compare the evidence and design a test. No account is needed to start.

@@ -1,0 +1,98 @@
+{
+  "Mathematics": {
+    "topics": ["combinatorial geometry", "numerical optimization", "graph algorithms", "proof complexity"],
+    "watch": {"road-travel-times":"shortest path algorithm", "geometry-test-cases":"unit distances geometry", "mri":"compressed sensing MRI", "radio":"radio interferometry imaging"}
+  },
+  "Physics": {
+    "topics": ["precision spectroscopy", "superconductivity", "gravitational waves", "quantum sensing"],
+    "watch": {"optical-standard":"optical atomic clock", "clean-strain":"gravitational wave noise", "corridor":"muon tomography", "volcano":"volcano muography", "waves":"pulsar timing array"}
+  },
+  "Chemistry": {
+    "topics": ["catalyst discovery", "polymer recycling", "electrochemical conversion", "solvent recovery"],
+    "watch": {"reuse-pet":"polyester recycling separation", "reuse-experiments":"reaction optimization transfer learning"}
+  },
+  "Biotechnology": {
+    "topics": ["biodegradable packaging", "microscopy image analysis", "biomaterial durability", "cellulose composites"],
+    "watch": {"fungal-indicator":"mycelium film packaging", "virtual-labels":"virtual staining microscopy"}
+  },
+  "Medicine": {
+    "topics": ["randomized clinical trial", "screening outcomes", "diagnostic accuracy", "clinical trial outcomes"],
+    "watch": {"read-scans":"mammography screening artificial intelligence", "stroke-prevention":"salt substitute stroke"}
+  },
+  "Neuroscience": {
+    "topics": ["speech decoding", "sleep memory", "cognitive rehabilitation", "brain computer interface"],
+    "watch": {"restore-speech":"speech neuroprosthesis", "word-pairs":"targeted memory reactivation"}
+  },
+  "Materials science": {
+    "topics": ["alloy fatigue", "radiative cooling", "recyclable composites", "low carbon concrete"],
+    "watch": {"print-transparent":"transparent polymer coating", "tough-alloy":"high entropy alloy fatigue", "panels":"radiative cooling building", "dew":"radiative dew collection", "blocks":"carbon dioxide concrete curing"}
+  },
+  "Nanotechnology": {
+    "topics": ["nanophotonic devices", "nanoscale transistor", "nanostructured coatings", "graphene electronics"],
+    "watch": {"shrink-switches":"graphene transistor", "selective-roofs":"radiative cooling coating"}
+  },
+  "Manufacturing": {
+    "topics": ["additive manufacturing", "industrial inspection", "digital manufacturing", "precision machining"],
+    "watch": {"print-linear-motor":"additive manufacturing motor", "print-metal":"nickel alloy additive manufacturing"}
+  },
+  "Energy": {
+    "topics": ["photovoltaic efficiency", "offshore wind", "geothermal power", "renewable electricity"],
+    "watch": {"silicon-yield":"silicon solar cell efficiency", "flag-turbines":"wind turbine fault detection", "roofs":"tandem solar module stability", "cars":"vehicle integrated photovoltaics", "turbines":"wind turbine blade riblets", "reports":"home energy reports"}
+  },
+  "Nuclear science": {
+    "topics": ["fusion plasma", "tokamak materials", "nuclear medicine imaging", "plasma confinement"],
+    "watch": {"long-pulse":"long pulse tokamak", "plasma-stop":"tokamak disruption prediction"}
+  },
+  "Energy storage": {
+    "topics": ["battery degradation", "grid storage", "solid state battery", "thermal energy storage"],
+    "watch": {"grid-flow":"flow battery efficiency", "longer-lithium":"lithium metal electrolyte cycling", "vehicles":"sodium ion battery vehicle"}
+  },
+  "Computing": {
+    "topics": ["data center efficiency", "optical computing", "parallel algorithms", "processor memory architecture"],
+    "watch": {"optical-inference":"photonic neural network", "cluster-capacity":"data center scheduling", "latin":"ancient inscriptions restoration"}
+  },
+  "Artificial intelligence": {
+    "topics": ["automated scientific discovery", "machine learning generalization", "reasoning models", "artificial intelligence evaluation"],
+    "watch": {"reasoning-training":"reasoning reinforcement learning", "agent-tool-design":"coding agent benchmark"}
+  },
+  "Robotics": {
+    "topics": ["robot manipulation", "autonomous navigation", "robot locomotion", "soft robotics"],
+    "watch": {"passive-sample-carrier":"pneumatic soft robot", "robot-training-partner":"table tennis robot"}
+  },
+  "Quantum technologies": {
+    "topics": ["quantum error correction", "quantum sensing", "quantum interconnect", "quantum processor"],
+    "watch": {"modular-quantum-processors":"distributed quantum computing", "continuous-processor-tuning":"qubit calibration"}
+  },
+  "Photonics": {
+    "topics": ["integrated photonics", "optical spectrometer", "laser spectroscopy", "optical imaging"],
+    "watch": {"chip-spectrum":"integrated spectrometer", "snapshot-spectrum":"computational spectrometer"}
+  },
+  "Telecommunications": {
+    "topics": ["optical transmission", "wireless networks", "satellite communications", "fiber optic sensing"],
+    "watch": {"long-haul-fiber":"multicore fiber transmission", "adaptive-wireless":"wireless channel estimation", "whales":"distributed acoustic sensing whales"}
+  },
+  "Propulsion": {
+    "topics": ["electric propulsion", "propeller noise", "aircraft engine efficiency", "marine propulsion"],
+    "watch": {"mars-tug":"electric thruster lifetime", "blade-noise":"propeller aerodynamic noise"}
+  },
+  "Aerospace": {
+    "topics": ["spacecraft navigation", "aircraft drag", "planetary exploration", "satellite observation"],
+    "watch": {"sonic-thump":"sonic boom noise", "rover-planning":"planetary rover navigation", "aircraft":"aircraft riblet drag", "navigate":"pulsar navigation"}
+  },
+  "Transportation": {
+    "topics": ["traffic congestion", "public transport", "railway efficiency", "urban mobility"],
+    "watch": {"city-tolls":"congestion pricing traffic", "traffic-signals":"traffic signal optimization"}
+  },
+  "Agriculture": {
+    "topics": ["crop yield", "precision agriculture", "irrigation efficiency", "soil conservation"],
+    "watch": {"corn-tillage":"tillage maize yield", "weeding-vision":"weed detection crop", "soil":"soil moisture fiber optic"}
+  },
+  "Climate": {
+    "topics": ["climate attribution", "urban heat", "sea level rise", "climate projections"],
+    "watch": {"cloud-effects":"shipping emissions clouds", "heat-planning":"climate downscaling extreme heat", "walk":"reflective pavement cooling", "shade":"tree canopy urban heat", "drought":"satellite drought monitoring"}
+  },
+  "Water": {
+    "topics": ["atmospheric water harvesting", "water desalination", "flood forecasting", "water treatment"],
+    "watch": {"off-grid-water":"atmospheric water harvesting hydrogel", "leak-triage":"water leak detection", "aquifers":"GRACE groundwater", "floods":"river flood forecasting", "showers":"water conservation feedback"}
+  }
+}

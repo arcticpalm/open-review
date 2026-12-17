@@ -51,6 +51,10 @@ Use **Follow** or **Record evidence** to keep an application in My research. Pri
 
 To suggest a public update, review and copy a note into a GitHub issue. A maintainer checks the linked source, date, scope, baseline and limits before adding a history entry by pull request. Include failed tests and contradictory evidence. Preserve prior entries when reporting a later change. For each application, keep `history` in ascending order with `date` (YYYY, YYYY-MM or YYYY-MM-DD), `type`, `title`, `change` and `source`. Use `study` or `use` for an existing citation, otherwise supply a title and HTTPS URL. A proposed connection stays outside the log until a documented test warrants a dedicated evidence record. Changing a rating alone never creates a milestone.
 
+## Research monitoring
+
+The [daily research watch](monitor/README.md) collects leads separately from the progress log. Agents compare primary sources with the original baseline. A development on the same project, a comparison with another system and a clarification of an old result carry different meanings. Preserve those distinctions in review. A successful scan only confirms retrieval.
+
 ## Maintenance
 
 Edit [records.json](docs/catalogue/records.json) in a maintainer change. Keep discovery and application IDs stable for shared links. Update the edition date when the evidence changes. Preserve the earlier record in git and explain the reason for any changed claim in the review. Sources use a short title and a direct HTTPS link. A documented use has a source. A proposed use has two existing application IDs in `via` and a `prior` reference with context. The barriers use a shared `kind` for comparison across domains. Check any new terms against the existing list.

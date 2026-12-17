@@ -1,0 +1,49 @@
+name: Research scan
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: research-scan
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && github.repository == 'arcticpalm/open-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore the last completed scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list --workflow research.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -n "$id" ]]; then
+            gh run download "$id" --name research-scan --dir "$RUNNER_TEMP/previous" ||
+              echo "::warning::Previous scan unavailable. Rebuilding the index without earlier DOI dates."
+          fi
+      - name: Search for new studies and application evidence
+        shell: bash
+        run: |
+          args=()
+          if [[ -s "$RUNNER_TEMP/previous/scan.json" ]]; then
+            args+=(--previous "$RUNNER_TEMP/previous/scan.json")
+          fi
+          python3 scripts/monitor.py "${args[@]}" --out "$RUNNER_TEMP/scan.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-scan
+          path: ${{ runner.temp }}/scan.json
+          retention-days: 30
+          if-no-files-found: error
