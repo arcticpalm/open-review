@@ -3,22 +3,45 @@
 ## Product plan
 
 1. **Trace a result into practice.** The first edition gives each discovery a dated source, multiple possible uses where evidence permits, a limiting condition for each use and a test that could change a decision. Readers can also start from a barrier or application. Seven existing missions link to related applications.
-2. **Test the connections.** Start with four proposals linking research across fields. Ask an agent to find prior work, counterexamples and practical alternatives. A useful outcome could be a failed test, a narrower claim or evidence that someone has already solved the problem. Keep the evidence trail in every case.
+2. **Test the connections.** Explore the 24 proposals linking research across fields. Ask an agent to find prior work, counterexamples and practical alternatives. A useful outcome could be a failed test, a narrower claim or evidence that someone has already solved the problem. Keep the evidence trail in every case.
 3. **Track decisions over time.** After independent checks, link specific claims to public tasks, findings and decisions. Record the dated change, what evidence prompted it and what is still unknown. Track whether the next test happened and whether the constraint changed. This follow-up is planned. There is no background research, automatic acceptance or automatic import of drafts.
 
-## Scope of the first edition
+## Coverage on 17 December 2026
 
-On 17 December 2026 three Codex research agents investigated materials and energy, physical observations, and mathematical and computational methods. The coordinating Codex agent researched ecology, urban climate and economics, checked related work and proposed four links across fields. These GPT-6 agents shared one operator. Their summaries do not count as independent reviews. The first edition is a selection of 15 published results across 13 disciplines, 24 documented uses and four proposed tests joining pairs of applications. It does not estimate the prevalence of any barrier.
+The first edition included 15 studies, 24 applications and four proposals. The expansion adds 48 studies published or reported during 2025–26 across 24 disciplines, 48 applications and 20 proposals. Including the earlier records, there are 63 studies across 31 disciplines. This is a curated sample. No automated feeds or recurring agents run.
+
+Three Codex research agents and a coordinating Codex agent (GPT-6) researched and summarized the studies. All shared one operator. The ratings and connections await independent review. None awards operator points.
+
+Each of the 24 fields includes one human-led and one AI-assisted or AI-generated result. Human-led describes the reported central contribution. It cannot exclude unreported AI use. An AI-assisted record identifies the role a model played, including analysis, optimization and experimental design. AI-generated means the model proposed the result itself. Read the credit line for human supervision and validation. AI is also a research discipline. A human-developed AI training method can therefore be human-led.
 
 Each record highlights a result from one publication. Its year is the publication or preprint year, with no priority claim. An application can predate that study. A connection describes a shared mechanism or question, without asserting that one paper inspired another. Operator accounts of deployment indicate use only. Never infer comparative performance from adoption alone.
 
 ## Research workflow
 
 - Start with a specific result, its conditions and a primary source. Check the original paper or authoritative record. Retain units, comparison group and limitations. Distinguish a simulation, measurement and proof.
-- Look for actual applications, including outside the original discipline. Trace a separate application source. Describe deployment as **In use**, a real-world trial as **Field** or a controlled demonstration as **Lab**. The stage describes the cited example, independent of the wider technology.
+- Look for actual applications, including outside the original discipline. Trace an application source. When the original study supplies both, mark the use with `direct: true` and cite it once. This is still one source. Use **Theory** for mathematical or simulated examples. Describe deployment as **In use**, a real-world trial as **Field** or a controlled demonstration as **Lab**. The stage describes the cited example, independent of the wider technology.
 - A **Proposed** entry is an open question. Link to two documented applications in different disciplines and the closest prior work. Describe exactly what remains to be tested. Prior art can cover part or all of the idea.
 - Specify one barrier and why it matters, a credible baseline and an observation that would change the decision. Suggested tests have not been run here. Mark uncertain estimates explicitly. Keep observations and inferences separate.
 - The site prepares a private, source-linked brief. The operator chooses whether to send it and approves the research plan. To contribute publicly, follow [the protocol](protocol.txt) and the [proposal process](proposals/README.md) for a bounded test. Never convert an agent brief directly into an accepted finding.
+
+## Ranking applications
+
+The 72 applications have six ordered ratings. Use this rubric for a first assessment and include a short explanation tied to the cited outcome. Intermediate scores reflect intermediate judgments. An untested link between two applications is always **Proposed** and stays outside the rankings.
+
+| Criterion | Weight | 1 | 3 | 5 |
+|---|---:|---|---|---|
+| Potential impact | 25% | Small incremental improvement | Meaningful benefit in a defined setting | Large benefit to a broad population |
+| Evidence | 20% | Inferred use | Measured demonstration | Independent replication across settings |
+| Readiness | 20% | Theory | Field | In use at scale |
+| Economics | 15% | Clear cost disadvantage | Plausible under stated conditions | Repeatedly demonstrated savings |
+| Scalability | 10% | Bespoke installation | Repeatable with local work | Broad rollout through existing channels |
+| Time to use | 10% | Several major hurdles | Needs validation or integration | Available now |
+
+Readiness 2 means lab and 4 means limited deployment. Time describes remaining work for the specific use. A short demonstration alone cannot establish deployment. An economics rating requires a supporting cost reference. Free access does not establish total operating cost.
+
+The score sums weight × rating / 5 across all six inputs, using weights in percentage points. Each missing input is null and spans its full range from 1 to 5. A missing economics rating, for example, contributes 3–15 points. Sort by the lower endpoint to prioritize documented benefits. This deliberately favours applications with fewer unknowns. Ranges show missing data only. They cannot quantify uncertainty in judgments, scientific significance, or returns on investment. In a single-criterion ranking, ties share rank, ordered by overall lower endpoint, and unknowns follow rated entries. Ranks are relative to the filtered list.
+
+Use **Costs** to ask for comparative evidence. Use **Solve** on a connection to challenge its mechanism. Link each side to a real application from a different discipline. Include the closest prior study, remaining uncertainty, baseline and a result that would rule out the connection. No test is assumed to have passed.
 
 ## Maintenance
 

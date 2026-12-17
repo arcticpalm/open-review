@@ -41,10 +41,15 @@ class CatalogueTests(unittest.TestCase):
                     source(a['prior'])
                     self.assertTrue(a['prior']['context'])
                 else:
-                    self.assertIn(a['stage'], ('Lab','Field','In use'))
+                    self.assertIn(a['stage'], ('Theory','Lab','Field','In use'))
                     self.assertNotIn('via', a)
                     source(a['source'])
-                    self.assertNotEqual(a['source']['url'], d['source']['url'])
+                    if 'cost' in a:
+                        source(a['cost'])
+                        self.assertTrue(a['cost']['context'].strip())
+                    if a['ratings'][3] is not None:
+                        self.assertIn('cost', a)
+                    self.assertEqual(a.get('direct', False), a['source']['url'] == d['source']['url'])
         for d,a in uses.values():
             if 'via' in a:
                 parents = [uses[k] for k in a['via']]
@@ -60,6 +65,33 @@ class CatalogueTests(unittest.TestCase):
                 self.assertIn(params['open'][0], papers)
                 if 'use' in params:
                     self.assertEqual(uses[params['use'][0]][0]['id'], params['open'][0])
+
+    def test_research_coverage_and_scores(self):
+        disciplines = set("""Mathematics|Physics|Chemistry|Biotechnology|Medicine|Neuroscience|Materials science|Nanotechnology|Manufacturing|Energy|Nuclear science|Energy storage|Computing|Artificial intelligence|Robotics|Quantum technologies|Photonics|Telecommunications|Propulsion|Aerospace|Transportation|Agriculture|Climate|Water""".split('|'))
+        roles = {'Human': set(), 'AI': set()}
+        fields, linked = {}, set()
+        for d in DATA['discoveries']:
+            self.assertIn(d['origin'], ('Human','AI-assisted','AI-generated'))
+            self.assertTrue(d['credit'].strip())
+            if d['year'] >= 2025:
+                roles[d['origin'].split('-')[0]].add(d['field'])
+            for a in d['applications']:
+                fields[a['id']] = d['field']
+                if 'via' in a:
+                    linked.update(a['via'])
+                    self.assertNotIn('ratings', a)
+                    self.assertEqual(a['stage'], 'Proposed')
+                    continue
+                self.assertEqual(len(a['ratings']), 6)
+                self.assertTrue(a['rationale'].strip())
+                for v in a['ratings']:
+                    self.assertTrue(v is None or type(v) is int and 1 <= v <= 5)
+                self.assertIn(a['ratings'][2], {
+                    'Theory': [1], 'Lab': [2], 'Field': [3], 'In use': [4,5]
+                }[a['stage']])
+        for group in roles.values():
+            self.assertLessEqual(disciplines, group)
+        self.assertLessEqual(disciplines, {fields[x] for x in linked})
 
     def test_stale_or_missing_deploy(self):
         home = (DOCS/'index.html').read_text()

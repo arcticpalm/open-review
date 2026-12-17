@@ -2,6 +2,2339 @@
   "asOf": "2026-12-17",
   "discoveries": [
     {
+      "id": "lithium-thruster",
+      "field": "Propulsion",
+      "title": "An electric thruster reached 120 kilowatts",
+      "year": 2026,
+      "result": "The prototype took up to 120 kW of electrical input in a ground test.",
+      "source": {
+        "title": "Lithium electric thruster test · NASA JPL (2026)",
+        "url": "https://www.jpl.nasa.gov/news/nasa-fires-up-powerful-lithium-fed-thruster-for-trips-to-mars/"
+      },
+      "origin": "Human",
+      "credit": "NASA JPL engineers fired a lithium vapor thruster in a vacuum chamber.",
+      "applications": [
+        {
+          "title": "Power long missions to Mars",
+          "area": "Transport",
+          "stage": "Lab",
+          "evidence": "The test demonstrated high power in one thruster, while NASA estimates a crewed Mars mission could need several engines running for over 23,000 hours.",
+          "barrier": "Heat damage",
+          "constraint": "The initial firing leaves open how quickly the hottest parts wear out in sustained operation.",
+          "test": "Compare wear over successive endurance runs and reject the design if component life falls short of the mission requirement.",
+          "source": {
+            "title": "Lithium electric thruster test · NASA JPL (2026)",
+            "url": "https://www.jpl.nasa.gov/news/nasa-fires-up-powerful-lithium-fed-thruster-for-trips-to-mars/"
+          },
+          "id": "mars-tug",
+          "kind": "Durability",
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            2,
+            1
+          ],
+          "rationale": "A long-lived engine could expand mission options, but lifetime and multi-engine operation remain unproven.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "quiet-propeller",
+      "field": "Propulsion",
+      "title": "A simulated propeller cut three noise peaks",
+      "year": 2026,
+      "result": "The optimized propeller reduced the first three blade-passing tones by 2.4 to 5.9 decibels in the study’s calculations.",
+      "source": {
+        "title": "Geng et al. · Aerospace Science and Technology (2026)",
+        "url": "https://www.sciencedirect.com/science/article/pii/S1270963826006632"
+      },
+      "origin": "AI-assisted",
+      "credit": "Geng and colleagues trained a neural network on aerodynamic simulations and used reinforcement learning to search blade designs.",
+      "applications": [
+        {
+          "title": "Design quieter aircraft propellers",
+          "area": "Transport",
+          "stage": "Theory",
+          "evidence": "In simulations of a propeller on its own, the design also improved efficiency by about 1%.",
+          "barrier": "Aircraft integration",
+          "constraint": "A model of a single propeller leaves uncertainty about how nearby aircraft surfaces change its sound.",
+          "test": "Compare the new and original propellers on the same aircraft at equal thrust and reject the noise benefit if measured tones do not fall.",
+          "source": {
+            "title": "Geng et al. · Aerospace Science and Technology (2026)",
+            "url": "https://www.sciencedirect.com/science/article/pii/S1270963826006632"
+          },
+          "id": "blade-noise",
+          "kind": "Validation",
+          "ratings": [
+            3,
+            2,
+            1,
+            null,
+            3,
+            2
+          ],
+          "rationale": "The simulation suggests a useful design change, but installed noise and manufacturing costs need measurement.",
+          "direct": true
+        },
+        {
+          "id": "quiet-riblets",
+          "via": [
+            "blade-noise",
+            "aircraft"
+          ],
+          "title": "Can grooved blades save power without adding noise?",
+          "area": "Transport",
+          "stage": "Proposed",
+          "evidence": "Add tiny grooves to a propeller designed for quiet flight and check whether less drag translates into lower power demand.",
+          "barrier": "Blade weight and sound",
+          "constraint": "The added film changes blade mass and thickness, which could erase the drag benefit or make the blade louder.",
+          "test": "At equal thrust, compare grooved film with smooth film of equal mass on the same blade design. Reject if power does not fall beyond measurement error or peak noise rises.",
+          "kind": "Cost and tradeoffs",
+          "prior": {
+            "context": "MicroTau’s small propeller efficiency gain fell within measurement error. Would a larger low-noise design show a clear saving without a sound penalty?",
+            "title": "Quinn et al. · AIAA SciTech (2022)",
+            "url": "https://doi.org/10.2514/6.2022-0920"
+          }
+        }
+      ]
+    },
+    {
+      "id": "supersonic-test",
+      "field": "Aerospace",
+      "title": "The X-59 reached its planned supersonic test speed",
+      "year": 2026,
+      "result": "The experimental aircraft reached Mach 1.4 at 55,000 feet, the flight conditions chosen for community noise trials.",
+      "source": {
+        "title": "X-59 mission conditions flight · NASA (2026)",
+        "url": "https://www.nasa.gov/blogs/quesst/2026/06/12/x-59-blog-061226/"
+      },
+      "origin": "Human",
+      "credit": "NASA’s Quesst team flew the X-59 at its planned test altitude.",
+      "applications": [
+        {
+          "title": "Test quieter supersonic travel over land",
+          "area": "Transport",
+          "stage": "Field",
+          "evidence": "The flight demonstrated the operating conditions needed to measure how people respond to a quieter sonic thump.",
+          "barrier": "Community acceptance",
+          "constraint": "Flight speed alone cannot establish how often people on the ground will find the sound disruptive.",
+          "test": "Compare blinded annoyance ratings for measured X-59 and conventional boom recordings at their actual ground levels and reject a benefit if ratings do not improve.",
+          "source": {
+            "title": "X-59 mission conditions flight · NASA (2026)",
+            "url": "https://www.nasa.gov/blogs/quesst/2026/06/12/x-59-blog-061226/"
+          },
+          "id": "sonic-thump",
+          "kind": "Validation",
+          "ratings": [
+            3,
+            3,
+            3,
+            null,
+            2,
+            2
+          ],
+          "rationale": "A flight milestone enables community testing, while passenger service would require further aircraft and regulatory work.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "mars-waypoints",
+      "field": "Aerospace",
+      "title": "Perseverance drove two AI-planned routes on Mars",
+      "year": 2026,
+      "result": "In December 2025 the rover covered 210 metres and 246 metres on two drives planned with AI, reported in January 2026.",
+      "source": {
+        "title": "Perseverance route planning · NASA JPL (2026)",
+        "url": "https://www.jpl.nasa.gov/news/nasas-perseverance-rover-completes-first-ai-planned-drive-on-mars/"
+      },
+      "origin": "AI-assisted",
+      "credit": "JPL and Anthropic used Claude to choose waypoints from images and checked the commands on a virtual rover.",
+      "applications": [
+        {
+          "title": "Reduce the time needed to plan rover drives",
+          "area": "Computing",
+          "stage": "Field",
+          "evidence": "Engineers checked the proposed routes in a simulation before transmitting the commands to Mars.",
+          "barrier": "Verification time",
+          "constraint": "Two successful drives leave open whether planning saves staff time once checking and revisions are included.",
+          "test": "Replay unseen routes against human planners and reject automation if total planning and checking time fails to fall at equal safety margins.",
+          "source": {
+            "title": "Perseverance route planning · NASA JPL (2026)",
+            "url": "https://www.jpl.nasa.gov/news/nasas-perseverance-rover-completes-first-ai-planned-drive-on-mars/"
+          },
+          "id": "rover-planning",
+          "kind": "Speed",
+          "ratings": [
+            3,
+            3,
+            3,
+            null,
+            3,
+            3
+          ],
+          "rationale": "Two off-world drives establish feasibility, but the net staffing benefit remains unknown.",
+          "direct": true
+        },
+        {
+          "id": "rover-spectra",
+          "via": [
+            "rover-planning",
+            "snapshot-spectrum"
+          ],
+          "title": "Could a light spectrum help a rover avoid loose soil?",
+          "area": "Computing",
+          "stage": "Proposed",
+          "evidence": "A single exposure could add a surface composition clue when a route planner has to choose between visually similar patches of ground.",
+          "barrier": "Surface appearance",
+          "constraint": "Two patches with similar spectra can have different compaction and offer different traction.",
+          "test": "Replay unseen test-track drives using images alone and then images plus spectra. Reject the addition if it fails to reduce missed wheel-slip events at equal false alarms.",
+          "kind": "Measurement",
+          "prior": {
+            "context": "JPL has studied combining multispectral observations with wheel slip. Would a compact single-exposure sensor improve image-based route decisions enough to matter?",
+            "title": "Multi-sensor terrain classification for rovers · JPL Robotics",
+            "url": "https://robotics.jpl.nasa.gov/what-we-do/research-tasks/multi-sensor-terrain-classification-and-terrain-adaptive-navigation-for-rovers-in-very-rough-terrain/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nyc-congestion",
+      "field": "Transportation",
+      "title": "Manhattan tolls sped up trips outside the zone",
+      "year": 2025,
+      "result": "The 2026 revision of a 2025 study estimated 11% faster traffic inside the toll zone and gains on busy approaches outside it.",
+      "source": {
+        "title": "Cook et al. · NBER working paper 33584 (2025, revised 2026)",
+        "url": "https://www.nber.org/papers/w33584"
+      },
+      "origin": "Human",
+      "credit": "Cook and colleagues compared observed traffic with a statistical estimate of travel without the toll.",
+      "applications": [
+        {
+          "title": "Evaluate tolls across a whole road network",
+          "area": "Transport",
+          "stage": "In use",
+          "evidence": "The researchers estimated that drivers on untolled trips accounted for most of the combined benefit to drivers because those trips were so numerous.",
+          "barrier": "Different travel patterns",
+          "constraint": "The size of the benefit depends on which outside roads share traffic with the tolled zone.",
+          "test": "Predict changes on roads outside a second city’s toll zone and reject transfer if a no-change baseline forecasts speeds as well.",
+          "source": {
+            "title": "Cook et al. · NBER working paper 33584 (2025, revised 2026)",
+            "url": "https://www.nber.org/papers/w33584"
+          },
+          "id": "city-tolls",
+          "kind": "Local conditions",
+          "ratings": [
+            4,
+            4,
+            5,
+            null,
+            3,
+            5
+          ],
+          "rationale": "A citywide rollout delivered measurable travel gains, but the estimate covers drivers and depends on the local road network.",
+          "direct": true,
+          "cost": {
+            "title": "Cook et al. · NBER",
+            "url": "https://www.nber.org/papers/w33584",
+            "context": "Estimated travel-time gains include benefits outside the zone. Those gains alone do not establish the net budget impact of introducing tolls elsewhere."
+          }
+        }
+      ]
+    },
+    {
+      "id": "boston-lights",
+      "field": "Transportation",
+      "title": "Retimed traffic signals cut delays in Boston",
+      "year": 2025,
+      "result": "Boston reported 13.5% less delay on average at intersections retimed during the second phase of the pilot.",
+      "source": {
+        "title": "Project Green Light expansion · City of Boston (2025)",
+        "url": "https://content.boston.gov/news/mayor-wu-announces-expansion-project-green-light-signal-optimization-program"
+      },
+      "origin": "AI-assisted",
+      "credit": "Google’s Green Light AI modeled traffic and suggested timing changes for Boston engineers to implement.",
+      "applications": [
+        {
+          "title": "Coordinate signals along busy streets",
+          "area": "Transport",
+          "stage": "In use",
+          "evidence": "Boston implemented recommendations at 114 intersections across 20 neighborhoods and reported the largest benefits in heavy traffic.",
+          "barrier": "Shifting delays",
+          "constraint": "A reduction at retimed junctions leaves open whether delays moved to cross streets or other travelers.",
+          "test": "Compare matched corridors across all approaches and reject the change if total person-minutes of delay including bus riders and pedestrians do not fall.",
+          "source": {
+            "title": "Project Green Light expansion · City of Boston (2025)",
+            "url": "https://content.boston.gov/news/mayor-wu-announces-expansion-project-green-light-signal-optimization-program"
+          },
+          "id": "traffic-signals",
+          "kind": "Cost and tradeoffs",
+          "ratings": [
+            4,
+            3,
+            5,
+            null,
+            4,
+            5
+          ],
+          "rationale": "The city scaled the changes to many intersections, but local averages leave network-wide effects uncertain.",
+          "direct": true
+        },
+        {
+          "id": "fiber-traffic",
+          "via": [
+            "traffic-signals",
+            "soil"
+          ],
+          "title": "Do faster traffic lights move queues to side streets?",
+          "area": "Transport",
+          "stage": "Proposed",
+          "evidence": "The buried cables used to sense ground vibrations could track vehicle speeds beyond the junctions where engineers change signal timings.",
+          "barrier": "Stationary queues",
+          "constraint": "Moving vehicles create stronger vibration signals than stopped ones, so long waits may be hard to count.",
+          "test": "Compare delay estimates from cables and traffic counters before and after retiming. Reject the cable method if it misses a rise in side-street delays recorded by counters.",
+          "kind": "Measurement",
+          "prior": {
+            "context": "Researchers measured traffic speed and volume with fiber in Pasadena during lockdown. Can it also pick up smaller changes around retimed intersections?",
+            "title": "Wang et al. · Communications Earth & Environment (2021)",
+            "url": "https://www.nature.com/articles/s43247-021-00234-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shipping-lightning",
+      "field": "Climate",
+      "title": "Lightning eased over a busy shipping lane",
+      "year": 2025,
+      "result": "Lightning activity over the shipping lane declined after tighter sulfur limits in 2020, alongside changes in cloud properties.",
+      "source": {
+        "title": "Jin et al. · npj Climate and Atmospheric Science (2025)",
+        "url": "https://www.nature.com/articles/s41612-025-01256-w"
+      },
+      "origin": "Human",
+      "credit": "Jin and colleagues compared lightning and cloud observations over a Bay of Bengal shipping lane and nearby waters.",
+      "applications": [
+        {
+          "title": "Test the effect of cleaner shipping on storms",
+          "area": "Climate",
+          "stage": "Field",
+          "evidence": "The pattern links particles in ship exhaust to storm clouds and offers a real-world check on models of aerosol effects.",
+          "barrier": "Separating causes",
+          "constraint": "Ships themselves can also affect lightning, complicating attribution to the fuel change alone.",
+          "test": "Match routes on weather and ship traffic and reject a sulfur-specific explanation if routes with little sulfur change show the same decline.",
+          "source": {
+            "title": "Jin et al. · npj Climate and Atmospheric Science (2025)",
+            "url": "https://www.nature.com/articles/s41612-025-01256-w"
+          },
+          "id": "cloud-effects",
+          "kind": "Measurement",
+          "ratings": [
+            3,
+            3,
+            3,
+            null,
+            3,
+            3
+          ],
+          "rationale": "Observations offer a useful check on climate models, but a single shipping corridor cannot settle causation.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "regional-heat",
+      "field": "Climate",
+      "title": "AI recovered regional detail in climate simulations",
+      "year": 2026,
+      "result": "The model reproduced patterns of heatwaves and tropical cyclones without needing simulated storms paired to observations of the same event.",
+      "source": {
+        "title": "Wan et al. · Nature Machine Intelligence (2026)",
+        "url": "https://www.nature.com/articles/s42256-026-01308-7"
+      },
+      "origin": "AI-assisted",
+      "credit": "Wan and colleagues trained the GenFocal generative model to translate coarse projections into local weather patterns.",
+      "applications": [
+        {
+          "title": "Stress-test cities against long heatwaves",
+          "area": "Climate",
+          "stage": "Theory",
+          "evidence": "GenFocal generated regional warming patterns similar to a detailed physics model, including weaker warming in coastal San Diego than inland Phoenix.",
+          "barrier": "Unseen extremes",
+          "constraint": "Training on historical weather leaves uncertain how well the model reproduces events beyond past temperature ranges.",
+          "test": "Withhold the hottest years and reject the model for planning if errors in heatwave duration exceed a conventional regional model’s errors.",
+          "source": {
+            "title": "Wan et al. · Nature Machine Intelligence (2026)",
+            "url": "https://www.nature.com/articles/s42256-026-01308-7"
+          },
+          "id": "heat-planning",
+          "kind": "Validation",
+          "ratings": [
+            4,
+            3,
+            1,
+            null,
+            4,
+            3
+          ],
+          "rationale": "Fine-scale scenarios could serve many cities, but rare events need local validation before planning decisions.",
+          "direct": true
+        },
+        {
+          "id": "heatwave-shade",
+          "via": [
+            "heat-planning",
+            "shade"
+          ],
+          "title": "Where will trees protect walkers through a long heatwave?",
+          "area": "Climate",
+          "stage": "Proposed",
+          "evidence": "Combine local heatwave simulations with street shade measurements to rank walking routes for tree planting during prolonged dry heat.",
+          "barrier": "Dry soil and changing shade",
+          "constraint": "Dry soil can reduce evaporative cooling, while shade depends on street geometry and the time of day.",
+          "test": "Replay a held-out heatwave using measured pedestrian heat exposure. Reject the model if it ranks the coolest routes no better than a simple canopy map.",
+          "kind": "Local conditions",
+          "prior": {
+            "context": "Ryu and colleagues modeled tree cooling in two heatwaves under varying soil moisture. Can a regional heat model improve street rankings beyond canopy cover alone?",
+            "title": "Ryu et al. · Sustainable Cities and Society (2025)",
+            "url": "https://doi.org/10.1016/j.scs.2025.106226"
+          }
+        }
+      ]
+    },
+    {
+      "id": "desert-gel",
+      "field": "Water",
+      "title": "A gel panel collected water from desert air",
+      "year": 2025,
+      "result": "The passive device collected 57 to 161.5 millilitres of water per day over a seven-day field test.",
+      "source": {
+        "title": "Passive atmospheric water harvesting · MIT (2025)",
+        "url": "https://news.mit.edu/2025/window-sized-device-taps-air-safe-drinking-water-0611"
+      },
+      "origin": "Human",
+      "credit": "MIT engineers tested a folded moisture-absorbing gel panel in Death Valley.",
+      "applications": [
+        {
+          "title": "Supplement off-grid water supplies",
+          "area": "Water",
+          "stage": "Field",
+          "evidence": "The gel absorbed moisture overnight and released it for collection during the day without an external power supply.",
+          "barrier": "Low daily yield",
+          "constraint": "A single panel collected less than a cup per day, so supplying a household would require an array.",
+          "test": "Compare several panels with one isolated panel over a dry season and reject proportional scaling if yield per panel falls substantially.",
+          "source": {
+            "title": "Passive atmospheric water harvesting · MIT (2025)",
+            "url": "https://news.mit.edu/2025/window-sized-device-taps-air-safe-drinking-water-0611"
+          },
+          "id": "off-grid-water",
+          "kind": "Resource limits",
+          "ratings": [
+            4,
+            3,
+            3,
+            null,
+            2,
+            2
+          ],
+          "rationale": "The passive mechanism worked in a desert, but the short trial and low output leave household scale uncertain.",
+          "direct": true
+        },
+        {
+          "id": "desert-condenser",
+          "via": [
+            "off-grid-water",
+            "dew"
+          ],
+          "title": "Collect more water from a desert panel",
+          "area": "Water",
+          "stage": "Proposed",
+          "evidence": "A surface that radiates heat to the sky could cool the collector while the gel releases water vapour, helping more liquid condense.",
+          "kind": "Resource limits",
+          "barrier": "Where the water is lost",
+          "constraint": "If the gel takes up too little water overnight, a cooler condenser adds area without adding much yield.",
+          "test": "Compare matched panels over dry nights. Keep total area fixed. Reject the retrofit if collected water per square metre per day fails to beat the original.",
+          "prior": {
+            "context": "A powered collector already uses radiative cooling. The question here is the gain in a passive gel panel at fixed area.",
+            "title": "Radiatively cooled collector · Scientific Reports",
+            "url": "https://www.nature.com/articles/s41598-026-64402-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leak-agent",
+      "field": "Water",
+      "title": "AI located leaks in simulated water networks",
+      "year": 2026,
+      "result": "Across five benchmark networks, leak detection and zone identification both averaged about 96% accuracy for leaks equal to 20% of demand.",
+      "source": {
+        "title": "Mu et al. · Communications AI & Computing (2026)",
+        "url": "https://www.nature.com/articles/s44488-026-00024-w"
+      },
+      "origin": "AI-assisted",
+      "credit": "Mu and colleagues used a language model to coordinate simulations and a graph model to detect leaks and locate the affected zone.",
+      "applications": [
+        {
+          "title": "Direct repair crews to likely leak zones",
+          "area": "Water",
+          "stage": "Theory",
+          "evidence": "LeakAgent used simulated pressure responses to suggest sensor locations and identify the affected network section.",
+          "barrier": "Small leaks",
+          "constraint": "The headline accuracy applies to large simulated leaks and gives no guarantee for small losses in working pipes.",
+          "test": "Replay utility records with documented repairs and reject deployment if small leaks are located no better than existing alerts at the same false alarm rate.",
+          "source": {
+            "title": "Mu et al. · Communications AI & Computing (2026)",
+            "url": "https://www.nature.com/articles/s44488-026-00024-w"
+          },
+          "id": "leak-triage",
+          "kind": "Validation",
+          "ratings": [
+            4,
+            2,
+            1,
+            null,
+            3,
+            2
+          ],
+          "rationale": "Large simulated leaks are detectable, but finding smaller losses on actual networks would determine the practical benefit.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "arkansas-no-till",
+      "field": "Agriculture",
+      "title": "Corn yields held steady without tilling",
+      "year": 2025,
+      "result": "Switching from conventional tillage to no tillage alone showed no yield penalty or change in water-use efficiency in a furrow-irrigated corn trial.",
+      "source": {
+        "title": "Pimentel et al. · Agronomy Journal (2025)",
+        "url": "https://acsess.onlinelibrary.wiley.com/doi/full/10.1002/agj2.70108"
+      },
+      "origin": "Human",
+      "credit": "Pimentel and colleagues compared soil management methods over six years in east-central Arkansas.",
+      "applications": [
+        {
+          "title": "Reduce field preparation for irrigated corn",
+          "area": "Water",
+          "stage": "Field",
+          "evidence": "The Arkansas result suggests growers on similar land could skip tillage while maintaining output per unit of water.",
+          "barrier": "Soil differences",
+          "constraint": "The trial used silt loam under continuous corn, leaving the response on other soils uncertain.",
+          "test": "Compare paired fields across soil types and reject the switch where reduced preparation costs fail to offset lost harvest value.",
+          "source": {
+            "title": "Pimentel et al. · Agronomy Journal (2025)",
+            "url": "https://acsess.onlinelibrary.wiley.com/doi/full/10.1002/agj2.70108"
+          },
+          "id": "corn-tillage",
+          "kind": "Local conditions",
+          "ratings": [
+            3,
+            4,
+            3,
+            null,
+            3,
+            4
+          ],
+          "rationale": "Six seasons support a near-term trial on similar farms, while other soils and farm margins need checking.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "sugarcane-weeds",
+      "field": "Agriculture",
+      "title": "Recognizing a weed was easier than locating it",
+      "year": 2026,
+      "result": "A classifier reached 99% accuracy in its test, while locating weeds in field images remained difficult.",
+      "source": {
+        "title": "Papa et al. · npj Artificial Intelligence (2026)",
+        "url": "https://www.nature.com/articles/s44387-026-00096-0"
+      },
+      "origin": "AI-assisted",
+      "credit": "Papa and colleagues evaluated neural networks for classifying plants and finding weeds in sugarcane images.",
+      "applications": [
+        {
+          "title": "Guide robotic weed removal in sugarcane",
+          "area": "Computing",
+          "stage": "Lab",
+          "evidence": "The researchers tested vision models on annotated images from a Louisiana farm, including a separate task marking where each weed grew.",
+          "barrier": "Finding individual weeds",
+          "constraint": "Sugarcane and weeds look alike, so accurate classification on its own cannot guide a tool to the right plant.",
+          "test": "Score weed locations on unseen farms and reject the system if it misses more weeds than scouts at the same rate of mistaken crop selections.",
+          "source": {
+            "title": "Papa et al. · npj Artificial Intelligence (2026)",
+            "url": "https://www.nature.com/articles/s44387-026-00096-0"
+          },
+          "id": "weeding-vision",
+          "kind": "Measurement",
+          "ratings": [
+            3,
+            3,
+            2,
+            null,
+            3,
+            2
+          ],
+          "rationale": "A field-image benchmark identifies the key perception problem, but crop-level performance on a moving robot is unknown.",
+          "direct": true
+        },
+        {
+          "id": "weed-bands",
+          "via": [
+            "weeding-vision",
+            "snapshot-spectrum"
+          ],
+          "title": "Locate weeds hidden among similar leaves",
+          "area": "Agriculture",
+          "stage": "Proposed",
+          "evidence": "Single-exposure spectral readings registered to a camera image could flag leaves that look alike in ordinary colour.",
+          "kind": "Measurement",
+          "barrier": "Motion between measurements",
+          "constraint": "A reading from two overlapping leaves can hide the weed. The sensor must also cover the useful wavelengths.",
+          "test": "Replay labelled crop images at the sensor’s band limits and simulated motion. Reject if weed location recall fails to improve at equal crop damage risk.",
+          "prior": {
+            "context": "Spectra have helped separate weeds from peanut plants. Transfer to moving cameras in sugarcane is uncertain.",
+            "title": "Hyperspectral weed detection · Scientific Reports",
+            "url": "https://www.nature.com/articles/s41598-025-28106-2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shortest-paths",
+      "field": "Mathematics",
+      "title": "Shortest paths without sorting every distance",
+      "year": 2025,
+      "origin": "Human",
+      "credit": "Duan and colleagues proved a new bound for directed networks with nonnegative edge lengths.",
+      "result": "The team beat the standard worst-case time bound for finding distances from one origin on sparse networks, where each node has relatively few links.",
+      "source": {
+        "title": "Duan et al. · Shortest paths preprint (2025)",
+        "url": "https://arxiv.org/abs/2504.17033"
+      },
+      "applications": [
+        {
+          "id": "road-travel-times",
+          "title": "Calculate travel times from one depot",
+          "area": "Transport",
+          "stage": "Lab",
+          "evidence": "A separate team tested the algorithm on road maps and random networks with up to tens of millions of nodes.",
+          "kind": "Speed",
+          "barrier": "Extra work per node",
+          "constraint": "Dijkstra’s algorithm ran faster on every tested network despite the new method’s better growth rate.",
+          "test": "Time both methods on larger road maps with identical hardware and reject the speed claim for dispatch if the new method still takes longer.",
+          "ratings": [
+            3,
+            2,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "A faster route planner could serve many depots, but an independent implementation lost every speed comparison.",
+          "source": {
+            "title": "Castro et al. · Road network benchmarks (2025)",
+            "url": "https://arxiv.org/abs/2511.03007"
+          }
+        },
+        {
+          "id": "flood-access-times",
+          "via": [
+            "road-travel-times",
+            "floods"
+          ],
+          "title": "Update road access maps as rivers rise",
+          "area": "Transport",
+          "stage": "Proposed",
+          "evidence": "River forecasts could trigger fresh travel times from each emergency depot when predicted floodwater closes roads.",
+          "barrier": "Repeated route calculations",
+          "constraint": "The new shortest-path algorithm lost earlier road benchmarks, and river forecasts alone cannot tell which roads will close.",
+          "test": "Replay recorded closures and compare identical access maps against Dijkstra’s algorithm. Drop the new method if total update time fails to fall.",
+          "kind": "Speed",
+          "prior": {
+            "context": "A flood planning tool already maps shortest paths to key facilities. Would the new algorithm help when a region needs frequent updates?",
+            "title": "Road access during floods · Springer (2024)",
+            "url": "https://link.springer.com/article/10.1007/s44212-024-00040-0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unit-distances",
+      "field": "Mathematics",
+      "title": "More equal distances than a square grid allows",
+      "year": 2026,
+      "origin": "AI-generated",
+      "credit": "An OpenAI model produced the counterexample and external mathematicians checked the proof.",
+      "result": "For infinitely many point counts, a new arrangement in the plane yields more pairs exactly one unit apart than an influential conjecture allowed.",
+      "source": {
+        "title": "OpenAI · The unit distance conjecture (2026)",
+        "url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/"
+      },
+      "applications": [
+        {
+          "id": "geometry-test-cases",
+          "title": "Build harder tests for geometry software",
+          "area": "Computing",
+          "stage": "Theory",
+          "evidence": "The proof gives a family of arrangements that could stress software that lists equal-distance pairs.",
+          "kind": "Resource limits",
+          "barrier": "Finite example size",
+          "constraint": "The growth advantage for very large sets gives no guarantee of a usable example within a software test budget.",
+          "test": "Under a fixed memory limit, compare exact pair counts with rescaled grids of the same size and drop the benchmark if it produces no extra pairs.",
+          "ratings": [
+            2,
+            1,
+            1,
+            null,
+            null,
+            1
+          ],
+          "rationale": "The proof is checked, but the software benchmark is a proposal with no measured benefit.",
+          "source": {
+            "title": "OpenAI · The unit distance conjecture (2026)",
+            "url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/"
+          },
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "photonic-processor",
+      "field": "Computing",
+      "title": "Running image and language models with light",
+      "year": 2025,
+      "origin": "Human",
+      "credit": "Ahmed and colleagues designed and tested an optical processor using existing AI models as workloads.",
+      "result": "The processor ran the ResNet image model and the BERT language model, reaching precision close to electronic chips on many of the workloads tested.",
+      "source": {
+        "title": "Ahmed et al. · Nature (2025)",
+        "url": "https://www.nature.com/articles/s41586-025-08854-x"
+      },
+      "applications": [
+        {
+          "id": "optical-inference",
+          "title": "Run image recognition on optical hardware",
+          "area": "Computing",
+          "stage": "Lab",
+          "evidence": "The team demonstrated image recognition with an existing neural network on a physical photonic processor.",
+          "kind": "Cost and tradeoffs",
+          "barrier": "Power beyond the chip",
+          "constraint": "Matching numerical precision alone cannot establish how much electricity the full system uses to move and process images.",
+          "test": "Compare wall energy per correctly classified image against an electronic accelerator at equal throughput and reject an efficiency gain if energy use is no lower.",
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "A working chip ran demanding models, but the case for large deployments depends on full-system comparisons.",
+          "source": {
+            "title": "Ahmed et al. · Nature (2025)",
+            "url": "https://www.nature.com/articles/s41586-025-08854-x"
+          },
+          "direct": true
+        },
+        {
+          "id": "optical-weed-maps",
+          "via": [
+            "optical-inference",
+            "weeding-vision"
+          ],
+          "title": "Locate weeds with less battery power",
+          "area": "Agriculture",
+          "stage": "Proposed",
+          "evidence": "An optical processor might help a field robot scan more sugarcane rows per charge if it can locate individual weeds accurately.",
+          "barrier": "Camera and chip overhead",
+          "constraint": "Moving camera images through an optical system may use more energy than the chip saves, especially when weeds hide behind leaves.",
+          "test": "Replay field video on optical and electronic hardware. Drop the optical setup if it uses as much energy per correct location at equal crop error rates.",
+          "kind": "Cost and tradeoffs",
+          "prior": {
+            "context": "TinyWeedNet already measures energy for weed classification on small devices. Does optical hardware help with the harder task of locating weeds?",
+            "title": "TinyWeedNet · Frontiers in Plant Science (2026)",
+            "url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1747863/full"
+          }
+        }
+      ]
+    },
+    {
+      "id": "borg-scheduling",
+      "field": "Computing",
+      "title": "Fitting more work on existing servers",
+      "year": 2025,
+      "origin": "AI-generated",
+      "credit": "Google DeepMind’s AlphaEvolve generated a scheduling rule that Google deployed in Borg.",
+      "result": "Google reported recovering an average of 0.7% of its worldwide computing capacity by changing how its scheduler assigns work.",
+      "source": {
+        "title": "Google DeepMind · AlphaEvolve (2025)",
+        "url": "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/"
+      },
+      "applications": [
+        {
+          "id": "cluster-capacity",
+          "title": "Recover unused data centre capacity",
+          "area": "Computing",
+          "stage": "In use",
+          "evidence": "Google said the rule had run in production for more than a year when it disclosed the result.",
+          "kind": "Local conditions",
+          "barrier": "Different mixes of jobs",
+          "constraint": "The reported gain comes from Google’s fleet, where the mix of jobs and machines may differ from other operators.",
+          "test": "Replay a second operator’s job history against its current scheduler and reject a gain if throughput stays flat or the slowest jobs wait longer.",
+          "ratings": [
+            4,
+            4,
+            5,
+            null,
+            5,
+            5
+          ],
+          "rationale": "The operator reports sustained use across a large fleet, with no independent estimate of savings elsewhere.",
+          "source": {
+            "title": "Google DeepMind · AlphaEvolve (2025)",
+            "url": "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/"
+          },
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "reasoning-rewards",
+      "field": "Artificial intelligence",
+      "title": "Teaching reasoning without worked examples",
+      "year": 2025,
+      "origin": "Human",
+      "credit": "DeepSeek researchers designed a reward-based training procedure and evaluated it on the R1-Zero model.",
+      "result": "Starting from a pretrained model, the team elicited strategies such as checking previous steps without first training on human-written reasoning traces.",
+      "source": {
+        "title": "DeepSeek · Nature (2025)",
+        "url": "https://www.nature.com/articles/s41586-025-09422-z"
+      },
+      "applications": [
+        {
+          "id": "reasoning-training",
+          "title": "Train models to check maths answers",
+          "area": "Computing",
+          "stage": "Lab",
+          "evidence": "R1-Zero learned to check its reasoning on problems with verifiable answers, using rewards for correct solutions.",
+          "kind": "Validation",
+          "barrier": "Unclear reasoning",
+          "constraint": "The researchers reported answers that were hard to read and could switch languages mid-explanation.",
+          "test": "Compare with a model trained on worked solutions at equal cost and reject the method if it produces fewer correct, readable solutions on unseen questions.",
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            4,
+            3
+          ],
+          "rationale": "A repeatable training method can reach many users, but success on checkable tasks may transfer poorly to other work.",
+          "source": {
+            "title": "DeepSeek · Nature (2025)",
+            "url": "https://www.nature.com/articles/s41586-025-09422-z"
+          },
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "coding-agent-evolution",
+      "field": "Artificial intelligence",
+      "title": "Coding agents that improve their own tools",
+      "year": 2025,
+      "origin": "AI-assisted",
+      "credit": "Zhang and colleagues used a foundation model to revise coding agents and tested the resulting versions on programming benchmarks.",
+      "result": "The Darwin Gödel Machine improved its reported SWE-bench score from 20% to 50% by generating and evaluating changes to its own code.",
+      "source": {
+        "title": "Zhang et al. · Darwin Gödel Machine preprint (2025)",
+        "url": "https://arxiv.org/abs/2505.22954"
+      },
+      "applications": [
+        {
+          "id": "agent-tool-design",
+          "title": "Improve coding assistants for new projects",
+          "area": "Computing",
+          "stage": "Lab",
+          "evidence": "Generated changes included better editing tools and ways to manage long inputs, with gains on two coding benchmarks.",
+          "kind": "Validation",
+          "barrier": "Transfer to new projects",
+          "constraint": "Selecting changes by benchmark scores can reward improvements specific to those tasks.",
+          "test": "Freeze the improved and original agents, give both equal budgets on newly authored tasks and reject the upgrade if it solves no more tasks.",
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            3,
+            3
+          ],
+          "rationale": "Two benchmark gains justify testing on new codebases, while the cost of generating variants is unresolved.",
+          "source": {
+            "title": "Zhang et al. · Darwin Gödel Machine preprint (2025)",
+            "url": "https://arxiv.org/abs/2505.22954"
+          },
+          "direct": true
+        },
+        {
+          "id": "agent-transfer",
+          "via": [
+            "agent-tool-design",
+            "reuse-experiments"
+          ],
+          "title": "Check whether agent improvements transfer",
+          "area": "Computing",
+          "stage": "Proposed",
+          "evidence": "A laboratory robot transferred experience between related reactions. A coding agent could use task similarity to decide which prior tool changes to reuse.",
+          "kind": "Transfer",
+          "barrier": "Benchmark dependence",
+          "constraint": "A benchmark score can reward memorizing common tasks or tests. Similarity must be measured without access to the final evaluation.",
+          "test": "Hold out whole project families. At equal compute, reject similarity-based reuse if it fixes no more unseen tasks than reusing the best overall tool.",
+          "prior": {
+            "context": "Research agents already face repeated benchmark exposure. This test asks whether family-level transfer survives a private evaluation.",
+            "title": "Research agent generalization · arXiv preprint",
+            "url": "https://arxiv.org/abs/2606.11045"
+          }
+        }
+      ]
+    },
+    {
+      "id": "printed-pneumatic-robot",
+      "field": "Robotics",
+      "title": "A walking robot printed in one piece",
+      "year": 2025,
+      "origin": "Human",
+      "credit": "UC San Diego and BASF researchers designed a soft robot driven by compressed gas.",
+      "result": "The team printed a six-legged robot from a single material and demonstrated untethered walking on sand and turf without electronics.",
+      "source": {
+        "title": "UC San Diego · Electronics-free walking robots (2025)",
+        "url": "https://today.ucsd.edu/story/these-electronics-free-robots-can-walk-right-off-the-3d-printer"
+      },
+      "applications": [
+        {
+          "id": "passive-sample-carrier",
+          "title": "Walk across soft ground without electronics",
+          "area": "Environment",
+          "stage": "Field",
+          "evidence": "A portable gas cartridge powered outdoor trials on sand and turf, a first step toward carrying passive sensors.",
+          "kind": "Resource limits",
+          "barrier": "Portable gas supply",
+          "constraint": "The three-day endurance test used a continuous pressure supply, leaving the loaded range on one cartridge uncertain.",
+          "test": "Compare loaded trips on sand against a wheeled carrier of equal mass and reject the walker if it completes no more routes per refill.",
+          "ratings": [
+            2,
+            3,
+            3,
+            null,
+            2,
+            2
+          ],
+          "rationale": "Outdoor walking supports a narrow use case, but payload and portable range still need testing.",
+          "source": {
+            "title": "UC San Diego · Electronics-free walking robots (2025)",
+            "url": "https://today.ucsd.edu/story/these-electronics-free-robots-can-walk-right-off-the-3d-printer"
+          },
+          "direct": true
+        },
+        {
+          "id": "pipe-walks",
+          "via": [
+            "passive-sample-carrier",
+            "leak-triage"
+          ],
+          "title": "Check suspected leaks in narrow service tunnels",
+          "area": "Water",
+          "stage": "Proposed",
+          "evidence": "Pressure models could select pipe sections for a printed walker to survey from outside using moisture strips in cramped service tunnels.",
+          "barrier": "Condensation and puddles",
+          "constraint": "A wet strip could reveal condensation or an old puddle, and the air cartridge limits the distance the robot can cover.",
+          "test": "Run blinded mock tunnels with leaks and condensation. Drop targeted walks if they find no more true leaks per cartridge than equal-length untargeted walks.",
+          "kind": "Local conditions",
+          "prior": {
+            "context": "MIT studied soft leak sensors inside pipes. Could a simple walker check priority spots from outside without entering a working pipe?",
+            "title": "In-pipe leak detection robots · MIT",
+            "url": "https://dspace.mit.edu/entities/publication/35db562d-0faa-4172-827a-d9978f89a87f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "robot-table-tennis",
+      "field": "Robotics",
+      "title": "A robot that beat elite table tennis players",
+      "year": 2026,
+      "origin": "AI-assisted",
+      "credit": "Dürr and colleagues at Sony trained Ace’s movement controller with reinforcement learning and used high-speed cameras to follow the ball.",
+      "result": "In the April 2025 matches reported in Nature, Ace won three of five matches against elite players and lost both matches against professionals.",
+      "source": {
+        "title": "Dürr et al. · Nature (2026)",
+        "url": "https://www.nature.com/articles/s41586-026-10338-5"
+      },
+      "applications": [
+        {
+          "id": "robot-training-partner",
+          "title": "Play competitive matches against human athletes",
+          "area": "Robotics",
+          "stage": "Field",
+          "evidence": "Ace tracked the ball and responded to serves and rallies on a full-size competition court.",
+          "kind": "Validation",
+          "barrier": "Repeat opponents",
+          "constraint": "The players faced Ace for the first time, leaving open how well the robot competes once people learn its patterns.",
+          "test": "Compare rematches with first encounters against the same players and reject sustained competitiveness if the robot’s share of points falls consistently.",
+          "ratings": [
+            2,
+            3,
+            3,
+            null,
+            2,
+            3
+          ],
+          "rationale": "The system played real matches but required specialist hardware and faced a small set of opponents.",
+          "source": {
+            "title": "Dürr et al. · Nature (2026)",
+            "url": "https://www.nature.com/articles/s41586-026-10338-5"
+          },
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "distributed-ion-computing",
+      "field": "Quantum technologies",
+      "title": "One quantum calculation across two machines",
+      "year": 2025,
+      "origin": "Human",
+      "credit": "Oxford researchers connected two trapped-ion processors with light and ran a search algorithm across them.",
+      "result": "Processors about two metres apart jointly completed a small quantum search with the right answer in 71% of trials.",
+      "source": {
+        "title": "Oxford · Distributed quantum computing in Nature (2025)",
+        "url": "https://ora.ox.ac.uk/objects/uuid%3Ae8e788d3-e15c-48a3-ae23-107ad7d43ea2"
+      },
+      "applications": [
+        {
+          "id": "modular-quantum-processors",
+          "title": "Connect small quantum processors into a larger machine",
+          "area": "Computing",
+          "stage": "Lab",
+          "evidence": "The team performed operations between qubits in separate modules and combined several operations into one calculation.",
+          "kind": "Resource limits",
+          "barrier": "Errors across the link",
+          "constraint": "The remote two-qubit operation reached 86% fidelity, leaving room for errors to accumulate as circuits grow.",
+          "test": "Run equivalent circuits with and without a remote link and reject the modular approach for that workload if correct answers per hour fall as modules are added.",
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            2,
+            1
+          ],
+          "rationale": "Two modules completed a calculation, but useful throughput with many links remains uncertain.",
+          "source": {
+            "title": "Oxford · Distributed quantum computing in Nature (2025)",
+            "url": "https://ora.ox.ac.uk/objects/uuid%3Ae8e788d3-e15c-48a3-ae23-107ad7d43ea2"
+          },
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "quantum-drift",
+      "field": "Quantum technologies",
+      "title": "Keeping quantum processors calibrated as they run",
+      "year": 2025,
+      "origin": "AI-assisted",
+      "credit": "Sivak and colleagues trained an agent to adjust the Willow processor using feedback from its error checks.",
+      "result": "When researchers deliberately shifted the hardware settings, the learning controller improved the stability of stored quantum information by a factor of 3.5.",
+      "source": {
+        "title": "Sivak et al. · Quantum error control preprint (2025)",
+        "url": "https://arxiv.org/abs/2511.08493"
+      },
+      "applications": [
+        {
+          "id": "continuous-processor-tuning",
+          "title": "Reduce interruptions for quantum recalibration",
+          "area": "Computing",
+          "stage": "Lab",
+          "evidence": "The agent used error signals to retune a superconducting processor during a running calculation.",
+          "kind": "Local conditions",
+          "barrier": "Unexpected hardware drift",
+          "constraint": "Changes injected for the experiment may differ from naturally occurring shifts over a long run.",
+          "test": "Alternate continuous tuning and scheduled calibration under natural drift and reject the controller if correct results per hour do not rise.",
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "The controller worked on a real chip under imposed drift, with little evidence yet for fleet-wide use.",
+          "source": {
+            "title": "Sivak et al. · Quantum error control preprint (2025)",
+            "url": "https://arxiv.org/abs/2511.08493"
+          },
+          "direct": true
+        },
+        {
+          "id": "clock-feedback",
+          "via": [
+            "continuous-processor-tuning",
+            "optical-standard"
+          ],
+          "title": "Keep an optical clock running through drift",
+          "area": "Metrology",
+          "stage": "Proposed",
+          "evidence": "A controller inspired by continuous qubit tuning could use clock error signals to correct slow changes in the laser while a comparison runs.",
+          "barrier": "Hidden frequency shifts",
+          "constraint": "A controller might keep the laser stable while shifting its mean frequency, quietly biasing the comparison.",
+          "test": "Compare with standard feedback against an independent clock. Reject the controller if accurate operating time fails to rise or frequency bias exceeds the uncertainty budget.",
+          "kind": "Measurement",
+          "prior": {
+            "context": "Researchers used reinforcement learning to keep a laser tuned to an optical cavity. Can clock feedback improve uptime without shifting timekeeping?",
+            "title": "Optical cavity control · Machine Learning Science and Technology (2024)",
+            "url": "https://iopscience.iop.org/article/10.1088/2632-2153/ad638f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "multicore-fiber",
+      "field": "Telecommunications",
+      "title": "A petabit per second through one optical fibre",
+      "year": 2025,
+      "origin": "Human",
+      "credit": "NICT and Sumitomo Electric researchers tested a 19-core fibre and a matching optical relay.",
+      "result": "A lab setup sent 1.02 petabits per second over an effective 1,808 km by circulating signals through an 86.1 km fibre 21 times.",
+      "source": {
+        "title": "NICT · Multicore optical transmission (2025)",
+        "url": "https://www.nict.go.jp/en/press/2025/05/29-1.html"
+      },
+      "applications": [
+        {
+          "id": "long-haul-fiber",
+          "title": "Increase capacity on long-distance fibre routes",
+          "area": "Infrastructure",
+          "stage": "Lab",
+          "evidence": "The fibre packed 19 light paths into the standard outer glass diameter and carried signals across multiple wavelength bands.",
+          "kind": "Cost and tradeoffs",
+          "barrier": "Specialised relay equipment",
+          "constraint": "The demonstration required compatible amplification for all 19 paths in a controlled loop.",
+          "test": "Compare delivered bits per watt on equal-length field routes including relay equipment and reject the upgrade if it fails to beat conventional fibre.",
+          "ratings": [
+            5,
+            3,
+            2,
+            null,
+            3,
+            2
+          ],
+          "rationale": "The capacity is substantial, but repeated passes through one span leave deployment and relay costs open.",
+          "source": {
+            "title": "NICT · Multicore optical transmission (2025)",
+            "url": "https://www.nict.go.jp/en/press/2025/05/29-1.html"
+          },
+          "direct": true
+        },
+        {
+          "id": "busy-clocks",
+          "via": [
+            "long-haul-fiber",
+            "optical-standard"
+          ],
+          "title": "Carry clock signals beside network traffic",
+          "area": "Metrology",
+          "stage": "Proposed",
+          "evidence": "Spare cores in a high-capacity fibre might carry a clock comparison without leasing a separate route.",
+          "kind": "Measurement",
+          "barrier": "Neighbouring traffic",
+          "constraint": "Changes in amplifier load or heating might add noise even when the clock uses a separate core.",
+          "test": "Compare clock ratios with neighbouring cores idle and under bursty traffic. Reject sharing if the additional instability exceeds the clock budget.",
+          "prior": {
+            "context": "Optical frequency transfer has been demonstrated in deployed multicore fibre. Check whether comparable stability survives high data loads on this design.",
+            "title": "Timing over multicore fibre · NIST",
+            "url": "https://tf.nist.gov/general/pdf/3305.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "learned-radio-receiver",
+      "field": "Telecommunications",
+      "title": "A radio receiver that learns how signals travel",
+      "year": 2025,
+      "origin": "AI-assisted",
+      "credit": "Ford and colleagues tested a trained model that estimates changes to a radio signal as it travels to the receiver.",
+      "result": "The Sim2Field team reported throughput gains of up to 40% in over-the-air tests with a commercial mobile device.",
+      "source": {
+        "title": "Ford et al. · Sim2Field preprint (2025)",
+        "url": "https://arxiv.org/abs/2509.23528"
+      },
+      "applications": [
+        {
+          "id": "adaptive-wireless",
+          "title": "Move more data over existing radio channels",
+          "area": "Infrastructure",
+          "stage": "Field",
+          "evidence": "The team tested a learned channel estimator on a real radio link after modelling the environment digitally.",
+          "kind": "Local conditions",
+          "barrier": "Changing radio conditions",
+          "constraint": "Training on a simulated site can miss reflections and obstructions at a different location.",
+          "test": "Compare the frozen estimator with a conventional receiver at unfamiliar sites and reject a general gain if median throughput fails to improve at equal bandwidth.",
+          "ratings": [
+            4,
+            3,
+            3,
+            null,
+            3,
+            3
+          ],
+          "rationale": "A commercial device worked in a live test, but peak gains at one site may shrink elsewhere.",
+          "source": {
+            "title": "Ford et al. · Sim2Field preprint (2025)",
+            "url": "https://arxiv.org/abs/2509.23528"
+          },
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "clear-resin",
+      "field": "Materials science",
+      "title": "A tough resin stays clear when heated",
+      "year": 2025,
+      "result": "At 120°C a polymer film transmitted 88.2% of light, barely below its room-temperature value of 88.5%.",
+      "origin": "Human",
+      "credit": "Cho and colleagues used light to form tiny hard and soft regions in a polymer.",
+      "source": {
+        "title": "Cho et al. · NPG Asia Materials (2025)",
+        "url": "https://www.nature.com/articles/s41427-025-00618-3"
+      },
+      "applications": [
+        {
+          "id": "print-transparent",
+          "title": "Print clear parts for hot environments",
+          "area": "Manufacturing",
+          "stage": "Lab",
+          "evidence": "The researchers printed custom shapes from the resin and measured clarity on films.",
+          "barrier": "Surface wear",
+          "kind": "Durability",
+          "constraint": "A film with scratches and dirt from six months of handling transmitted only 82% of light at room temperature.",
+          "test": "Compare printed parts with toughened acrylic after identical heat and abrasion cycles and reject the resin if it transmits no more light.",
+          "source": {
+            "title": "Cho et al. · NPG Asia Materials (2025)",
+            "url": "https://www.nature.com/articles/s41427-025-00618-3"
+          },
+          "ratings": [
+            3,
+            3,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "The team measured the film directly, but printed parts still need wear testing at realistic thicknesses.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "ductile-alloy",
+      "field": "Materials science",
+      "title": "A strong alloy stretches before it breaks",
+      "year": 2025,
+      "result": "One iron, nickel, cobalt, aluminium and tantalum alloy reached 1.8 gigapascals of yield strength while stretching uniformly by 25%.",
+      "origin": "AI-assisted",
+      "credit": "Sohail and colleagues used active learning to select alloy compositions for experimental testing.",
+      "source": {
+        "title": "Sohail et al. · Nature (2025)",
+        "url": "https://www.nature.com/articles/s41586-025-09160-2"
+      },
+      "applications": [
+        {
+          "id": "tough-alloy",
+          "title": "Make parts that resist permanent bending",
+          "area": "Manufacturing",
+          "stage": "Lab",
+          "evidence": "Room-temperature tensile tests showed the samples could carry high loads and still deform uniformly after yielding.",
+          "barrier": "Repeated loading",
+          "kind": "Durability",
+          "constraint": "A single pull cannot establish how long a component lasts under repeated stress.",
+          "test": "Compare equal-mass parts against high-strength steel under repeated bending and reject the substitution if they fail sooner.",
+          "source": {
+            "title": "Sohail et al. · Nature (2025)",
+            "url": "https://www.nature.com/articles/s41586-025-09160-2"
+          },
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "The combination could matter across engineering applications, but tensile data alone leave fatigue life and production costs open.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "graphene-gates",
+      "field": "Nanotechnology",
+      "title": "A graphene edge switches a tiny transistor",
+      "year": 2026,
+      "result": "A transistor with a gate under one nanometre wide and a 10-nanometre channel passed over a million times more current on than off.",
+      "origin": "Human",
+      "credit": "Wang and colleagues formed a gate from the exposed edge of a single layer of graphene.",
+      "source": {
+        "title": "Wang et al. · Nature Communications (2026)",
+        "url": "https://www.nature.com/articles/s41467-026-75409-7"
+      },
+      "applications": [
+        {
+          "id": "shrink-switches",
+          "title": "Fit smaller switches on chips",
+          "area": "Computing",
+          "stage": "Lab",
+          "evidence": "The team fabricated arrays of vertical transistors on a wafer and tested which devices worked.",
+          "barrier": "Low production yield",
+          "kind": "Resource limits",
+          "constraint": "About 15% of devices with 10-nanometre channels worked, compared with about 60% for 65-nanometre channels.",
+          "test": "Compare working switches per square millimetre across repeat wafer runs and reject the smaller process if its density advantage disappears.",
+          "source": {
+            "title": "Wang et al. · Nature Communications (2026)",
+            "url": "https://www.nature.com/articles/s41467-026-75409-7"
+          },
+          "ratings": [
+            5,
+            3,
+            2,
+            null,
+            1,
+            1
+          ],
+          "rationale": "Smaller switches could affect many chips, but the low working fraction makes integration a major hurdle.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "thermal-emitters",
+      "field": "Nanotechnology",
+      "title": "Tiny structures control which heat waves escape",
+      "year": 2025,
+      "result": "Seven prototype surfaces demonstrated control over the range of infrared wavelengths that a material emits.",
+      "origin": "AI-assisted",
+      "credit": "Xiao and colleagues used machine learning to select materials and three-dimensional shapes for a desired emission spectrum.",
+      "source": {
+        "title": "Xiao et al. · Nature (2025)",
+        "url": "https://www.nature.com/articles/s41586-025-09102-y"
+      },
+      "applications": [
+        {
+          "id": "selective-roofs",
+          "title": "Cool building surfaces by radiating heat",
+          "area": "Energy",
+          "stage": "Lab",
+          "evidence": "The team tested cooling on sample surfaces and evaluated potential energy savings for buildings.",
+          "barrier": "Performance at building scale",
+          "kind": "Validation",
+          "constraint": "A sample’s heat loss alone cannot establish how much electricity a building will save across seasons.",
+          "test": "Compare matched roofs against reflective white coatings for a year and reject the upgrade if total heating and cooling demand does not fall.",
+          "source": {
+            "title": "Xiao et al. · Nature (2025)",
+            "url": "https://www.nature.com/articles/s41586-025-09102-y"
+          },
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "Prototype measurements support the cooling effect, while the annual benefit and cost of covering large roofs remain uncertain.",
+          "direct": true
+        },
+        {
+          "id": "heatwave-roofs",
+          "via": [
+            "selective-roofs",
+            "heat-planning"
+          ],
+          "title": "Choose cooling roofs for future heatwaves",
+          "area": "Climate",
+          "stage": "Proposed",
+          "evidence": "Regional heat simulations could help identify where an infrared-emitting roof cuts peak cooling demand more than a reflective white roof.",
+          "barrier": "Local weather uncertainty",
+          "constraint": "A model that reproduces regional temperatures could still miss local humidity and cloud cover that change how much heat escapes.",
+          "test": "Replay held-out heatwaves with local weather measurements. Reject the simulated roof rankings if they predict peak savings no better than a historical climate average.",
+          "kind": "Local conditions",
+          "prior": {
+            "context": "Building simulations already show climate-dependent roof benefits. Would regional heatwave forecasts improve the choice of surface?",
+            "title": "Radiative roof performance · Applied Energy (2024)",
+            "url": "https://www.sciencedirect.com/science/article/pii/S0306261924015447"
+          }
+        }
+      ]
+    },
+    {
+      "id": "printed-motor",
+      "field": "Manufacturing",
+      "title": "A 3D printer builds a working linear motor",
+      "year": 2026,
+      "result": "An MIT team printed the components of a linear motor from five materials and assembled them into a working device.",
+      "origin": "Human",
+      "credit": "Cañada, Bigelow and Velásquez-García combined four extrusion tools in one printer.",
+      "source": {
+        "title": "Cañada et al. · Virtual and Physical Prototyping (2026)",
+        "url": "https://dspace.mit.edu/entities/publication/9a63af38-8ac8-4be5-a729-2c5d07bb69db"
+      },
+      "applications": [
+        {
+          "id": "print-linear-motor",
+          "title": "Make replacement linear motors on site",
+          "area": "Manufacturing",
+          "stage": "Lab",
+          "evidence": "The prototype took about three hours to print and produced straight-line motion after a separate magnetisation step.",
+          "barrier": "Finishing equipment",
+          "kind": "Resource limits",
+          "constraint": "A repair shop would still need a way to magnetise the part after printing.",
+          "test": "Time a complete repair against ordering a replacement and reject on-site printing if it saves no downtime at equal load and service life.",
+          "source": {
+            "title": "MIT researchers · MIT News (2026)",
+            "url": "https://news.mit.edu/2026/3d-printing-platform-rapidly-produces-complex-electric-machines-0218"
+          },
+          "ratings": [
+            3,
+            3,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "A working motor supports the concept, but material cost alone excludes the printer, finishing and reliability checks."
+        }
+      ]
+    },
+    {
+      "id": "printable-superalloy",
+      "field": "Manufacturing",
+      "title": "A nickel alloy resists cracking during printing",
+      "year": 2026,
+      "result": "Researchers printed a nickel alloy without observed cracks and with pores covering less than 0.1% of the measured area across a range of settings.",
+      "origin": "AI-assisted",
+      "credit": "Fu and colleagues trained a graph neural network on metallurgy and experimental records to guide alloy selection.",
+      "source": {
+        "title": "Fu et al. · Nature Communications (2026)",
+        "url": "https://www.nature.com/articles/s41467-026-77119-6"
+      },
+      "applications": [
+        {
+          "id": "print-metal",
+          "title": "Reduce rejects in laser metal printing",
+          "area": "Manufacturing",
+          "stage": "Lab",
+          "evidence": "The team tested the nickel alloy under different laser settings and also designed a printable aluminium alloy.",
+          "barrier": "Transfer between printers",
+          "kind": "Validation",
+          "constraint": "Laser settings and the way a part cools vary between machines, which can change defect rates.",
+          "test": "Print the same parts on previously untested machines and reject the new nickel alloy if it does not reduce rejects versus the incumbent alloy.",
+          "source": {
+            "title": "Fu et al. · Nature Communications (2026)",
+            "url": "https://www.nature.com/articles/s41467-026-77119-6"
+          },
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            3,
+            2
+          ],
+          "rationale": "Results across settings support further trials, but factory rejection rates and savings remain unknown.",
+          "direct": true
+        },
+        {
+          "id": "low-noise-print",
+          "via": [
+            "print-metal",
+            "blade-noise"
+          ],
+          "title": "Check whether quiet propellers stay quiet after printing",
+          "area": "Transport",
+          "stage": "Proposed",
+          "evidence": "A printable aluminium alloy could let engineers build a simulated low-noise blade shape and test it against a standard propeller.",
+          "barrier": "Surface roughness",
+          "constraint": "Pores inside the metal and roughness on the blade are distinct defects. A crack-free blade may still produce extra noise.",
+          "test": "Compare printed versions of both designs at equal thrust before and after polishing. Reject the unfinished redesign if it fails to lower the first three noise peaks.",
+          "kind": "Validation",
+          "prior": {
+            "context": "Researchers examined noise from rough printed polymer blades. Does a simulated advantage survive surface variation in metal prints?",
+            "title": "Printed propeller roughness and noise · Polymers (2025)",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12030517/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "silicon-light-traps",
+      "field": "Energy",
+      "title": "Textured silicon captures more sunlight",
+      "year": 2025,
+      "result": "A 350-square-centimetre silicon solar cell with textured surfaces achieved a certified efficiency of 27.03% over its full area.",
+      "origin": "Human",
+      "credit": "Tong and colleagues shaped both sides of a silicon cell to trap light and put electrical contacts on the back.",
+      "source": {
+        "title": "Tong et al. · Nature Communications (2025)",
+        "url": "https://www.nature.com/articles/s41467-025-61128-y"
+      },
+      "applications": [
+        {
+          "id": "silicon-yield",
+          "title": "Raise output per square metre of solar panel",
+          "area": "Energy",
+          "stage": "Lab",
+          "evidence": "The team tested a commercial-sized cell and trialled related surface textures on a production line.",
+          "barrier": "From cell to panel",
+          "kind": "Cost and tradeoffs",
+          "constraint": "A single cell’s efficiency cannot show whether the extra manufacturing steps pay off in finished panels.",
+          "test": "Compare finished panels with standard silicon panels from the same line and reject the new process if cost per delivered watt does not fall.",
+          "source": {
+            "title": "Tong et al. · Nature Communications (2025)",
+            "url": "https://www.nature.com/articles/s41467-025-61128-y"
+          },
+          "ratings": [
+            4,
+            4,
+            2,
+            null,
+            3,
+            3
+          ],
+          "rationale": "Independent certification and production-line trials strengthen the case, although panel costs remain unproven.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "wind-anomalies",
+      "field": "Energy",
+      "title": "Turbine power curves reveal unusual behaviour",
+      "year": 2026,
+      "result": "At one wind farm in China a model identified types of abnormal turbine behaviour with 93.7% average accuracy over 270 days.",
+      "origin": "AI-assisted",
+      "credit": "Zhu and colleagues trained a model to match turbine power plots, their shapes and written descriptions of faults.",
+      "source": {
+        "title": "Zhu et al. · Scientific Reports (2026)",
+        "url": "https://www.nature.com/articles/s41598-026-60125-5"
+      },
+      "applications": [
+        {
+          "id": "flag-turbines",
+          "title": "Prioritise wind turbine inspections",
+          "area": "Energy",
+          "stage": "Field",
+          "evidence": "The team deployed daily monitoring software across 40 turbines and recorded its classifications for review.",
+          "barrier": "Unfamiliar faults",
+          "kind": "Validation",
+          "constraint": "The model was less reliable when the researchers withheld a fault type from training.",
+          "test": "Compare maintenance teams with and without alerts at another farm and reject the tool if it fails to reduce missed faults at equal inspection hours.",
+          "source": {
+            "title": "Zhu et al. · Scientific Reports (2026)",
+            "url": "https://www.nature.com/articles/s41598-026-60125-5"
+          },
+          "ratings": [
+            3,
+            4,
+            3,
+            null,
+            3,
+            3
+          ],
+          "rationale": "A working field deployment supports near-term evaluation, but accuracy on one farm does not establish maintenance savings.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "iron-chromium",
+      "field": "Energy storage",
+      "title": "A molecule changes how a flow battery stores charge",
+      "year": 2026,
+      "result": "An alkaline iron–chromium flow cell ran stably for 500 cycles using a molecule that binds both metals and suppresses unwanted hydrogen production.",
+      "origin": "Human",
+      "credit": "Yang and colleagues changed the chemistry around the metal ions and cycled a laboratory cell.",
+      "source": {
+        "title": "Yang et al. · Nature Communications (2026)",
+        "url": "https://www.nature.com/articles/s41467-026-77810-8"
+      },
+      "applications": [
+        {
+          "id": "grid-flow",
+          "title": "Store electricity for long periods on the grid",
+          "area": "Energy",
+          "stage": "Lab",
+          "evidence": "The cell returned 75.8% of the electrical energy supplied under the reported test conditions.",
+          "barrier": "Energy lost per cycle",
+          "kind": "Cost and tradeoffs",
+          "constraint": "A full installation would also need pumps and tanks, so the cell test alone cannot establish the cost of delivered power.",
+          "test": "Compare pilot systems against a conventional flow battery on the same daily schedule and reject the cost advantage if delivered energy costs as much or more.",
+          "source": {
+            "title": "Yang et al. · Nature Communications (2026)",
+            "url": "https://www.nature.com/articles/s41467-026-77810-8"
+          },
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "Repeated cycling supports the chemistry, but the projected cost of raw materials excludes much of a complete system.",
+          "direct": true
+        },
+        {
+          "id": "shift-solar-output",
+          "via": [
+            "grid-flow",
+            "roofs"
+          ],
+          "title": "Store hot-roof solar output for evening use",
+          "area": "Energy",
+          "stage": "Proposed",
+          "evidence": "A flow battery could move surplus generation from a rooftop tandem array into the evening, when the building still draws power.",
+          "barrier": "Storage losses",
+          "constraint": "A hot roof changes daytime output, and pumps and electrical losses cut the amount of surplus energy available after dark.",
+          "test": "Replay measured rooftop output and building loads for equal-capacity iron–chromium and vanadium systems. Reject the switch if evening grid imports do not fall.",
+          "kind": "Cost and tradeoffs",
+          "prior": {
+            "context": "A building demonstrator stored solar output in a vanadium battery. Can iron–chromium cells deliver more useful surplus under hot-roof conditions?",
+            "title": "Fialho et al. · Energies (2016)",
+            "url": "https://www.mdpi.com/1996-1073/9/7/496"
+          }
+        }
+      ]
+    },
+    {
+      "id": "electrolyte-transfer",
+      "field": "Energy storage",
+      "title": "New electrolyte blends slow battery capacity loss",
+      "year": 2026,
+      "result": "Five recommended electrolytes retained 84% of initial cell capacity on average after 100 cycles, up from 58.2% for the eight starting blends.",
+      "origin": "AI-assisted",
+      "credit": "Hong and colleagues used active learning to choose experiments and transfer results to a broader set of electrolyte blends.",
+      "source": {
+        "title": "Hong et al. · Nature Communications (2026)",
+        "url": "https://www.nature.com/articles/s41467-026-70973-4"
+      },
+      "applications": [
+        {
+          "id": "longer-lithium",
+          "title": "Extend the life of lithium metal batteries",
+          "area": "Energy",
+          "stage": "Lab",
+          "evidence": "The team tested the suggested blends in full cells with lithium metal electrodes.",
+          "barrier": "Long-term capacity retention",
+          "kind": "Durability",
+          "constraint": "The comparison spans 100 cycles and leaves open whether the early advantage lasts.",
+          "test": "Repeat the test on new cell batches for 500 cycles and reject the lifetime advantage if the recommended blends retain no more capacity than the starting set.",
+          "source": {
+            "title": "Hong et al. · Nature Communications (2026)",
+            "url": "https://www.nature.com/articles/s41467-026-70973-4"
+          },
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "The data support a short-term gain in full cells, with longer testing and production-scale checks still needed.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "mixed-polyesters",
+      "field": "Chemistry",
+      "title": "One reactor breaks down mixed polyesters",
+      "year": 2025,
+      "result": "A kilogram-scale experiment recovered chemical building blocks from mixtures of four kinds of polyester using a single reactor followed by purification.",
+      "origin": "Human",
+      "credit": "Curley and colleagues used a catalyst to break down polymers and separated the resulting compounds.",
+      "source": {
+        "title": "Curley et al. · Nature Chemical Engineering (2025)",
+        "url": "https://www.nature.com/articles/s44286-025-00275-x"
+      },
+      "applications": [
+        {
+          "id": "reuse-pet",
+          "title": "Make new PET from mixed plastic waste",
+          "area": "Environment",
+          "stage": "Lab",
+          "evidence": "PET remade from recovered ingredients had mechanical and thermal properties comparable to PET made from commercial ingredients.",
+          "barrier": "Separating ingredients",
+          "kind": "Resource limits",
+          "constraint": "Recovering clean ingredients required multiple steps including extraction and distillation after the reactor.",
+          "test": "Compare mixed recycling with prior sorting on matched waste batches and reject the energy saving if energy per kilogram of equal-quality PET does not fall.",
+          "source": {
+            "title": "Curley et al. · Nature Chemical Engineering (2025)",
+            "url": "https://www.nature.com/articles/s44286-025-00275-x"
+          },
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "Remaking usable plastic is promising, but kilogram trials leave plant-scale separation costs and energy demand uncertain.",
+          "direct": true
+        },
+        {
+          "id": "screen-polyesters",
+          "via": [
+            "reuse-pet",
+            "chip-spectrum"
+          ],
+          "title": "Spot PVC in a polyester recycling line",
+          "area": "Environment",
+          "stage": "Proposed",
+          "evidence": "A compact infrared chip could screen incoming plastic flakes for PVC before mixed polyesters enter the reactor.",
+          "barrier": "Missing wavelengths",
+          "constraint": "The chip may miss the wavelengths that distinguish dirty PET and PVC even if it resolves fine spectral detail.",
+          "test": "Replay labelled spectra using only the demonstrated chip band. Reject the screen if it misses more PVC than a full scanner at equal PET recovery.",
+          "kind": "Measurement",
+          "prior": {
+            "context": "Researchers separated PET and PVC with a wider infrared scan. Does the chip’s narrower window retain enough information?",
+            "title": "PET and PVC separation · Sensors (2015)",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4327123/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "robot-chemistry",
+      "field": "Chemistry",
+      "title": "A robot reuses lessons from an earlier reaction",
+      "year": 2026,
+      "result": "After optimising one reaction, a laboratory robot found conditions for a related reaction in four more rounds, recovering 90% of the theoretical product.",
+      "origin": "AI-assisted",
+      "credit": "Pilon and colleagues used Bayesian optimisation and transfer learning to choose successive experiments on the RoboChem-Flex platform.",
+      "source": {
+        "title": "Pilon et al. · Nature Synthesis (2026)",
+        "url": "https://www.nature.com/articles/s44160-026-01053-0"
+      },
+      "applications": [
+        {
+          "id": "reuse-experiments",
+          "title": "Reduce repeated chemistry experiments",
+          "area": "Chemistry",
+          "stage": "Lab",
+          "evidence": "The team transferred experience between two related reactions and verified the second result at millimole scale.",
+          "barrier": "Transfer to different reactions",
+          "kind": "Validation",
+          "constraint": "Success on a related pair leaves open whether earlier experiments help when the next reaction differs substantially.",
+          "test": "Give both methods the same new reactions and reject transfer learning if it needs as many runs as starting from scratch to reach equal yields.",
+          "source": {
+            "title": "Pilon et al. · Nature Synthesis (2026)",
+            "url": "https://www.nature.com/articles/s44160-026-01053-0"
+          },
+          "ratings": [
+            3,
+            3,
+            2,
+            null,
+            3,
+            3
+          ],
+          "rationale": "The automated platform could help other laboratories, but one reaction pair gives limited evidence of general savings.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "interval-cancer",
+      "field": "Medicine",
+      "title": "AI helped readers catch more cancers at screening",
+      "year": 2026,
+      "result": "In a Swedish randomized trial, screening sensitivity rose from 73.8% to 80.5% with AI support. Specificity stayed at 98.5%.",
+      "credit": "Gommers and the MASAI team used AI to flag suspected cancers and choose how many radiologists would read each scan.",
+      "origin": "AI-assisted",
+      "source": {
+        "title": "MASAI randomized trial · The Lancet",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/41620232/"
+      },
+      "applications": [
+        {
+          "id": "read-scans",
+          "title": "Triage mammograms for a second reader",
+          "area": "Health",
+          "stage": "Field",
+          "evidence": "Between screening rounds, researchers saw 1.55 cancers per 1,000 in the AI arm versus 1.76 in the control arm. The trial met its non-inferiority goal. It did not establish superiority on this outcome.",
+          "kind": "Transfer",
+          "barrier": "Different screening populations",
+          "constraint": "A different scanner mix or screening interval could change which cancers get missed.",
+          "test": "Compare published interval cancer rates against standard double reading at independent sites. Flag sites where the upper confidence bound exceeds the trial’s 1.20 ratio margin.",
+          "source": {
+            "title": "MASAI randomized trial · The Lancet",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/41620232/"
+          },
+          "ratings": [
+            5,
+            4,
+            3,
+            3,
+            4,
+            3
+          ],
+          "rationale": "A randomized screening trial supports a potentially broad use. Adoption depends on clinical validation elsewhere and local reading costs.",
+          "direct": true,
+          "cost": {
+            "title": "Swedish economic model · European Radiology",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/40684064/",
+            "context": "A Swedish model projected savings for AI-assisted screening. Actual procurement costs and the workflow used locally could change that projection."
+          }
+        },
+        {
+          "id": "context-check",
+          "via": [
+            "read-scans",
+            "virtual-labels"
+          ],
+          "title": "Check whether scanner context changes screening results",
+          "area": "Health",
+          "stage": "Proposed",
+          "evidence": "A microscopy lesson could inform audits of mammography models. Measure errors separately by scanner family and software version.",
+          "kind": "Transfer",
+          "barrier": "Confounded equipment changes",
+          "constraint": "Different clinics may use different equipment and serve different populations. A scanner label could merely identify the clinic.",
+          "test": "With published aggregate audit data, compare errors across matched sites. Reject scanner-specific adjustment if it does no better than a site-only baseline.",
+          "prior": {
+            "context": "The VAIB study already tested population mismatch. Can context predict which independent sites need closer review?",
+            "title": "VAIB retrospective study · npj Digital Medicine",
+            "url": "https://www.nature.com/articles/s41746-025-01623-0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "salt-trial",
+      "field": "Medicine",
+      "title": "Fewer repeat strokes in a salt substitution trial",
+      "year": 2025,
+      "result": "In rural China, the rate of recurrent stroke was 14% lower with a potassium-containing salt substitute than with regular salt.",
+      "credit": "Ding and colleagues analysed participants with a prior stroke in the cluster-randomized SSaSS study.",
+      "origin": "Human",
+      "source": {
+        "title": "Ding et al. · JAMA Cardiology",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39908026/"
+      },
+      "applications": [
+        {
+          "id": "stroke-prevention",
+          "title": "Evaluate community stroke prevention",
+          "area": "Health",
+          "stage": "Field",
+          "evidence": "The rate ratio was 0.86 with a 95% confidence interval of 0.77 to 0.95. The comparison applies to the study population and requires clinical safety assessment elsewhere.",
+          "kind": "Local conditions",
+          "barrier": "Where dietary salt comes from",
+          "constraint": "Household substitution may have little reach where processed foods supply most sodium. Potassium safety depends on the population.",
+          "test": "Compare existing regional trial estimates by household share of sodium. Drop extrapolation if the effect disappears in low-share regions.",
+          "source": {
+            "title": "Ding et al. · JAMA Cardiology",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/39908026/"
+          },
+          "ratings": [
+            5,
+            4,
+            3,
+            4,
+            4,
+            4
+          ],
+          "rationale": "Clinical outcomes and a low-cost household product support broad potential. Local diet, eligibility and the trial’s free provision limit transfer.",
+          "direct": true,
+          "cost": {
+            "title": "SSaSS cost analysis · Circulation",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/35311346/",
+            "context": "The wider SSaSS economic analysis estimated lower costs with better outcomes in rural China. It includes participants without previous strokes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-pulse",
+      "field": "Nuclear science",
+      "title": "A fusion plasma lasted nearly 39 minutes",
+      "year": 2026,
+      "result": "WEST held a plasma for 2,322 seconds on 10 December 2026. The experiment required external heating. Duration alone says nothing about net electricity.",
+      "credit": "The CEA WEST team sustained a deuterium plasma in France. ITER reported the milestone on 15 December.",
+      "origin": "Human",
+      "source": {
+        "title": "WEST operating report · ITER",
+        "url": "https://www.iter.org/whatsnew/523"
+      },
+      "applications": [
+        {
+          "id": "long-pulse",
+          "title": "Test components under sustained plasma exposure",
+          "area": "Energy",
+          "stage": "Lab",
+          "evidence": "One long pulse delivered 4.6 gigajoules of heating input, giving researchers a way to study extended exposure.",
+          "kind": "Durability",
+          "barrier": "Repeat operation",
+          "constraint": "A single run cannot establish how often components need inspection or replacement.",
+          "test": "Compare published damage per hour for repeated long and short runs at matched heat load. Reject the durability claim if wear accelerates.",
+          "source": {
+            "title": "WEST operating report · ITER",
+            "url": "https://www.iter.org/whatsnew/523"
+          },
+          "ratings": [
+            3,
+            2,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "An operator milestone on specialized hardware supports longer component trials. Repeated duty and costs remain open.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "plasma-exit",
+      "field": "Nuclear science",
+      "title": "Learning how to end a fusion pulse",
+      "year": 2025,
+      "result": "A model trained largely on lower-performance pulses guided experiments on how to end more demanding tokamak discharges.",
+      "credit": "Wang and colleagues combined physics with machine learning and used reinforcement learning to plan the power-down at TCV.",
+      "origin": "AI-assisted",
+      "source": {
+        "title": "Wang et al. · Nature Communications",
+        "url": "https://www.nature.com/articles/s41467-025-63917-x"
+      },
+      "applications": [
+        {
+          "id": "plasma-stop",
+          "title": "Reduce disruptions as a plasma winds down",
+          "area": "Energy",
+          "stage": "Lab",
+          "evidence": "The team tested model-designed shutdowns on the Swiss TCV machine. Hardware failures remained a source of uncertainty.",
+          "kind": "Transfer",
+          "barrier": "Rare failures",
+          "constraint": "A plan that works in normal operation may fail when a heating system drops out.",
+          "test": "Compare published failed shutdown counts with expert plans at similar starting conditions. Withhold support if the advantage disappears when fault cases are included.",
+          "source": {
+            "title": "Wang et al. · Nature Communications",
+            "url": "https://www.nature.com/articles/s41467-025-63917-x"
+          },
+          "ratings": [
+            3,
+            3,
+            2,
+            null,
+            2,
+            3
+          ],
+          "rationale": "Direct experiments support a specialist use. Each new machine introduces different failure modes.",
+          "direct": true
+        },
+        {
+          "id": "pulse-warnings",
+          "via": [
+            "plasma-stop",
+            "flag-turbines"
+          ],
+          "title": "Look for warning signs before a failed shutdown",
+          "area": "Energy",
+          "stage": "Proposed",
+          "evidence": "A wind farm classifier compares curves with known fault shapes. A similar archive of plasma shutdown traces might flag a failing ramp earlier.",
+          "kind": "Validation",
+          "barrier": "Unseen failures",
+          "constraint": "A model trained on common failures may miss the rare ones that matter most.",
+          "test": "Replay archived shutdowns with an entire fault class held out. Reject if warning time fails to improve over the existing detector at equal false alarm rates.",
+          "prior": {
+            "context": "Plasma disruption prediction already exists. The open comparison concerns lead time on withheld shutdown faults.",
+            "title": "Disruption prediction · Nature Communications",
+            "url": "https://www.nature.com/articles/s41467-024-46242-7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stream-speech",
+      "field": "Neuroscience",
+      "title": "Turning silent speech into a voice in real time",
+      "year": 2025,
+      "result": "A participant with severe paralysis produced synthesized speech in a version of their former voice. The decoder processed signals in 80-millisecond steps.",
+      "credit": "Littlejohn and colleagues used recurrent neural networks to decode cortical recordings.",
+      "origin": "AI-assisted",
+      "source": {
+        "title": "Littlejohn et al. · Nature Neuroscience",
+        "url": "https://www.nature.com/articles/s41593-025-01905-6"
+      },
+      "applications": [
+        {
+          "id": "restore-speech",
+          "title": "Restore conversational speech after paralysis",
+          "area": "Health",
+          "stage": "Lab",
+          "evidence": "One participant used the streaming interface. The time step is only one part of the delay a listener experiences.",
+          "kind": "Transfer",
+          "barrier": "Personal calibration",
+          "constraint": "Implanted sensors and person-specific training may limit who can use the system at home.",
+          "test": "Compare independent reports of intelligible words per minute after weeks without recalibration against each participant’s usual communication aid. Drop the advantage if it fades.",
+          "source": {
+            "title": "Littlejohn et al. · Nature Neuroscience",
+            "url": "https://www.nature.com/articles/s41593-025-01905-6"
+          },
+          "ratings": [
+            4,
+            2,
+            2,
+            null,
+            1,
+            2
+          ],
+          "rationale": "The potential individual benefit is large. A single implanted interface gives little evidence of scalable delivery.",
+          "direct": true
+        },
+        {
+          "id": "speech-noise",
+          "via": [
+            "restore-speech",
+            "clean-strain"
+          ],
+          "title": "Protect speech decoding from equipment noise",
+          "area": "Health",
+          "stage": "Proposed",
+          "evidence": "Gravity detectors monitor environmental noise separately. An independent noise reference might help isolate electrical interference in archived speech recordings.",
+          "kind": "Measurement",
+          "barrier": "Speech in the reference",
+          "constraint": "A reference that picks up speech could remove genuine signal and inflate apparent accuracy on familiar recordings.",
+          "test": "Compare existing recordings with simulated interference against standard filtering. Reject if held-out intelligibility falls or the reference alone predicts words.",
+          "prior": {
+            "context": "Speech interface research already checks for acoustic leakage. This proposal tests noise removal on previously recorded signals.",
+            "title": "Speech synthesis and artefact checks · Scientific Reports",
+            "url": "https://www.nature.com/articles/s41598-024-60277-2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sleep-recall",
+      "field": "Neuroscience",
+      "title": "Sleep cues helped with difficult word pairs",
+      "year": 2025,
+      "result": "Tailoring cues during sleep to earlier recall improved error correction on difficult word pairs in a laboratory study.",
+      "credit": "Shin and colleagues compared personalized sound cues with standard cues and a control group.",
+      "origin": "Human",
+      "source": {
+        "title": "Shin et al. · npj Science of Learning",
+        "url": "https://www.nature.com/articles/s41539-025-00340-3"
+      },
+      "applications": [
+        {
+          "id": "word-pairs",
+          "title": "Reinforce hard-to-recall vocabulary",
+          "area": "Education",
+          "stage": "Lab",
+          "evidence": "The team measured recall after a monitored night. Durable benefits in everyday learning remain uncertain.",
+          "kind": "Transfer",
+          "barrier": "Short follow-up",
+          "constraint": "An advantage the next morning may be gone a week later.",
+          "test": "Compare published week-later retention with equally timed daytime practice. Reject durable benefit if the gap vanishes.",
+          "source": {
+            "title": "Shin et al. · npj Science of Learning",
+            "url": "https://www.nature.com/articles/s41539-025-00340-3"
+          },
+          "ratings": [
+            2,
+            3,
+            2,
+            null,
+            3,
+            2
+          ],
+          "rationale": "A controlled task shows short-term recall. Monitoring and unknown long-term retention constrain practical value.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "ion-clock",
+      "field": "Physics",
+      "title": "An atomic clock with less timing uncertainty",
+      "year": 2025,
+      "result": "The team reported fractional systematic uncertainty of 5.5 parts in ten quintillion. This measures possible bias in the clock frequency.",
+      "credit": "The NIST team compared a trapped aluminium ion clock against an optical reference.",
+      "origin": "Human",
+      "source": {
+        "title": "Single-ion optical clock · NIST",
+        "url": "https://www.nist.gov/news-events/news/2025/07/nist-ion-clock-sets-new-record-most-accurate-clock-world"
+      },
+      "applications": [
+        {
+          "id": "optical-standard",
+          "title": "Compare future definitions of the second",
+          "area": "Metrology",
+          "stage": "Lab",
+          "evidence": "The laboratory clock provides a precise rate for comparisons with other time standards.",
+          "kind": "Measurement",
+          "barrier": "Transferring time between laboratories",
+          "constraint": "Errors along the comparison link may exceed uncertainty in the clock.",
+          "test": "Compare published remote and local frequency ratios. Reject equivalent precision if the extra link uncertainty exceeds the clock budget.",
+          "source": {
+            "title": "Single-ion optical clock · NIST",
+            "url": "https://www.nist.gov/news-events/news/2025/07/nist-ion-clock-sets-new-record-most-accurate-clock-world"
+          },
+          "ratings": [
+            3,
+            3,
+            2,
+            null,
+            2,
+            3
+          ],
+          "rationale": "Precision supports reference laboratories. Specialist equipment and independent clock comparisons limit immediate reach.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "detector-noise",
+      "field": "Physics",
+      "title": "Listening past the noise in gravity detectors",
+      "year": 2025,
+      "result": "The preprint reports a 1.4% increase in estimated detection range for merging neutron stars after noise removal.",
+      "credit": "Reissel and colleagues selected environmental channels and applied DeepClean machine learning to estimate detector noise.",
+      "origin": "AI-assisted",
+      "source": {
+        "title": "Coherence DeepClean · arXiv preprint",
+        "url": "https://arxiv.org/abs/2501.04883"
+      },
+      "applications": [
+        {
+          "id": "clean-strain",
+          "title": "Extend gravitational wave searches",
+          "area": "Astronomy",
+          "stage": "Lab",
+          "evidence": "The gain is in sensitivity estimated from detector data. The study does not count extra confirmed mergers.",
+          "kind": "Measurement",
+          "barrier": "Removing a real signal",
+          "constraint": "Subtracting a correlated reference channel could also erase part of a rare event.",
+          "test": "Compare recovery of blinded synthetic signals in archived data with and without cleaning. Reject if amplitude bias grows beyond calibration uncertainty.",
+          "source": {
+            "title": "Coherence DeepClean · arXiv preprint",
+            "url": "https://arxiv.org/abs/2501.04883"
+          },
+          "ratings": [
+            2,
+            2,
+            2,
+            null,
+            3,
+            3
+          ],
+          "rationale": "Software can travel between instruments, but an estimated range change needs independent signal checks.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "mycelium-film",
+      "field": "Biotechnology",
+      "title": "Fungal films change with humidity",
+      "year": 2025,
+      "result": "A thin fungal film responded reversibly to changes in moisture, suggesting a way to sense humidity.",
+      "credit": "Sinha and colleagues at Empa measured the properties of films made from fungal fibres and their natural matrix.",
+      "origin": "Human",
+      "source": {
+        "title": "Living mycelial materials · Empa",
+        "url": "https://www.empa.ch/web/s604/living-mycelial-materials"
+      },
+      "applications": [
+        {
+          "id": "fungal-indicator",
+          "title": "Indicate moisture in packaging",
+          "area": "Manufacturing",
+          "stage": "Lab",
+          "evidence": "The material showed a reversible response. Reliable package monitoring remains a possible use.",
+          "kind": "Durability",
+          "barrier": "Drift through repeated cycles",
+          "constraint": "A film that returns slowly to its initial shape could report an earlier humidity level.",
+          "test": "Compare published repeated-cycle errors against commercial humidity cards. Drop the idea if the film misses more excursions.",
+          "source": {
+            "title": "Living mycelial materials · Empa",
+            "url": "https://www.empa.ch/web/s604/living-mycelial-materials"
+          },
+          "ratings": [
+            2,
+            2,
+            2,
+            null,
+            2,
+            2
+          ],
+          "rationale": "A material response is an early step toward a disposable indicator. There is no production comparison here.",
+          "direct": true
+        },
+        {
+          "id": "film-readout",
+          "via": [
+            "fungal-indicator",
+            "snapshot-spectrum"
+          ],
+          "title": "Read humidity films before changes become visible",
+          "area": "Manufacturing",
+          "stage": "Proposed",
+          "evidence": "A small spectral reader might distinguish moisture changes in a fungal film even when the visible colour barely changes.",
+          "kind": "Measurement",
+          "barrier": "Ageing and lighting",
+          "constraint": "The film might change shape without a stable spectral signature. Ambient light could dominate the reading.",
+          "test": "Compare archived spectra across humidity cycles against ordinary colour readings. Reject if a held-out film shows no reduction in humidity error.",
+          "prior": {
+            "context": "Optical readout works in cellulose humidity films. A comparable signal in the fungal material remains unconfirmed.",
+            "title": "Optical cellulose film · PubMed",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/31400423/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cell-context",
+      "field": "Biotechnology",
+      "title": "A cell’s surroundings help predict its internal structures",
+      "year": 2025,
+      "result": "Accounting for unusual cell contexts improved predictions of where structures appear in images without fluorescent labels.",
+      "credit": "Elmalam and Zaritsky included cell context in the CELTIC deep learning model for microscopy.",
+      "origin": "AI-assisted",
+      "source": {
+        "title": "CELTIC · Nature Methods",
+        "url": "https://www.nature.com/articles/s41592-025-02960-4"
+      },
+      "applications": [
+        {
+          "id": "virtual-labels",
+          "title": "Interpret microscopy without extra staining",
+          "area": "Imaging",
+          "stage": "Lab",
+          "evidence": "The model improved labelling in unusual cases such as cells at a colony edge. The predicted images are estimates.",
+          "kind": "Transfer",
+          "barrier": "Different microscopes",
+          "constraint": "Optical differences across instruments can change how a prediction should be interpreted.",
+          "test": "On existing annotated image archives, hold out an entire microscope. Reject transfer if agreement with measured labels falls below the context-free baseline.",
+          "source": {
+            "title": "CELTIC · Nature Methods",
+            "url": "https://www.nature.com/articles/s41592-025-02960-4"
+          },
+          "ratings": [
+            3,
+            3,
+            2,
+            null,
+            3,
+            3
+          ],
+          "rationale": "Software could reuse image archives at scale. Performance outside the training setting remains uncertain.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "sound-grating",
+      "field": "Photonics",
+      "title": "Sound separates colours inside a tiny optical chip",
+      "year": 2025,
+      "result": "A waveguide just 1 mm long distinguished wavelengths 0.56 nm apart over a 110 nm band.",
+      "credit": "Jia-Qi Wang and colleagues used sound waves to produce a tunable optical reflector.",
+      "origin": "Human",
+      "source": {
+        "title": "Brillouin spectrometer · Nature Communications",
+        "url": "https://www.nature.com/articles/s41467-025-66638-3"
+      },
+      "applications": [
+        {
+          "id": "chip-spectrum",
+          "title": "Resolve close spectral lines on a chip",
+          "area": "Metrology",
+          "stage": "Lab",
+          "evidence": "The optical circuit resolved closely spaced wavelengths in a laboratory instrument. The chip length excludes the supporting equipment.",
+          "kind": "Resource limits",
+          "barrier": "Size of the complete instrument",
+          "constraint": "External drive and readout equipment could dominate the package.",
+          "test": "Compare total volume and power with a grating spectrometer at matched resolution and range. Drop the compactness claim if volume does not fall.",
+          "source": {
+            "title": "Brillouin spectrometer · Nature Communications",
+            "url": "https://www.nature.com/articles/s41467-025-66638-3"
+          },
+          "ratings": [
+            3,
+            3,
+            2,
+            null,
+            3,
+            2
+          ],
+          "rationale": "A small optical element could serve many instruments, but the size and cost of a complete package remain open.",
+          "direct": true
+        }
+      ]
+    },
+    {
+      "id": "film-spectrum",
+      "field": "Photonics",
+      "title": "A single exposure can recover a spectrum",
+      "year": 2025,
+      "result": "A compact experimental spectrometer reconstructed both narrow and broad spectra from one exposure.",
+      "credit": "Bhatti and colleagues trained a deep network to reconstruct spectra from light passing through layered films.",
+      "origin": "AI-assisted",
+      "source": {
+        "title": "Bhatti et al. · Scientific Reports",
+        "url": "https://www.nature.com/articles/s41598-025-06691-6"
+      },
+      "applications": [
+        {
+          "id": "snapshot-spectrum",
+          "title": "Measure changing light without scanning",
+          "area": "Imaging",
+          "stage": "Lab",
+          "evidence": "Single-shot reconstruction worked for the tested light mixtures. Other spectra may produce similar sensor readings.",
+          "kind": "Measurement",
+          "barrier": "Ambiguous light mixtures",
+          "constraint": "Different spectra can map to similar pixel values and the decoder could favour familiar mixtures.",
+          "test": "Withhold one light source family and compare peak errors to a scanning reference. Reject if errors exceed those of a conventional reconstruction.",
+          "source": {
+            "title": "Bhatti et al. · Scientific Reports",
+            "url": "https://www.nature.com/articles/s41598-025-06691-6"
+          },
+          "ratings": [
+            3,
+            3,
+            2,
+            null,
+            3,
+            3
+          ],
+          "rationale": "Single-exposure sensing could fit camera production. Calibration across new light sources remains uncertain.",
+          "direct": true
+        }
+      ]
+    },
+    {
       "id": "fiber-seismology",
       "field": "Geophysics",
       "title": "Telecom cables can sense earthquakes",
@@ -25,7 +2358,16 @@
             "url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2023.1130898/full"
           },
           "id": "whales",
-          "kind": "Measurement"
+          "kind": "Measurement",
+          "rationale": "Two Arctic cables demonstrated tracking. Extending coverage requires suitable cable geometry and access.",
+          "ratings": [
+            3,
+            3,
+            3,
+            null,
+            3,
+            3
+          ]
         },
         {
           "title": "Measure how deeply rain soaks into soil",
@@ -40,13 +2382,24 @@
             "url": "https://www.nature.com/articles/s41467-024-50690-6"
           },
           "id": "soil",
-          "kind": "Measurement"
+          "kind": "Measurement",
+          "rationale": "A field comparison supports local use where fibre already exists. New soils need reference probes.",
+          "ratings": [
+            3,
+            3,
+            3,
+            null,
+            3,
+            3
+          ]
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "A seismic array on California telecom fiber"
     },
     {
       "id": "radiative-cooling",
-      "field": "Materials",
+      "field": "Materials science",
       "title": "Cooling in direct sunlight",
       "year": 2014,
       "result": "A rooftop surface reflected sunlight and radiated heat into the sky, cooling to 4.9°C below the surrounding air in direct sun.",
@@ -68,7 +2421,16 @@
             "url": "https://www.nature.com/articles/nenergy2017143"
           },
           "id": "panels",
-          "kind": "Resource limits"
+          "kind": "Resource limits",
+          "rationale": "Cooling load is widespread but the demonstration was short and roof area limits output.",
+          "ratings": [
+            4,
+            3,
+            3,
+            null,
+            2,
+            3
+          ]
         },
         {
           "title": "Collect dew during daylight",
@@ -83,7 +2445,16 @@
             "url": "https://pubmed.ncbi.nlm.nih.gov/34162540/"
           },
           "id": "dew",
-          "kind": "Local conditions"
+          "kind": "Local conditions",
+          "rationale": "Passive collection has local value. Low yields and dependence on humidity constrain supply.",
+          "ratings": [
+            3,
+            3,
+            3,
+            null,
+            2,
+            2
+          ]
         },
         {
           "id": "solar-heat",
@@ -105,7 +2476,9 @@
             "url": "https://www.kit.edu/kit/english/pi_2026_071_hybrid-energy-system-one-roof-for-electricity-heating-and-cooling.php"
           }
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Raman et al."
     },
     {
       "id": "compressed-sensing",
@@ -131,7 +2504,16 @@
             "url": "https://pubmed.ncbi.nlm.nih.gov/34273712/"
           },
           "id": "mri",
-          "kind": "Measurement"
+          "kind": "Measurement",
+          "rationale": "Faster scans could free clinical capacity. Reader assessments cover a limited set of sequences.",
+          "ratings": [
+            4,
+            3,
+            3,
+            null,
+            3,
+            4
+          ]
         },
         {
           "title": "Separate close radio sources in sky maps",
@@ -146,7 +2528,16 @@
             "url": "https://arxiv.org/abs/1406.7242"
           },
           "id": "radio",
-          "kind": "Measurement"
+          "kind": "Measurement",
+          "rationale": "Software can reuse existing telescope data but results depend on the noise in each observation.",
+          "ratings": [
+            3,
+            3,
+            3,
+            null,
+            3,
+            4
+          ]
         },
         {
           "id": "muon-maps",
@@ -168,7 +2559,9 @@
             "url": "https://doi.org/10.1007/s41365-026-01956-9"
           }
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Candès, Romberg & Tao"
     },
     {
       "id": "cool-streets",
@@ -194,9 +2587,20 @@
             "url": "https://doi.org/10.1016/j.buildenv.2026.114373"
           },
           "id": "walk",
-          "kind": "Cost and tradeoffs"
+          "kind": "Cost and tradeoffs",
+          "rationale": "Many cities could use cooler paving. The pedestrian benefit is less certain than surface cooling.",
+          "ratings": [
+            4,
+            2,
+            3,
+            null,
+            3,
+            4
+          ]
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Covina field study"
     },
     {
       "id": "cosmic-muon-imaging",
@@ -222,7 +2626,16 @@
             "url": "https://www.nature.com/articles/s41467-023-36351-0"
           },
           "id": "corridor",
-          "kind": "Measurement"
+          "kind": "Measurement",
+          "rationale": "A well-defined field result addresses a small number of accessible sites.",
+          "ratings": [
+            2,
+            3,
+            3,
+            null,
+            2,
+            3
+          ]
         },
         {
           "title": "Detect changes inside a volcano",
@@ -237,9 +2650,20 @@
             "url": "https://www.nature.com/articles/s41598-019-39606-3"
           },
           "id": "volcano",
-          "kind": "Speed"
+          "kind": "Speed",
+          "rationale": "Hazard monitoring has high potential benefit. Slow measurements and instrument siting limit reach.",
+          "ratings": [
+            4,
+            3,
+            3,
+            null,
+            2,
+            3
+          ]
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Discovery of a big void in Khufu’s Pyramid"
     },
     {
       "id": "peer-comparison",
@@ -265,7 +2689,21 @@
             "url": "https://doi.org/10.1257/aer.104.10.3003"
           },
           "id": "reports",
-          "kind": "Cost and tradeoffs"
+          "kind": "Cost and tradeoffs",
+          "rationale": "Existing utility channels reach households at scale. Persistence of savings affects the case for repeated delivery.",
+          "ratings": [
+            3,
+            4,
+            5,
+            3,
+            5,
+            5
+          ],
+          "cost": {
+            "title": "Allcott and Kessler · NBER",
+            "url": "https://www.nber.org/papers/w21671",
+            "context": "An experiment on utility reports estimated positive welfare gains, smaller than a conventional assessment suggested."
+          }
         },
         {
           "title": "Save water in the shower",
@@ -280,9 +2718,20 @@
             "url": "https://www.nber.org/papers/w31845"
           },
           "id": "showers",
-          "kind": "Cost and tradeoffs"
+          "kind": "Cost and tradeoffs",
+          "rationale": "A field comparison supports rapid feedback. Meter installation limits wider reach.",
+          "ratings": [
+            3,
+            4,
+            3,
+            null,
+            3,
+            3
+          ]
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Ferraro & Price"
     },
     {
       "id": "riblet-surfaces",
@@ -308,7 +2757,16 @@
             "url": "https://newsroom.lufthansa-technik.com/flying-more-sustainably-with-shark-skin-lufthansa-group-tests-next-generation-aeroshark/"
           },
           "id": "aircraft",
-          "kind": "Durability"
+          "kind": "Durability",
+          "rationale": "An operator documents fleet use. Fuel savings after wear and installation costs need independent checks.",
+          "ratings": [
+            4,
+            3,
+            5,
+            null,
+            4,
+            5
+          ]
         },
         {
           "title": "Improve wind turbine blades",
@@ -323,9 +2781,20 @@
             "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/we.2622"
           },
           "id": "turbines",
-          "kind": "Local conditions"
+          "kind": "Local conditions",
+          "rationale": "The potential energy benefit spans many turbines. A tunnel profile leaves performance on full blades uncertain.",
+          "ratings": [
+            4,
+            3,
+            2,
+            null,
+            2,
+            3
+          ]
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Walsh"
     },
     {
       "id": "inscription-restoration",
@@ -351,9 +2820,20 @@
             "url": "https://www.nature.com/articles/s41586-025-09292-5"
           },
           "id": "latin",
-          "kind": "Validation"
+          "kind": "Validation",
+          "rationale": "A digital tool can reach many historians, though ranking candidate text is a narrow use.",
+          "ratings": [
+            2,
+            3,
+            2,
+            null,
+            4,
+            4
+          ]
         }
-      ]
+      ],
+      "origin": "AI-assisted",
+      "credit": "Assael and colleagues used Ithaca to suggest missing Greek text."
     },
     {
       "id": "satellite-gravity",
@@ -379,7 +2859,16 @@
             "url": "https://ntrs.nasa.gov/citations/20120015017"
           },
           "id": "aquifers",
-          "kind": "Measurement"
+          "kind": "Measurement",
+          "rationale": "Wide geographic coverage supports water planning. Separating water stores still needs local evidence.",
+          "ratings": [
+            4,
+            3,
+            3,
+            null,
+            4,
+            3
+          ]
         },
         {
           "title": "Map drought below the surface",
@@ -394,7 +2883,16 @@
             "url": "https://earth.gsfc.nasa.gov/hydro/data/groundwater-and-soil-moisture-conditions-grace-data-assimilation"
           },
           "id": "drought",
-          "kind": "Measurement"
+          "kind": "Measurement",
+          "rationale": "Weekly operational coverage and broad reach support planning, with local uncertainty in modeled estimates.",
+          "ratings": [
+            4,
+            3,
+            5,
+            null,
+            5,
+            5
+          ]
         },
         {
           "id": "local-drought",
@@ -416,7 +2914,9 @@
             "url": "https://repository.library.noaa.gov/view/noaa/37597/noaa_37597_DS1.pdf"
           }
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Water Flow in the Amazon"
     },
     {
       "id": "tandem-solar",
@@ -442,7 +2942,16 @@
             "url": "https://www.nature.com/articles/s41560-020-00687-4"
           },
           "id": "roofs",
-          "kind": "Local conditions"
+          "kind": "Local conditions",
+          "rationale": "Outdoor results support higher output potential. Manufacturing and performance across climates need work.",
+          "ratings": [
+            4,
+            3,
+            3,
+            null,
+            3,
+            3
+          ]
         },
         {
           "title": "Charge electric cars from sunlight",
@@ -457,9 +2966,20 @@
             "url": "https://www.nature.com/articles/s41586-026-11296-8"
           },
           "id": "cars",
-          "kind": "Durability"
+          "kind": "Durability",
+          "rationale": "A full-size module worked on a car for weeks. Vehicle integration requires much longer durability.",
+          "ratings": [
+            3,
+            3,
+            3,
+            null,
+            2,
+            3
+          ]
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Mailoa et al."
     },
     {
       "id": "pulsar-timing",
@@ -485,7 +3005,16 @@
             "url": "https://www.nasa.gov/centers-and-facilities/goddard/nasa-team-first-to-demonstrate-x-ray-navigation-in-space/"
           },
           "id": "navigate",
-          "kind": "Resource limits"
+          "kind": "Resource limits",
+          "rationale": "Space station results support specialist navigation. Mass and power limit wider spacecraft use.",
+          "ratings": [
+            3,
+            3,
+            3,
+            null,
+            2,
+            2
+          ]
         },
         {
           "title": "Listen for slow ripples in spacetime",
@@ -500,9 +3029,20 @@
             "url": "https://nanograv.org/15yr/Summary/Background"
           },
           "id": "waves",
-          "kind": "Validation"
+          "kind": "Validation",
+          "rationale": "A working observatory network supports fundamental research. Direct users are specialist teams.",
+          "ratings": [
+            2,
+            4,
+            5,
+            null,
+            2,
+            5
+          ]
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Observation of a Rapidly Pulsating Radio Source"
     },
     {
       "id": "tree-canopy",
@@ -528,7 +3068,16 @@
             "url": "https://research.monash.edu/en/publications/temperature-and-human-thermal-comfort-effects-of-street-trees-acr/"
           },
           "id": "shade",
-          "kind": "Local conditions"
+          "kind": "Local conditions",
+          "rationale": "Field measurements suggest broad urban benefits. City design and time to grow canopy limit near-term coverage.",
+          "ratings": [
+            4,
+            3,
+            3,
+            null,
+            3,
+            3
+          ]
         },
         {
           "id": "shaded-roads",
@@ -550,11 +3099,13 @@
             "url": "https://doi.org/10.1088/1748-9326/11/2/024003"
           }
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Ziter et al."
     },
     {
       "id": "carbonated-concrete",
-      "field": "Materials",
+      "field": "Materials science",
       "title": "Binding carbon dioxide in concrete",
       "year": 2016,
       "result": "In a factory trial, fresh concrete absorbed about 88% of the injected carbon dioxide, yet the estimated footprint of the blocks fell by only 1.4%.",
@@ -576,9 +3127,20 @@
             "url": "https://www.nature.com/articles/s41467-021-21148-w"
           },
           "id": "blocks",
-          "kind": "Cost and tradeoffs"
+          "kind": "Cost and tradeoffs",
+          "rationale": "Construction has large potential reach. Comparisons show inconsistent strength and small net savings in one trial.",
+          "ratings": [
+            4,
+            4,
+            3,
+            null,
+            3,
+            3
+          ]
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Monkman and MacDonald"
     },
     {
       "id": "ungauged-rivers",
@@ -604,9 +3166,25 @@
             "url": "https://research.google/blog/a-flood-forecasting-ai-model-trained-and-evaluated-globally/"
           },
           "id": "floods",
-          "kind": "Validation"
+          "kind": "Validation",
+          "rationale": "Forecasts already cover many rivers. Testing at unmeasured sites and demonstrating avoided losses remain difficult.",
+          "ratings": [
+            5,
+            4,
+            5,
+            null,
+            5,
+            5
+          ],
+          "cost": {
+            "title": "Flood Hub terms of access · Google Research",
+            "url": "https://sites.research.google/floodforecasting/",
+            "context": "Access is free to the public. The provider’s full operating costs and the cost of acting on warnings remain unclear."
+          }
         }
-      ]
+      ],
+      "origin": "AI-assisted",
+      "credit": "Nearing and colleagues used machine learning to predict flow in rivers without gauges."
     },
     {
       "id": "sodium-storage",
@@ -632,9 +3210,25 @@
             "url": "https://www.iea.org/reports/global-ev-outlook-2026/electric-vehicle-batteries"
           },
           "id": "vehicles",
-          "kind": "Resource limits"
+          "kind": "Resource limits",
+          "rationale": "A vehicle launch demonstrates limited commercial use. Pack volume narrows the range of suitable trips.",
+          "ratings": [
+            4,
+            3,
+            4,
+            2,
+            3,
+            4
+          ],
+          "cost": {
+            "title": "Global EV Outlook 2026 · IEA",
+            "url": "https://www.iea.org/reports/global-ev-outlook-2026/electric-vehicle-batteries",
+            "context": "The IEA reports a cost competition problem against lithium iron phosphate cells at current lithium prices. Cold climates could shift the comparison."
+          }
         }
-      ]
+      ],
+      "origin": "Human",
+      "credit": "Stevens and Dahn"
     }
   ]
 }

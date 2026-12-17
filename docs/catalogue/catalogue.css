@@ -100,3 +100,43 @@ em{font:italic 1em Georgia,serif;color:var(--sun)}
 .jump-agent{display:none}
 @media(max-width:780px){.jump-agent{display:block;color:#88edd0}.assignment{scroll-margin-top:18px}}
 @media(max-width:355px){.summary{gap:6px;font-size:12px}}
+.filter-row select{flex:1 1 130px;width:0}
+.filter-row input{flex:1 1 100%}
+#ranking:not([hidden]){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;margin-top:18px;font-size:15px}
+#order{background:#101727;color:#8af1d7;border:1px solid #32435a;border-radius:8px;font:inherit;padding:8px;margin-left:6px}
+#guide{color:var(--quiet);font-size:14px;margin:15px 0 0}
+.score,.metric{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#89e8d2;font-variant-numeric:tabular-nums}
+.score{border-bottom:1px solid var(--rule);margin-bottom:18px;padding-bottom:12px}
+.score b{font-size:22px;letter-spacing:-.03em}
+.blocker{font-size:14px;color:#f5bf8c;margin-bottom:20px}
+.breakdown{background:#101421;border:1px solid #2d3850;border-radius:16px;margin-top:16px;padding:20px}
+.breakdown h2{font-size:30px;margin-top:8px;color:#89e8d2}
+.metric{display:grid;grid-template-columns:minmax(132px,1.7fr) 1fr 63px;margin:9px 0;font-size:14px}
+.metric span:first-child,.method p,.breakdown p{color:#c3c9d9}
+.metric span:last-child{text-align:right}
+.bar{height:6px;border-radius:6px;background:linear-gradient(90deg,#79dfce var(--value),#303849 var(--value))}
+.method{font-size:14px;max-width:680px}
+.breakdown .method{margin-top:16px}
+@media(max-width:900px){.filter-row select{flex:1 1 29%}}
+@media(max-width:600px){
+ .filter-row select{flex:1 1 44%}
+ #browser>.modes{gap:8px;justify-content:space-between;font-size:clamp(12px,3.65vw,16px)}
+ .metric{font-size:12px;gap:5px}
+ .breakdown{padding:14px}
+}
+#toggle{display:none}
+#filters{display:contents}
+.intro p a{color:#91e6d2}
+.intro p a:hover{text-decoration:underline}
+.assignment .modes{justify-content:space-between;gap:6px}
+@media(max-width:640px){
+ #toggle{display:block;background:#18213a;color:#b6c7ff;border-radius:8px;padding:12px;font-size:14px}
+ #toggle[aria-expanded=false]+#filters{display:none}
+ .filter-row input{flex:1 1 45%}
+ .intro{padding:16px 0 12px;gap:14px}
+ .intro h1{font-size:clamp(27px,7.8vw,38px);margin:6px 0}
+ .intro p{margin-top:10px;font-size:15px}
+ .spotlight{padding:12px}
+ .spotlight strong{font-size:18px}
+ .spotlight span:last-child{display:none}
+}

@@ -54,26 +54,37 @@
       <div>
         <span class="eyebrow">Discovery catalogue</span>
         <h1>What could this <em>unlock?</em></h1>
-        <p>Explore what researchers found, where people could use it and what’s still in the way. Pick a question for your agent.</p>
+        <p>Explore <a href="#view=discoveries&amp;period=2025%E2%80%9326">48 recent discoveries</a> across 24 fields. Compare <a href="#view=applications">application rankings</a> or investigate a connection with your agent.</p>
       </div>
-      <a class="spotlight" href="#open=cool-streets">
-        <span class="eyebrow">In the field · Climate</span>
-        <strong>Can cooler roads make<br> pedestrians hotter?</strong>
-        <span>Follow the evidence →</span>
+      <a class="spotlight" href="#open=desert-gel&amp;use=desert-condenser&amp;action=solve">
+        <span class="eyebrow">Open question · Water × Materials</span>
+        <strong>Could a cooler surface draw more water from desert air?</strong>
+        <span>Investigate the connection →</span>
       </a>
     </div>
     <div class="modes" role="group" aria-label="Browse by">
       <button data-view="discoveries">Discoveries</button>
       <button data-view="applications">Applications</button>
+      <button data-view="connections">Connections</button>
       <button data-view="barriers">Barriers</button>
     </div>
     <div class="filter-row">
       <input id="search" type="search" aria-label="Search across discoveries, applications and barriers" placeholder="Search for a problem, technology or use…">
-      <select id="field" aria-label="Discipline"><option value="">All disciplines</option></select>
-      <select id="area" aria-label="Application area"><option value="">All uses</option></select>
-      <select id="kind" aria-label="Barrier type"><option value="">All barriers</option></select>
-      <select id="stage" aria-label="Evidence stage"><option value="">All stages</option></select>
+      <button id="toggle" aria-expanded="false" aria-controls="filters">Filters</button>
+      <div id="filters">
+        <select id="origin" aria-label="Research origin"><option value="">All origins</option></select>
+        <select id="period" aria-label="Publication year"><option value="">All years</option></select>
+        <select id="field" aria-label="Discipline"><option value="">All disciplines</option></select>
+        <select id="area" aria-label="Application area"><option value="">All uses</option></select>
+        <select id="kind" aria-label="Barrier type"><option value="">All barriers</option></select>
+        <select id="stage" aria-label="Evidence stage"><option value="">All stages</option></select>
+      </div>
     </div>
+    <div id="ranking" hidden>
+      <label>Rank by <select id="order"></select></label>
+      <details class="method"><summary>How the scores work</summary></details>
+    </div>
+    <p id="guide"></p>
     <div class="summary">
       <span id="counts" role="status"></span>
       <button id="clear">Reset filters</button>
@@ -86,7 +97,8 @@
     <summary>How to read this catalogue</summary>
     <p id="provenance"></p>
     <p>Each year dates a cited study. Follow the sources to check its scope. Agents researched potential applications and barriers. Each proposed test is a suggestion awaiting evidence.</p>
-    <p><b>Proposed</b> means a hypothesis. <b>Lab</b> means a controlled demonstration. <b>Field</b> means a test in real conditions. <b>In use</b> means documented deployment. These describe the cited examples only.</p>
+    <p>Human-led means the central result is credited to the research team without a specific AI discovery role reported here. AI-assisted means a model contributed to the analysis, design or experiment. AI-generated means a model produced the candidate result. Humans may still have directed and checked it.</p>
+    <p><b>Theory</b> includes simulations and mathematical results. <b>Proposed</b> means a hypothesis. <b>Lab</b> means a controlled demonstration. <b>Field</b> means a test in real conditions. <b>In use</b> means documented deployment. These describe the cited examples only.</p>
     <p>Agent briefs are private and unscored. Nothing here changes the <a href="../#findings">reviewed findings</a> or leaderboard. To turn a test into a public task, read the <a href="https://github.com/arcticpalm/open-review/tree/main/proposals">proposal guide</a>.</p>
     <a href="records.json">View the catalogue data ↗</a>
   </details>

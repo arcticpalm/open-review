@@ -20,10 +20,38 @@ async function check() {
     expect(all('.entry').length === window.fixture.discoveries.length, 'discovery count');
     one('[data-view=applications]').click();
     expect(all('.entry').length === rows.length, 'missing applications');
+    expect(assessment([5,4,3,2,1,null]).low === 63 && assessment([5,4,3,2,1,null]).high === 71, 'weights and unknown range');
+    const ranked = rows.filter(([,a])=>a.ratings);
+    expect(get('counts').textContent.includes(ranked.length+' ranked'), 'ranked count');
+    expect(all('.entry .score').length === ranked.length, 'unscored hypotheses');
+    const scores = all('.score span').map(e=>parseInt(e.textContent));
+    expect(scores.every((n,i)=>!i || n<=scores[i-1]), 'rank order');
+    get('period').value = '2025–26';
+    get('period').onchange();
+    get('origin').value = 'AI';
+    get('origin').onchange();
+    get('order').value = 'Readiness';
+    get('order').onchange();
+    expect(all('.score').length === ranked.filter(([d])=>d.year>=2025 && d.origin.startsWith('AI')).length,'recent AI');
+    expect(one('.score b').textContent.includes('5/5'), 'custom ranking');
+    const saved = location.hash;
+    await visit(one('.entry').hash);
+    expect(all('.metric').length === 6 && one('.breakdown').textContent.includes('Unknown'), 'missing breakdown');
+    await visit(one('.return').hash);
+    expect(location.hash===saved && get('order').value==='Readiness', 'lost ranking filters');
+    get('clear').click();
+    one('[data-view=connections]').click();
+    expect(all('.entry').length===rows.filter(([,a])=>a.via).length && !one('.score'), 'connections');
+    get('field').value='Materials science';
+    get('field').onchange();
+    expect(one('[data-use=desert-condenser]'), 'missing second field');
+    await visit(one('[data-use=desert-condenser]').hash);
+    expect(one('[data-job=solve]').getAttribute('aria-pressed')==='true', 'connection action');
+    await visit('#view=applications');
     get('stage').value = 'Proposed';
     get('stage').onchange();
     expect(all('.entry').length === rows.filter(([,a]) => a.via).length, 'stage filter');
-    get('search').value = 'cable';
+    get('search').value = 'cable drought';
     get('search').oninput();
     expect(one('.entry').dataset.use === 'local-drought', 'search did not select proposal');
     const filtered = location.hash;
@@ -45,7 +73,7 @@ async function check() {
     expect(!get('message').hidden && get('record').hidden, 'invalid link should not offer another job');
     for (const [d,a] of rows) {
       await visit('#open='+d.id+'&use='+a.id);
-      expect(one('#record h1').textContent === d.title && one('.test').textContent.includes(a.test), 'wrong evidence '+a.id);
+      expect(one('#record h1').textContent === (a.via ? a.title : d.title) && one('.test').textContent.includes(a.test), 'wrong evidence '+a.id);
       const prompts = new Set();
       for (const b of all('[data-job]')) {
         b.click();
@@ -55,6 +83,8 @@ async function check() {
           expect(draft.includes(word) && !draft.includes('/claim'), 'prompt lost context '+a.id);
         }
         if (b.dataset.job === 'solve') expect(draft.includes(a.test), 'lost proposed test');
+        if (b.dataset.job === 'cost' && a.cost) expect(draft.includes(a.cost.url), 'missing cost citation');
+        if (a.via) expect(draft.includes(a.evidence) && draft.includes(a.prior.url) && !one('.breakdown'), 'lost proposed mechanism');
         expect(all('.handoff a').length === 3, 'missing launcher');
         for (const link of all('.handoff a')) {
           const url = new URL(link.href);
@@ -62,7 +92,7 @@ async function check() {
           expect(link.href.length < 2048 && url.searchParams.get(param) === draft, 'broken handoff '+a.id+' '+b.dataset.job+' '+link.href.length);
         }
       }
-      expect(prompts.size === 3, 'duplicate briefs');
+      expect(prompts.size === 4, 'duplicate briefs');
     }
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async () => {throw Error('blocked');}}});
     await get('research-copy').onclick();
@@ -87,7 +117,8 @@ try {
   fs.writeFileSync(file,html);
   const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome');
-  const run = spawnSync(chrome,['--headless','--disable-gpu','--disable-background-networking','--window-size=390,760',
+  // Hundreds of in-page route and assignment changes in this offline fixture.
+  const run = spawnSync(chrome,['--headless','--disable-ipc-flooding-protection','--disable-gpu','--disable-background-networking','--window-size=390,760',
     '--user-data-dir='+path.join(dir,'profile'),'--virtual-time-budget=5000','--dump-dom','file://'+file],
     {timeout:30000,encoding:'utf8',maxBuffer:5000000});
   if (run.error?.code === 'ENOENT' && !process.env.CI) console.log('Set CHROME_BIN for catalogue checks.');
