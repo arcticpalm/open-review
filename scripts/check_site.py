@@ -11,7 +11,7 @@ def verify(url, expected, fetch):
     if 'id="sky"' not in html or 'data/board.json' not in html:
         raise ValueError("The site did not serve Open Review")
     for asset in ("desk.js", "desk.css", "experiment.js", "review-hub.js", "atlas.js", "missions.js", "board.js",
-                  "mark.svg", "art/eclipse.webp"):
+                  "mark.svg", "art/harvest.svg"):
         if asset not in html or not fetch(url + asset):
             raise ValueError(f"Missing board asset {asset}")
     if not fetch(url + "art/missions.webp") or not fetch(url + "art/atlas.webp"):
@@ -25,10 +25,10 @@ def verify(url, expected, fetch):
 
 
 def verify_catalogue(url, home, fetch):
-    if 'href="catalogue/"' not in home:
+    if not all(token in home for token in ('href="catalogue/"','id="water-launch"','catalogue/#view=progress','catalogue/#view=barriers')):
         raise ValueError("Missing catalogue entry point")
     source = Path(__file__).resolve().parents[1] / "docs" / "catalogue"
-    for name in ("index.html", "catalogue.js", "catalogue.css", "records.json"):
+    for name in ("index.html", "catalogue.js", "catalogue.css", "research.js", "progress.js", "records.json"):
         if fetch(url + "catalogue/" + ("" if name == "index.html" else name)) != (source / name).read_bytes():
             raise ValueError(f"Incorrect catalogue asset {name}")
 

@@ -73,6 +73,46 @@ async function check() {
     expect(all('.entry').length === rows.filter(([,a]) => a.kind==='Measurement').length, 'barrier type filter');
     await visit(one('.entry').hash);
     expect(one('[data-job=solve]').getAttribute('aria-pressed') === 'true', 'wrong barrier handoff');
+    await visit('#view=barriers');
+    const first = one('.quick-open');
+    first.click();
+    expect(get('quick-addr').value.includes('Unrun test') && all('.quick .handoff a').length===3, 'quick launch');
+    const card = one('.quick .entry');
+    const brief = get('quick-addr').value;
+    first.click();
+    expect(!get('quick-addr'), 'dismiss quick launch');
+    await visit(card.hash);
+    expect(get('research-addr').value===brief,'quick launch must use the same brief');
+    await visit('#view=progress');
+    const logged = rows.filter(([,a])=>a.history);
+    expect(all('.entry').length === logged.length && !one('.entry .score'), 'public history includes estimates');
+    const latest = logged.map(([,a])=>a.history.at(-1).date).sort().at(-1);
+    expect(one('.entry').textContent.includes(latest), 'most recent first');
+    await visit(one('.entry').hash);
+    const updates = all('.milestone').length;
+    expect(updates && all('.milestone .citation').length===updates, 'missing source');
+    one('.log-head button').click();
+    const form = one('.note-editor form');
+    form.elements.source.value='javascript:alert(1)';
+    form.elements.result.value='<img src=x> A local test';
+    form.requestSubmit();
+    expect(!one('.local-note') && !form.checkValidity(),'unsafe note URL');
+    form.elements.source.value='https://example.org/report';
+    form.elements.source.oninput();
+    form.requestSubmit();
+    expect(!one('.local-note img') && one('.local-note').textContent.includes('<img src=x>'), 'private note text');
+    expect(all('.milestone').length===updates && one('.report a').search==='', 'notes are private');
+    await visit('#view=progress&log=mine');
+    expect(all('.entry').length===1 && one('.entry').textContent.includes('1 private note'), 'personal tracking');
+    await visit(one('.entry').hash);
+    expect(one('.log-head button').getAttribute('aria-pressed')==='true' && one('.local-note'), 'lost follow');
+    one('.log-head button').click();
+    window.confirm=()=>true;
+    one('.local-note button').click();
+    await visit('#view=progress&log=mine');
+    expect(!one('.entry') && !get('empty').hidden,'remove local evidence');
+    one('[data-log=all]').click();
+    expect(all('.entry').length === logged.length, 'local work changed public log');
     await visit('#open=cool-streets&use=whales');
     expect(!get('message').hidden && get('record').hidden, 'invalid link should not offer another job');
     for (const [d,a] of rows) {
@@ -113,7 +153,7 @@ try {
   const html = fs.readFileSync(path.join(root,'index.html'),'utf8')
     .replace('<head>', () => '<head><script>window.fixture='+fixture+';window.fetch=async()=>({ok:true,json:async()=>fixture});</script>')
     .replace('</body>', () => '<script>window.addEventListener("load",'+check.toString()+')</script></body>');
-  for (const name of ['launch.js','desk.css','catalogue/catalogue.css','catalogue/catalogue.js']) {
+  for (const name of ['launch.js','desk.css','catalogue/catalogue.css','catalogue/research.js','catalogue/progress.js','catalogue/catalogue.js']) {
     fs.mkdirSync(path.join(dir,'catalogue'),{recursive:true});
     fs.copyFileSync(path.join(docs,name),path.join(dir,name));
   }

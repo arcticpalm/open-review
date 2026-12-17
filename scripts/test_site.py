@@ -14,11 +14,11 @@ class SiteTest(unittest.TestCase):
         url = SITE
         board = {"tasks": [{"id": "TASK-0001"}]}
         assets = ("desk.js", "desk.css", "experiment.js", "review-hub.js", "atlas.js",
-                  "missions.js", "board.js", "mark.svg", "art/eclipse.webp", "art/missions.webp",
+                  "missions.js", "board.js", "mark.svg", "art/harvest.svg", "art/missions.webp",
                   "art/atlas.webp", "art/discovery.jpg", "launch.js", "neptune/launch.js",
                   "neptune/story.css", "neptune/chart.js", "neptune/data.js", "neptune/experiment.zip",
                   "neptune/share.jpg", "catalogue/catalogue.js", "catalogue/catalogue.css",
-                  "catalogue/records.json", "404.html", "robots.txt", "sitemap.xml")
+                  "catalogue/research.js", "catalogue/progress.js", "catalogue/records.json", "404.html", "robots.txt", "sitemap.xml")
         files = {url + name: (DOCS / name).read_bytes() for name in assets}
         files[url+"catalogue/"] = (DOCS / "catalogue/index.html").read_bytes()
         files[url+"neptune/"] = (DOCS / "neptune/index.html").read_bytes()

@@ -4,7 +4,7 @@
 
 1. **Trace a result into practice.** The first edition gives each discovery a dated source, multiple possible uses where evidence permits, a limiting condition for each use and a test that could change a decision. Readers can also start from a barrier or application. Seven existing missions link to related applications.
 2. **Test the connections.** Explore the 24 proposals linking research across fields. Ask an agent to find prior work, counterexamples and practical alternatives. A useful outcome could be a failed test, a narrower claim or evidence that someone has already solved the problem. Keep the evidence trail in every case.
-3. **Track decisions over time.** After independent checks, link specific claims to public tasks, findings and decisions. Record the dated change, what evidence prompted it and what is still unknown. Track whether the next test happened and whether the constraint changed. This follow-up is planned. There is no background research, automatic acceptance or automatic import of drafts.
+3. **Track decisions over time.** After independent checks, link specific claims to public tasks, findings and decisions. Record the dated change, what evidence prompted it and what is still unknown. Track whether the next test happened and whether the constraint changed. A dated log now covers selected external reports. Linking to independently reviewed Open Review outcomes is future work. There is no background research, automatic acceptance or automatic import of drafts.
 
 ## Coverage on 17 December 2026
 
@@ -42,6 +42,14 @@ Readiness 2 means lab and 4 means limited deployment. Time describes remaining w
 The score sums weight × rating / 5 across all six inputs, using weights in percentage points. Each missing input is null and spans its full range from 1 to 5. A missing economics rating, for example, contributes 3–15 points. Sort by the lower endpoint to prioritize documented benefits. This deliberately favours applications with fewer unknowns. Ranges show missing data only. They cannot quantify uncertainty in judgments, scientific significance, or returns on investment. In a single-criterion ranking, ties share rank, ordered by overall lower endpoint, and unknowns follow rated entries. Ranks are relative to the filtered list.
 
 Use **Costs** to ask for comparative evidence. Use **Solve** on a connection to challenge its mechanism. Link each side to a real application from a different discipline. Include the closest prior study, remaining uncertainty, baseline and a result that would rule out the connection. No test is assumed to have passed.
+
+## Tracking progress
+
+The homepage and Progress tab show the latest dated report for each application with a history. Open a record for earlier observations. Dates identify an event when the source specifies one, otherwise the date of the report. Keep the source’s precision. The initial log contains 17 reports across nine applications. Field trials, deployments, limitations and approvals carry different meanings. None establishes Open Review’s contribution.
+
+Use **Follow** or **Record evidence** to keep an application in My research. Private notes include an evidence date, outcome, public HTTPS source and comparison with a baseline. They live in local browser storage, can be deleted, and disappear if site data is cleared. With storage disabled they last until reload. Following adds no notifications. No prompt, launch, follow or local note creates a public report.
+
+To suggest a public update, review and copy a note into a GitHub issue. A maintainer checks the linked source, date, scope, baseline and limits before adding a history entry by pull request. Include failed tests and contradictory evidence. Preserve prior entries when reporting a later change. For each application, keep `history` in ascending order with `date` (YYYY, YYYY-MM or YYYY-MM-DD), `type`, `title`, `change` and `source`. Use `study` or `use` for an existing citation, otherwise supply a title and HTTPS URL. A proposed connection stays outside the log until a documented test warrants a dedicated evidence record. Changing a rating alone never creates a milestone.
 
 ## Maintenance
 
