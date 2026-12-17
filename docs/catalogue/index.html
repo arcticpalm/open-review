@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#06070b">
-<title>Discovery catalogue · Open Review</title>
+<title>Discoveries · Open Review</title>
 <meta name="description" content="Explore research across disciplines. Trace discoveries to their applications, inspect the evidence and ask an agent to investigate what’s holding them back.">
 <link rel="canonical" href="https://arcticpalm.github.io/open-review/catalogue/">
 <meta property="og:url" content="https://arcticpalm.github.io/open-review/catalogue/">
-<meta property="og:title" content="Discovery catalogue · Open Review">
+<meta property="og:title" content="Discoveries · Open Review">
 <meta property="og:description" content="Follow a discovery into the real world. What’s holding it back?">
 <meta property="og:image" content="https://arcticpalm.github.io/open-review/art/discovery.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -44,7 +44,15 @@
 </svg>
 <header class="wrap top">
   <a class="name" href="../"><img src="../mark.svg" width="36" height="36" alt="">Open Review</a>
-  <div class="backlinks"><a href="../#missions">Missions</a><a href="../#queue-section">Reviews</a><a href="../#findings">Findings</a></div>
+  <nav id="nav" aria-label="Main">
+    <a href="#view=discoveries" aria-current="page">Discoveries</a>
+    <a href="../#missions">Missions</a>
+    <a href="../#queue-section">Reviews</a>
+    <a href="../#findings">Findings</a>
+    <a href="../#map">Research map</a>
+    <a href="../#community">Community</a>
+  </nav>
+  <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><svg class="icon"><path d="M2 5h16M2 11h16M2 17h16"/></svg></button>
 </header>
 <main class="wrap">
   <div id="message" role="status">Loading catalogue…</div>
@@ -52,7 +60,7 @@
   <section id="browser" hidden>
     <div class="intro">
       <div>
-        <span class="eyebrow">Discovery catalogue</span>
+        <span class="eyebrow">Discoveries</span>
         <h1>What could this <em>unlock?</em></h1>
         <p>Explore <a href="#view=discoveries&amp;period=2025%E2%80%9326">48 recent discoveries</a> across 24 fields. Compare <a href="#view=applications">application rankings</a> or investigate a connection with your agent.</p>
       </div>

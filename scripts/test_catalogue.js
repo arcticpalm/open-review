@@ -16,6 +16,10 @@ async function check() {
     await changed;
   };
   try {
+    get('menu').click();
+    expect(get('nav').classList.contains('expanded') && one('#nav [aria-current]').textContent === 'Discoveries', 'mobile navigation');
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+    expect(get('menu').getAttribute('aria-expanded') === 'false' && document.activeElement === get('menu'), 'dismiss navigation');
     const rows = window.fixture.discoveries.flatMap(d => d.applications.map(a => [d,a]));
     expect(all('.entry').length === window.fixture.discoveries.length, 'discovery count');
     one('[data-view=applications]').click();

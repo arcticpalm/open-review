@@ -93,6 +93,14 @@ class CatalogueTests(unittest.TestCase):
             self.assertLessEqual(disciplines, group)
         self.assertLessEqual(disciplines, {fields[x] for x in linked})
 
+    def test_discoveries_navigation(self):
+        home = (DOCS/'index.html').read_text()
+        page = (DOCS/'catalogue/index.html').read_text()
+        self.assertIn('href="catalogue/">Discoveries</a>', home.split('</nav>')[0])
+        for section in ('missions', 'queue-section', 'findings', 'map', 'community'):
+            self.assertIn(f'href="../#{section}"', page)
+            self.assertIn(f'id="{section}"', home)
+
     def test_stale_or_missing_deploy(self):
         home = (DOCS/'index.html').read_text()
         with self.assertRaisesRegex(ValueError, 'entry point'):

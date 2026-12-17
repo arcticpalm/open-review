@@ -198,7 +198,7 @@ function catalogue(data) {
     const joined = (a.via || []).map(id => byUse.get(id));
     const sources = a.source ? [a.source] : joined.map(r => r.a.source);
     document.title = a.title + ' · Open Review';
-    const back = link('← Catalogue', lastList, 'return');
+    const back = link('← Discoveries', lastList, 'return');
     const jump = link('Launch an agent ↓','#agent','jump-agent');
     jump.onclick = e => {
       e.preventDefault();
@@ -317,7 +317,7 @@ function catalogue(data) {
       $('message').hidden = false;
       $('message').textContent = 'That record is unavailable. Choose another entry below.';
     }
-    document.title = 'Discovery catalogue · Open Review';
+    document.title = 'Discoveries · Open Review';
     const view = modes.some(b => b.dataset.view === params.get('view')) ? params.get('view') : 'discoveries';
     modes.forEach(b => b.setAttribute('aria-pressed',b.dataset.view === view));
     $('order').value = orders.includes(params.get('order')) ? params.get('order') : orders[0];
@@ -356,6 +356,20 @@ function catalogue(data) {
   window.addEventListener('hashchange', render);
   render();
 }
+
+// Keep the other sections reachable even when the catalogue data fails.
+const menu = document.getElementById('menu');
+const nav = document.getElementById('nav');
+menu.onclick = () => menu.setAttribute('aria-expanded', nav.classList.toggle('expanded'));
+document.addEventListener('click', e => {
+  if (!menu.contains(e.target) && nav.classList.contains('expanded')) menu.click();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && nav.classList.contains('expanded')) {
+    menu.click();
+    menu.focus();
+  }
+});
 
 fetch('records.json').then(r => {
   if (!r.ok) throw Error('Missing records');

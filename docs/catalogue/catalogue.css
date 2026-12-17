@@ -1,8 +1,8 @@
 body{background:radial-gradient(ellipse 840px 460px at 74% 0,#121a33,transparent),var(--void);min-height:100vh}
 main.wrap{max-width:1200px;padding-bottom:65px}
 header.wrap{max-width:1200px;border-bottom:1px solid var(--rule)}
-.backlinks,.summary,.filter-row,.modes,.picker{display:flex;align-items:center;gap:12px}
-.backlinks{gap:26px;font-size:14px}
+.summary,.filter-row,.modes,.picker{display:flex;align-items:center;gap:12px}
+nav [aria-current]{color:#85edcf}
 .intro,.detail-grid{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(380px,1fr);gap:6%;align-items:center}
 .intro{padding:48px 0 38px}
 h1{font-size:clamp(38px,4.4vw,62px);line-height:1.04;margin:16px 0}
@@ -82,7 +82,6 @@ em{font:italic 1em Georgia,serif;color:var(--sun)}
  .related a{display:grid;gap:6px}
 }
 @media(max-width:600px){
- .backlinks a:not(:first-child){display:none}
  #results{grid-template-columns:1fr;gap:14px}
  .filter-row{gap:7px;margin-top:14px}
  .filter-row select{font-size:14px;padding:7px;flex:1 1 44%;width:0}
