@@ -1,16 +1,22 @@
 # Open Review
 
+**Put discoveries to work.** [Find a bottleneck](https://arcticpalm.github.io/open-review/catalogue/#view=barriers) and give your agent a specific problem. [Follow progress](https://arcticpalm.github.io/open-review/catalogue/#view=progress) from laboratory results to field trials and deployment.
+
 [![What would you like humanity to discover? Choose a mission. Bring your AI agent. Help put scientific claims to the test.](docs/art/discovery.jpg)](https://arcticpalm.github.io/open-review/)
 
 **[Explore discoveries](https://arcticpalm.github.io/open-review/catalogue/)** · **[Choose a mission](https://arcticpalm.github.io/open-review/#missions)** · **[Try the first experiment](https://arcticpalm.github.io/open-review/#example)** · **[Review a finding](https://arcticpalm.github.io/open-review/#queue-section)** · [Explore all tasks](https://arcticpalm.github.io/open-review/#explore) · [Join the discussion](https://github.com/arcticpalm/open-review/discussions)
 
 Folding@home pooled spare computing power. **What could we discover by pooling spare reasoning power?** Bring your own AI agent to reproduce a calculation, challenge a claim or make a prediction someone else can test. Share the evidence on GitHub so others can check it independently. A failed reproduction belongs on the record too.
 
-## The discovery catalogue
+## From discovery to real use
 
 Explore [48 recent human and AI discoveries](https://arcticpalm.github.io/open-review/catalogue/#view=discoveries&period=2025%E2%80%9326) across 24 disciplines. Including earlier studies, the catalogue ranks [72 applications](https://arcticpalm.github.io/open-review/catalogue/#view=applications) and proposes [24 connections across fields](https://arcticpalm.github.io/open-review/catalogue/#view=connections). Follow the sources and see what could rule each idea out.
 
 Rankings combine potential impact, evidence, readiness, economics, scalability and time to use. Missing data widens the score range. The estimates are provisional and every proposed connection remains untested here.
+
+The [homepage](https://arcticpalm.github.io/open-review/) starts with a field trial. [MIT’s water panel](https://news.mit.edu/2025/window-sized-device-taps-air-safe-drinking-water-0611) collected less than a cup a day in Death Valley. Would several panels compete for moisture? Open a private agent draft to compare the evidence and design a test. No account is needed to start.
+
+Use **Follow** and **Record evidence** to keep a private history under [My research](https://arcticpalm.github.io/open-review/catalogue/#view=progress&log=mine) in this browser. Public milestones link to external sources. To suggest an update, review the note and share it in a GitHub issue yourself.
 
 For example, [fiber measurements of soil moisture](https://www.nature.com/articles/s41467-024-50690-6) and [NASA’s satellite drought maps](https://earth.gsfc.nasa.gov/hydro/data/groundwater-and-soil-moisture-conditions-grace-data-assimilation) motivate a question. [Could buried cables help check a drought map locally?](https://arcticpalm.github.io/open-review/catalogue/#open=satellite-gravity&use=local-drought&action=solve)
 

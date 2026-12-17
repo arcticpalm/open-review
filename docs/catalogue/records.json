@@ -37,7 +37,16 @@
             1
           ],
           "rationale": "A long-lived engine could expand mission options, but lifetime and multi-engine operation remain unproven.",
-          "direct": true
+          "direct": true,
+          "history": [
+            {
+              "date": "2026-02",
+              "type": "Lab",
+              "title": "Electric propulsion reached 120 kW",
+              "change": "JPL fired a lithium-fed thruster in a vacuum chamber. Sustained operation for the duration of a Mars mission remains untested.",
+              "source": "use"
+            }
+          ]
         }
       ]
     },
@@ -282,7 +291,23 @@
             5
           ],
           "rationale": "The city scaled the changes to many intersections, but local averages leave network-wide effects uncertain.",
-          "direct": true
+          "direct": true,
+          "history": [
+            {
+              "date": "2024-04",
+              "type": "Field",
+              "title": "Boston began testing traffic models",
+              "change": "The city began analysing signal timing with Project Green Light.",
+              "source": "use"
+            },
+            {
+              "date": "2025",
+              "type": "Deployment",
+              "title": "Boston retimed 114 intersections",
+              "change": "The city reported 13.5% less delay on average at newly retimed junctions in phase two. The effect on surrounding streets remains uncertain.",
+              "source": "use"
+            }
+          ]
         },
         {
           "id": "fiber-traffic",
@@ -442,7 +467,16 @@
             2
           ],
           "rationale": "The passive mechanism worked in a desert, but the short trial and low output leave household scale uncertain.",
-          "direct": true
+          "direct": true,
+          "history": [
+            {
+              "date": "2023-11",
+              "type": "Field",
+              "title": "A passive panel collected desert water",
+              "change": "MIT tested a window-sized panel in Death Valley. It collected 57–161.5 mL daily. The team reported the trial in 2025.",
+              "source": "use"
+            }
+          ]
         },
         {
           "id": "desert-condenser",
@@ -453,7 +487,7 @@
           "title": "Collect more water from a desert panel",
           "area": "Water",
           "stage": "Proposed",
-          "evidence": "A surface that radiates heat to the sky could cool the collector while the gel releases water vapour, helping more liquid condense.",
+          "evidence": "MIT’s glass already has a cooling layer. Replacing it with a surface that radiates heat to the sky might increase condensation at the same total area.",
           "kind": "Resource limits",
           "barrier": "Where the water is lost",
           "constraint": "If the gel takes up too little water overnight, a cooler condenser adds area without adding much yield.",
@@ -801,7 +835,16 @@
             "title": "Google DeepMind · AlphaEvolve (2025)",
             "url": "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/"
           },
-          "direct": true
+          "direct": true,
+          "history": [
+            {
+              "date": "2025",
+              "type": "Deployment",
+              "title": "A scheduling rule reached production",
+              "change": "Google reported that AlphaEvolve’s rule recovered 0.7% of its computing resources on average. The operator had used it for over a year.",
+              "source": "use"
+            }
+          ]
         }
       ]
     },
@@ -1805,7 +1848,26 @@
             "title": "Swedish economic model · European Radiology",
             "url": "https://pubmed.ncbi.nlm.nih.gov/40684064/",
             "context": "A Swedish model projected savings for AI-assisted screening. Actual procurement costs and the workflow used locally could change that projection."
-          }
+          },
+          "history": [
+            {
+              "date": "2025-03",
+              "type": "Field",
+              "title": "AI helped reduce screening workload",
+              "change": "A Swedish randomized trial reported less reading work and improved detection during screening. Cancers found between screenings required follow-up.",
+              "source": {
+                "title": "MASAI screening report · The Lancet Digital Health",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/39904652/"
+              }
+            },
+            {
+              "date": "2026",
+              "type": "Limit",
+              "title": "Follow-up narrowed the claim",
+              "change": "The trial met its non-inferiority goal. It did not establish a reduction in cancers diagnosed between scheduled screenings.",
+              "source": "use"
+            }
+          ]
         },
         {
           "id": "context-check",
@@ -2766,6 +2828,32 @@
             null,
             4,
             5
+          ],
+          "history": [
+            {
+              "date": "1982",
+              "type": "Lab",
+              "title": "Small grooves reduced drag",
+              "change": "NASA measured up to 8% lower drag on test surfaces. This figure applies to the surface, not whole-aircraft fuel consumption.",
+              "source": "study"
+            },
+            {
+              "date": "2026-07",
+              "type": "Deployment",
+              "title": "Grooved film entered fleet use",
+              "change": "Lufthansa Group reported fitting AeroSHARK to 22 aircraft. Wing surfaces were still under investigation.",
+              "source": "use"
+            },
+            {
+              "date": "2026-12-09",
+              "type": "Approval",
+              "title": "A new aircraft type gets clearance",
+              "change": "Lufthansa Technik reported European approval of its drag-reducing film for two Airbus A330 models. Wing durability remains a separate question.",
+              "source": {
+                "title": "A330 certification · Lufthansa Technik",
+                "url": "https://newsroom.lufthansa-technik.com/aeroshark-for-a330-lufthansa-technik-receives-easa-certification/"
+              }
+            }
           ]
         },
         {
@@ -2975,6 +3063,22 @@
             null,
             2,
             3
+          ],
+          "history": [
+            {
+              "date": "2015",
+              "type": "Lab",
+              "title": "Two materials shared a solar cell",
+              "change": "A one-square-centimetre tandem cell converted 13.7% of incident light to electricity.",
+              "source": "study"
+            },
+            {
+              "date": "2026-12-09",
+              "type": "Field",
+              "title": "Solar cells hit the road",
+              "change": "A full-size tandem module retained 91.5% of its starting performance after 51 days on a vehicle. Years of service remain unproven.",
+              "source": "use"
+            }
           ]
         }
       ],
@@ -3180,7 +3284,26 @@
             "title": "Flood Hub terms of access · Google Research",
             "url": "https://sites.research.google/floodforecasting/",
             "context": "Access is free to the public. The provider’s full operating costs and the cost of acting on warnings remain unclear."
-          }
+          },
+          "history": [
+            {
+              "date": "2024",
+              "type": "Validation",
+              "title": "Flood forecasts reached unmonitored rivers",
+              "change": "With local data withheld, five-day extreme flood predictions matched the reliability of a global system’s same-day estimates.",
+              "source": "study"
+            },
+            {
+              "date": "2026-12-08",
+              "type": "Field",
+              "title": "Flood forecasts face local tests",
+              "change": "Google and the World Meteorological Organization compared forecasts with national systems in four countries. Coverage alone cannot show how much damage warnings prevent.",
+              "source": {
+                "title": "Local river pilot · Google Research",
+                "url": "https://research.google/blog/global-models-local-rivers-our-flood-forecasting-pilot-with-the-wmo/"
+              }
+            }
+          ]
         }
       ],
       "origin": "AI-assisted",
@@ -3224,7 +3347,30 @@
             "title": "Global EV Outlook 2026 · IEA",
             "url": "https://www.iea.org/reports/global-ev-outlook-2026/electric-vehicle-batteries",
             "context": "The IEA reports a cost competition problem against lithium iron phosphate cells at current lithium prices. Cold climates could shift the comparison."
-          }
+          },
+          "history": [
+            {
+              "date": "2000",
+              "type": "Lab",
+              "title": "Carbon stored sodium reversibly",
+              "change": "Hard carbon stored and released sodium at room temperature in an electrode experiment.",
+              "source": "study"
+            },
+            {
+              "date": "2023",
+              "type": "Deployment",
+              "title": "A sodium-ion car entered the market",
+              "change": "The IEA reports that China introduced a sodium-ion electric car in late 2023.",
+              "source": "use"
+            },
+            {
+              "date": "2026",
+              "type": "Limit",
+              "title": "Battery volume still constrains range",
+              "change": "The IEA identifies short urban trips as a promising use because sodium-ion cells hold less energy per litre than lithium-ion alternatives.",
+              "source": "use"
+            }
+          ]
         }
       ],
       "origin": "Human",

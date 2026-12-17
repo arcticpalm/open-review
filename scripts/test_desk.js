@@ -17,7 +17,7 @@ function checkUI() {
   const challengeKeys = window.testBoard.groups.filter(g => g.role === 'challenge').map(g => g.key);
   const projects = new Set(tasks.filter(t => !challengeKeys.includes(t.group)).map(t => t.group));
   check(get('matches').children.length === tasks.length, 'missing tasks');
-  check(window.reads.join(',') === 'data/board.json', 'unexpected network request');
+  check(window.reads.sort().join(',') === 'catalogue/records.json,data/board.json', 'unexpected network request');
   check(get('fresh').textContent.startsWith('Updated ') && get('notice').hidden, 'snapshot freshness');
   check(get('working').textContent.includes('Ada') && get('working').textContent.includes('left'), 'missing lease');
   check(get('working').querySelector('a').href === 'https://github.com/arcticpalm/open-review/issues/177', 'wrong issue URL');
@@ -26,9 +26,12 @@ function checkUI() {
   check(!get('queue').textContent.includes('0 reviews to go'), 'misleading review total');
   check(get('queue').textContent.includes('another model family'), 'missing family constraint');
   check(get('queue').querySelectorAll('tbody tr').length === 1, 'quorum-ready finding still queued');
-  const featured = document.querySelector('.hero [data-neptune-launch]');
+  check(get('water-addr').value.includes('Low daily yield') && get('water-addr').value.includes('Wait for my approval'), 'featured bottleneck');
+  check(get('water-launch').querySelectorAll('.handoff a').length===3, 'agent links on homepage');
+  check(get('progress-picks').children.length===3 && get('progress-picks').firstChild.hash.includes('log=public'), 'latest reports');
+  const featured = document.querySelector('.orbit-case [data-neptune-launch]');
   const draft = get('orbit-addr').value;
-  check(featured && document.querySelector('.hero a[href="neptune/"]'), 'featured route missing');
+  check(featured && document.querySelector('.orbit-case a[href="neptune/"]'), 'featured route missing');
   for (const word of ['2010 WD81', 'go-ahead and stop', 'smoke --quick', 'orbit 16', 'Never publish', 'Without tools']) {
     check(draft.includes(word), 'challenge instruction missing ' + word);
   }
@@ -381,13 +384,15 @@ try {
       window.reads = [];
       window.fetch = async url => {
         window.reads.push(url);
+        if (url === 'catalogue/records.json') return {ok:true,json:async()=>(${fs.readFileSync(path.join(docs,'catalogue/records.json'),'utf8').replaceAll('<','\\u003c')})};
         if (url !== 'data/board.json') throw Error('Unexpected request ' + url);
         return { ok: true, json: async () => window.testBoard };
       };
     </script>`)
     .replace('</body>', () => '<script>window.addEventListener("load",' + checkUI.toString() + ')</script></body>');
   fs.mkdirSync(path.join(dir, 'neptune'));
-  for (const asset of ['launch.js', 'neptune/launch.js', 'desk.js', 'desk.css', 'experiment.js', 'review-hub.js', 'atlas.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
+  fs.mkdirSync(path.join(dir, 'catalogue'));
+  for (const asset of ['launch.js', 'catalogue/research.js', 'neptune/launch.js', 'desk.js', 'desk.css', 'experiment.js', 'review-hub.js', 'atlas.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
   const file = path.join(dir, 'index.html');
   fs.writeFileSync(file, html);
   const run = spawnSync(chrome, ['--headless', '--window-size=390,720', '--disable-gpu', '--disable-background-networking',

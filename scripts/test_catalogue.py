@@ -35,7 +35,18 @@ class CatalogueTests(unittest.TestCase):
                 self.assertNotIn(a['id'], uses)
                 uses[a['id']] = (d, a)
                 self.assertTrue(all(a[k].strip() for k in ('title','barrier','kind','constraint','area','evidence','test')))
+                history = a.get('history', [])
+                dates = [event['date'] for event in history]
+                self.assertEqual(dates, sorted(dates))
+                for event in history:
+                    self.assertRegex(event['date'], r'^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$')
+                    day = event['date'] + {4:'-01-01',7:'-01',10:''}[len(event['date'])]
+                    self.assertLessEqual(datetime.date.fromisoformat(day),datetime.date.fromisoformat(DATA['asOf']))
+                    self.assertTrue(all(event[k].strip() for k in ('type','title','change')))
+                    if event['source'] not in ('study','use'):
+                        source(event['source'])
                 if a['stage'] == 'Proposed':
+                    self.assertFalse(history)
                     self.assertNotIn('source', a)
                     self.assertEqual(len(set(a['via'])), 2)
                     source(a['prior'])
@@ -56,6 +67,7 @@ class CatalogueTests(unittest.TestCase):
                 self.assertIn(d['id'], [p['id'] for p,_ in parents])
                 self.assertEqual(len({p['field'] for p,_ in parents}), 2)
                 self.assertTrue(all('source' in app for _,app in parents))
+        self.assertGreaterEqual(sum(bool(a.get('history')) for _,a in uses.values()),9)
         self.assertGreaterEqual(len(citations), 40)
         self.assertGreaterEqual(len(papers), 15)
         self.assertGreaterEqual(len(uses), 28)

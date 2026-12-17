@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 254" fill="none">
+<defs>
+  <radialGradient id="sky" cx=".59" cy=".83" r=".76">
+    <stop stop-color="#fcc58a"/><stop offset=".2" stop-color="#b26158"/><stop offset=".46" stop-color="#433149"/><stop offset=".74" stop-color="#0e2137"/><stop offset="1" stop-color="#091223"/>
+  </radialGradient>
+  <linearGradient id="ridge" x2="0" y2="1">
+    <stop stop-color="#523647"/><stop offset="1" stop-color="#14182b"/>
+  </linearGradient>
+  <linearGradient id="glass" x2=".19" y2="1">
+    <stop stop-color="#87fbff"/><stop offset=".3" stop-color="#1485ad"/><stop offset=".59" stop-color="#06436c"/><stop offset=".79" stop-color="#071e42"/><stop offset="1" stop-color="#69fff8"/>
+  </linearGradient>
+  <radialGradient id="glint" cx=".24" cy=".59" r=".72">
+    <stop stop-color="#79efff" stop-opacity=".45"/><stop offset=".54" stop-color="#124b87" stop-opacity=".1"/><stop offset=".84" stop-color="#137fa0" stop-opacity=".34"/><stop offset="1" stop-color="#b7fffa"/>
+  </radialGradient>
+  <pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle r=".8" cx="1" cy="1" fill="#90dcff" opacity=".25"/></pattern>
+  <pattern id="lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V5" stroke="#ffa27c" stroke-width="1.4"/></pattern>
+  <path id="shape" d="M0-91C-5-58-58-7-58 27A58 58 0 0058 27C58-7 5-58 0-91Z"/>
+  <clipPath id="edge"><use href="#shape"/></clipPath>
+  <path id="hill" d="M-20 99L46 121L61 119L97 134L130 135L184 157L204 156L282 180L420 204L579 152L607 154L669 131L747 125V260H-20Z"/>
+  <path id="flow" d="M-10 75Q145 25 256 97T490 111T741 47"/>
+  <path id="sand" d="M-10 174Q129 137 306 191T750 156V268H-10Z"/>
+</defs>
+<rect width="720" height="254" fill="url(#sky)"/>
+<rect width="720" height="254" fill="url(#dots)"/>
+<circle cx="522" cy="150" r="49" fill="#ffca8a"/>
+<circle cx="522" cy="150" r="54" stroke="#ffdda4" opacity=".4"/>
+<g stroke="#99faff" opacity=".65" stroke-linecap="round">
+<use href="#flow" stroke-dasharray="1 11"/>
+<use href="#flow" y="10" stroke-dasharray=".3 7" stroke-width="2"/>
+<use href="#flow" y="19" stroke-dasharray="1 12"/>
+<use href="#flow" y="-9" stroke-dasharray=".5 13"/>
+</g>
+<path d="M0 145L202 168L250 140L266 145L287 139L353 172L438 152L462 155L512 143L540 149L579 128L598 131L659 93L680 101L720 75V254H0Z" fill="#783e46"/>
+<use href="#hill" fill="url(#ridge)" stroke="#c07a6d"/>
+<use href="#hill" fill="url(#lines)" opacity=".36"/>
+<use href="#sand" fill="#192338" stroke="#eb9b75"/>
+<use href="#sand" y="6" fill="#14223b" stroke="#c07b67"/>
+<use href="#sand" y="13" fill="#101b32" stroke="#885767"/>
+<use href="#sand" y="21" fill="#0d1626" stroke="#675069"/>
+<use href="#sand" y="30" fill="#0e1525" stroke="#453e5b"/>
+<path d="M0 221Q194 243 362 213T720 196V254H0Z" fill="#0e1525"/>
+<g transform="translate(366 112)">
+  <circle r="102" stroke="#8becf6" stroke-dasharray="1 6" stroke-width="2" opacity=".55"/>
+  <circle r="112" stroke="#b9f6ff" opacity=".17"/>
+  <path d="M-124 0H-97 M97 0H124 M0 98v20" stroke="#cefaff"/>
+  <use href="#shape" fill="url(#glass)"/>
+  <g clip-path="url(#edge)">
+    <path d="M-60 27Q-1 54 64 9L57 57Q-27 65-65 38Z" fill="#76ffec" opacity=".5"/>
+    <path d="M-63 38L-33 42L-16 39L10 30L31 28L58 15L59 71L-10 92Z" fill="#082a52"/>
+    <use href="#shape" fill="url(#glint)" stroke="#c1ffff" stroke-width="3"/>
+    <path d="M-48 32Q-49 4-15-33Q-39 6-41 26Z" fill="#dbffff"/>
+    <path d="M-38 54Q-6 91 36 54Q-4 100-38 54Z" fill="#7cffff"/>
+    <ellipse rx="2.8" ry="5.4" cx="-42" cy="39" fill="#dbffff"/>
+  </g>
+</g>
+<g fill="#9ff8ff">
+<circle cx="224" cy="100" r="2"/><circle cx="206" cy="123" r="4"/><circle cx="275" cy="84" r="3"/><circle cx="485" cy="60" r="4"/><circle cx="505" cy="46" r="2"/><circle cx="438" cy="94" r="2"/>
+</g>
+</svg>

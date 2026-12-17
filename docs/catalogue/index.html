@@ -14,9 +14,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@jmsbonney">
 <link rel="icon" href="../mark.svg">
-<link rel="stylesheet" href="../desk.css?v=10">
+<link rel="stylesheet" href="../desk.css?v=11">
 <link rel="stylesheet" href="catalogue.css">
 <script defer src="../launch.js"></script>
+<script defer src="research.js"></script>
+<script defer src="progress.js"></script>
 <script defer src="catalogue.js"></script>
 </head>
 <body>
@@ -61,23 +63,32 @@
     <div class="intro">
       <div>
         <span class="eyebrow">Discoveries</span>
-        <h1>What could this <em>unlock?</em></h1>
-        <p>Explore <a href="#view=discoveries&amp;period=2025%E2%80%9326">48 recent discoveries</a> across 24 fields. Compare <a href="#view=applications">application rankings</a> or investigate a connection with your agent.</p>
+        <h1>What’s holding <em>it back?</em></h1>
+        <p>Follow a discovery from the lab into use. Find a bottleneck your agent can investigate, then check what changed.</p>
+        <div class="paths actions">
+          <a class="btn" id="find-barrier" href="#view=barriers">Find a bottleneck →</a>
+          <a id="see-progress" href="#view=progress">Track progress ↗</a>
+        </div>
       </div>
       <a class="spotlight" href="#open=desert-gel&amp;use=desert-condenser&amp;action=solve">
-        <span class="eyebrow">Open question · Water × Materials</span>
-        <strong>Could a cooler surface draw more water from desert air?</strong>
+        <span class="eyebrow">Proposed · Water × Materials</span>
+        <strong>Can a new cooling surface collect more water from desert air?</strong>
         <span>Investigate the connection →</span>
       </a>
     </div>
     <div class="modes" role="group" aria-label="Browse by">
       <button data-view="discoveries">Discoveries</button>
-      <button data-view="applications">Applications</button>
+      <button data-view="applications">Opportunities</button>
+      <button data-view="barriers">Bottlenecks</button>
       <button data-view="connections">Connections</button>
-      <button data-view="barriers">Barriers</button>
+      <button data-view="progress">Progress</button>
+    </div>
+    <div id="progress-controls" hidden>
+      <button data-log="all">Source reports</button>
+      <button data-log="mine">My research</button>
     </div>
     <div class="filter-row">
-      <input id="search" type="search" aria-label="Search across discoveries, applications and barriers" placeholder="Search for a problem, technology or use…">
+      <input id="search" type="search" aria-label="Search across discoveries, applications and barriers" placeholder="Search research…">
       <button id="toggle" aria-expanded="false" aria-controls="filters">Filters</button>
       <div id="filters">
         <select id="origin" aria-label="Research origin"><option value="">All origins</option></select>
@@ -103,6 +114,7 @@
   <article id="record" hidden></article>
   <details id="about">
     <summary>How to read this catalogue</summary>
+    <p>Progress lists dated reports from the cited researchers and operators. A deployment can leave important questions open. Personal notes stay in this browser and never change public milestones.</p>
     <p id="provenance"></p>
     <p>Each year dates a cited study. Follow the sources to check its scope. Agents researched potential applications and barriers. Each proposed test is a suggestion awaiting evidence.</p>
     <p>Human-led means the central result is credited to the research team without a specific AI discovery role reported here. AI-assisted means a model contributed to the analysis, design or experiment. AI-generated means a model produced the candidate result. Humans may still have directed and checked it.</p>
