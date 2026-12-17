@@ -1,0 +1,640 @@
+{
+  "asOf": "2026-12-17",
+  "discoveries": [
+    {
+      "id": "fiber-seismology",
+      "field": "Geophysics",
+      "title": "Telecom cables can sense earthquakes",
+      "year": 2019,
+      "result": "A 27 km stretch of unused optical fiber in California recorded ground motion from earthquakes as far away as Mexico.",
+      "source": {
+        "title": "A seismic array on California telecom fiber · Scientific Reports",
+        "url": "https://www.nature.com/articles/s41598-018-36675-8"
+      },
+      "applications": [
+        {
+          "title": "Track whales with seafloor cables",
+          "area": "Environment",
+          "stage": "Field",
+          "evidence": "Researchers used two Arctic telecom cables to follow several whales by the arrival times of their calls.",
+          "barrier": "Ambiguous location",
+          "constraint": "A straight cable can put the same call on either side of the line, and the second cable may pick up only a weak signal.",
+          "test": "Replay sounds from known positions and drop the two-cable approach if it fails to reduce wrong-side locations versus one cable.",
+          "source": {
+            "title": "Tracking Arctic whales with two cables · Frontiers in Marine Science",
+            "url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2023.1130898/full"
+          },
+          "id": "whales",
+          "kind": "Measurement"
+        },
+        {
+          "title": "Measure how deeply rain soaks into soil",
+          "area": "Water",
+          "stage": "Field",
+          "evidence": "Changes in seismic wave speed along a cable in Ridgecrest, California, revealed moisture gains after rain and prolonged drying above the water table.",
+          "barrier": "Local soil calibration",
+          "constraint": "Uncertain soil composition and uneven contact between cable and ground can distort the inferred water content.",
+          "test": "Withhold soil probe readings from a second site and reject the method there if its moisture estimates are no better than a rainfall-only model.",
+          "source": {
+            "title": "Fiber-optic sensing of soil moisture · Nature Communications",
+            "url": "https://www.nature.com/articles/s41467-024-50690-6"
+          },
+          "id": "soil",
+          "kind": "Measurement"
+        }
+      ]
+    },
+    {
+      "id": "radiative-cooling",
+      "field": "Materials",
+      "title": "Cooling in direct sunlight",
+      "year": 2014,
+      "result": "A rooftop surface reflected sunlight and radiated heat into the sky, cooling to 4.9°C below the surrounding air in direct sun.",
+      "source": {
+        "title": "Raman et al. · Nature (2014)",
+        "url": "https://www.nature.com/articles/nature13883"
+      },
+      "applications": [
+        {
+          "title": "Cool water for air conditioning",
+          "area": "Energy",
+          "stage": "Field",
+          "evidence": "Over three days, rooftop panels cooled circulating water by as much as 5°C below the air temperature without evaporating it.",
+          "barrier": "Limited roof space",
+          "constraint": "The panels shed at most 70 watts of heat per square metre in this trial, so a roof may be too small for the building’s cooling load.",
+          "test": "Compare matched hot days with the panels connected and bypassed at equal indoor temperatures, dropping the design if pump use cancels the electricity savings.",
+          "source": {
+            "title": "Goldstein et al. · Nature Energy (2017)",
+            "url": "https://www.nature.com/articles/nenergy2017143"
+          },
+          "id": "panels",
+          "kind": "Resource limits"
+        },
+        {
+          "title": "Collect dew during daylight",
+          "area": "Water",
+          "stage": "Field",
+          "evidence": "A shielded collector condensed water from the air even in sunlight, reaching a peak of 50 grams per square metre per hour.",
+          "barrier": "Dry air",
+          "constraint": "Water condenses only when the surface reaches the dew point, which falls as the air gets drier at a fixed temperature.",
+          "test": "Track shielded and unshielded collectors of equal area through a dry season and reject the shield if it delivers no more water per day.",
+          "source": {
+            "title": "Haechler et al. · Science Advances (2021)",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/34162540/"
+          },
+          "id": "dew",
+          "kind": "Local conditions"
+        },
+        {
+          "id": "solar-heat",
+          "via": [
+            "panels",
+            "roofs"
+          ],
+          "title": "Keep stacked solar cells efficient in heat",
+          "area": "Energy",
+          "stage": "Proposed",
+          "evidence": "A cooling circuit could draw heat away from tandem panels on hot days. The studies below tested the components separately.",
+          "barrier": "Competing for rooftop space",
+          "constraint": "Cooling panels may displace solar cells, and pumping water uses power.",
+          "test": "At fixed roof area, compare annual net electricity from a tandem array with and without cooling. Reject the added system if it yields no extra electricity after pumping.",
+          "kind": "Cost and tradeoffs",
+          "prior": {
+            "context": "A separate project integrated solar harvesting and radiative cooling. Would an active cooling loop pay off for tandem panels on a fixed roof?",
+            "title": "Hybrid solar and cooling research · KIT (2026)",
+            "url": "https://www.kit.edu/kit/english/pi_2026_071_hybrid-energy-system-one-roof-for-electricity-heating-and-cooling.php"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compressed-sensing",
+      "field": "Mathematics",
+      "title": "Reconstructing signals from fewer measurements",
+      "year": 2004,
+      "result": "Candès, Romberg and Tao proved that a signal with few nonzero values can often be recovered exactly from a small random sample of its frequencies.",
+      "source": {
+        "title": "Candès, Romberg & Tao · arXiv (2004)",
+        "url": "https://arxiv.org/abs/math/0409186"
+      },
+      "applications": [
+        {
+          "title": "Shorten brain MRI scans",
+          "area": "Health",
+          "stage": "Field",
+          "evidence": "Three readers rated accelerated brain scans against full scans and found acceptable image quality at time savings of 43% to 73%, depending on the sequence.",
+          "barrier": "Loss of fine detail",
+          "constraint": "One scan sequence tolerated fourfold acceleration while another reached its quality limit at twofold acceleration.",
+          "test": "Compare reconstructions of a public MRI test object at several speeds and reject any setting that hides features visible in the full scan.",
+          "source": {
+            "title": "Compressed SENSE image quality study · PubMed (2021)",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/34273712/"
+          },
+          "id": "mri",
+          "kind": "Measurement"
+        },
+        {
+          "title": "Separate close radio sources in sky maps",
+          "area": "Astronomy",
+          "stage": "Field",
+          "evidence": "A team tested sparse reconstruction on real and simulated LOFAR telescope data and reported finer resolution than the standard CLEAN method.",
+          "barrier": "Noise in faint signals",
+          "constraint": "In high-noise tests, errors in recovered source brightness reached 25%.",
+          "test": "Insert pairs of faint sources into recorded backgrounds and reject the method if it separates no more pairs than CLEAN at the same false detection rate.",
+          "source": {
+            "title": "Garsden et al. · LOFAR sparse image reconstruction",
+            "url": "https://arxiv.org/abs/1406.7242"
+          },
+          "id": "radio",
+          "kind": "Measurement"
+        },
+        {
+          "id": "muon-maps",
+          "via": [
+            "radio",
+            "corridor"
+          ],
+          "title": "Map hidden passages with fewer detector positions",
+          "area": "Heritage",
+          "stage": "Proposed",
+          "evidence": "Methods for reconstructing sparse radio sources might help locate voids when a survey has few viewing angles.",
+          "barrier": "False cavities",
+          "constraint": "Missing views can allow many possible shapes. Assuming that only a few voids exist could invent a passage.",
+          "test": "Hide detector angles from a survey with known geometry. Reject sparse reconstruction if it creates more false voids than conventional imaging at the same detection rate.",
+          "kind": "Validation",
+          "prior": {
+            "context": "A simulation of a tomb already used sparse image gradients to reconstruct muon data. Can a similar method recover actual passages with fewer views?",
+            "title": "Simulated muon tomography · Nuclear Science and Techniques (2026)",
+            "url": "https://doi.org/10.1007/s41365-026-01956-9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cool-streets",
+      "title": "Cooler roads, hotter walks",
+      "field": "Climate",
+      "year": 2022,
+      "result": "Reflective paving in Covina, California cut neighborhood surface temperatures by up to 5 °C. The biggest drop in air temperature was just 0.2 °C.",
+      "source": {
+        "title": "Covina field study · Environmental Research Letters (2022)",
+        "url": "https://doi.org/10.1088/1748-9326/ac58a8"
+      },
+      "applications": [
+        {
+          "title": "Reduce heat on walking routes",
+          "area": "Climate",
+          "stage": "Field",
+          "evidence": "In Phoenix, reflective roads were on average 3 °C cooler at the surface than asphalt on residential streets.",
+          "barrier": "Heat reflected onto pedestrians",
+          "constraint": "At midday the researchers measured higher radiant temperatures above the reflective pavement. A cool surface can still make the walk hotter.",
+          "test": "Compare radiant heat on matched walking routes at noon, holding shade constant. Drop the claim of improved comfort if exposure rises despite a cooler road.",
+          "source": {
+            "title": "Phoenix field study · Building and Environment (2026)",
+            "url": "https://doi.org/10.1016/j.buildenv.2026.114373"
+          },
+          "id": "walk",
+          "kind": "Cost and tradeoffs"
+        }
+      ]
+    },
+    {
+      "id": "cosmic-muon-imaging",
+      "field": "Physics",
+      "title": "Cosmic particles revealed a hidden void in Giza",
+      "year": 2017,
+      "result": "Three types of detector traced particles called muons through Khufu’s pyramid and revealed a void at least 30 metres long above the Grand Gallery.",
+      "source": {
+        "title": "Discovery of a big void in Khufu’s Pyramid · Nature",
+        "url": "https://www.nature.com/articles/nature24647"
+      },
+      "applications": [
+        {
+          "title": "Map hidden passages without drilling",
+          "area": "Heritage",
+          "stage": "Field",
+          "evidence": "A separate survey used muons from several viewing angles to estimate the dimensions of a corridor behind the pyramid’s north face.",
+          "barrier": "Uncertain geometry",
+          "constraint": "The inferred dimensions depend on the assumed shape of the passage and the alignment of each detector.",
+          "test": "Hide the plans of a known passage and reject a reconstruction if its uncertainty bounds miss the measured width or height.",
+          "source": {
+            "title": "Mapping the north face corridor · Nature Communications",
+            "url": "https://www.nature.com/articles/s41467-023-36351-0"
+          },
+          "id": "corridor",
+          "kind": "Measurement"
+        },
+        {
+          "title": "Detect changes inside a volcano",
+          "area": "Environment",
+          "stage": "Field",
+          "evidence": "At La Soufrière in Guadeloupe, researchers combined muon and seismic measurements to locate changes in hot fluids beneath the summit.",
+          "barrier": "Slow measurements",
+          "constraint": "The muon detectors needed days to resolve density changes while some volcanic activity evolved over hours.",
+          "test": "Replay past episodes using only data available at each moment and reject the extra sensor if it fails to improve localization over seismic data alone.",
+          "source": {
+            "title": "Combined seismic and muon monitoring · Scientific Reports",
+            "url": "https://www.nature.com/articles/s41598-019-39606-3"
+          },
+          "id": "volcano",
+          "kind": "Speed"
+        }
+      ]
+    },
+    {
+      "id": "peer-comparison",
+      "title": "Neighbors change how we use water",
+      "field": "Economics",
+      "year": 2011,
+      "result": "In a utility experiment involving over 100,000 households, comparing water use with neighbors proved more effective than simply sharing conservation tips.",
+      "source": {
+        "title": "Ferraro & Price · NBER working paper (2011)",
+        "url": "https://www.nber.org/papers/w17189"
+      },
+      "applications": [
+        {
+          "title": "Reduce household electricity demand",
+          "area": "Energy",
+          "stage": "In use",
+          "evidence": "Households continued to respond to energy reports comparing them with their peers even after two years.",
+          "barrier": "Savings fade over time",
+          "constraint": "When the reports stopped after two years, the measured effect shrank by about 10–20% each year.",
+          "test": "Compare quarterly and monthly mailings against no reports. Reject the cheaper schedule if the value of lost electricity savings exceeds the mailing savings.",
+          "source": {
+            "title": "Allcott & Rogers · American Economic Review (2014)",
+            "url": "https://doi.org/10.1257/aer.104.10.3003"
+          },
+          "id": "reports",
+          "kind": "Cost and tradeoffs"
+        },
+        {
+          "title": "Save water in the shower",
+          "area": "Water",
+          "stage": "Field",
+          "evidence": "In one field experiment, peer comparisons reduced water per shower by 9.4%, versus 28.8% for live feedback.",
+          "barrier": "Timing of feedback",
+          "constraint": "A comparison alone delivered smaller savings than feedback during the shower. The extra benefit of comparisons needs to justify their cost.",
+          "test": "Compare live displays with and without peer comparisons. Drop the comparison feature if it saves no additional water over a season.",
+          "source": {
+            "title": "Social comparisons and real-time feedback · NBER (2023)",
+            "url": "https://www.nber.org/papers/w31845"
+          },
+          "id": "showers",
+          "kind": "Cost and tradeoffs"
+        }
+      ]
+    },
+    {
+      "id": "riblet-surfaces",
+      "field": "Aerodynamics",
+      "title": "Tiny grooves that reduce drag",
+      "year": 1982,
+      "result": "NASA experiments found that small V-shaped grooves aligned with turbulent airflow reduced drag on test surfaces by up to 8% when sized for the flow.",
+      "source": {
+        "title": "Walsh · NASA Technical Reports Server (1982)",
+        "url": "https://ntrs.nasa.gov/citations/19820034284"
+      },
+      "applications": [
+        {
+          "title": "Reduce aircraft fuel use",
+          "area": "Transport",
+          "stage": "In use",
+          "evidence": "Lufthansa Group reported installing grooved film on 22 long-haul aircraft by July 2026.",
+          "barrier": "Wear on wings",
+          "constraint": "Extending the film from fuselages and engine covers to wings exposes it to higher aerodynamic loads.",
+          "test": "Compare grooved and smooth wing panels after identical simulated flight and cleaning cycles and reject the film if the drag advantage disappears.",
+          "source": {
+            "title": "Lufthansa Technik · AeroSHARK flight trials (2026)",
+            "url": "https://newsroom.lufthansa-technik.com/flying-more-sustainably-with-shark-skin-lufthansa-group-tests-next-generation-aeroshark/"
+          },
+          "id": "aircraft",
+          "kind": "Durability"
+        },
+        {
+          "title": "Improve wind turbine blades",
+          "area": "Energy",
+          "stage": "Lab",
+          "evidence": "Wind tunnel tests on a turbine blade profile found that partially covering it with grooves reduced drag by up to 10%.",
+          "barrier": "Changing wind angles",
+          "constraint": "A gain at one airflow angle on one blade profile cannot establish higher annual energy output as winds change.",
+          "test": "Weight measured lift and drag across angles by a wind farm’s recorded conditions and reject the coating if predicted annual output fails to beat a smooth blade.",
+          "source": {
+            "title": "Wind tunnel tests on a turbine blade profile · Wind Energy (2021)",
+            "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/we.2622"
+          },
+          "id": "turbines",
+          "kind": "Local conditions"
+        }
+      ]
+    },
+    {
+      "id": "inscription-restoration",
+      "field": "Computing",
+      "title": "Recovering missing words in ancient inscriptions",
+      "year": 2022,
+      "result": "In a test on ancient Greek inscriptions, historians using the Ithaca neural network restored missing text with 72% accuracy, up from 25% unaided.",
+      "source": {
+        "title": "Assael et al. · Nature (2022)",
+        "url": "https://www.nature.com/articles/s41586-022-04448-z"
+      },
+      "applications": [
+        {
+          "title": "Reconstruct damaged Latin inscriptions",
+          "area": "Heritage",
+          "stage": "Lab",
+          "evidence": "A later model, Aeneas, included the correct Latin text among its first 20 suggestions in 46.5% of tests when given the gap length.",
+          "barrier": "Unknown gap lengths",
+          "constraint": "Character errors rose when the model had to infer how many letters were missing.",
+          "test": "Hide passages in intact Latin texts from unseen sites and reject model assistance if historians recover no more exact passages than unaided readers.",
+          "source": {
+            "title": "Assael et al. · Nature (2025)",
+            "url": "https://www.nature.com/articles/s41586-025-09292-5"
+          },
+          "id": "latin",
+          "kind": "Validation"
+        }
+      ]
+    },
+    {
+      "id": "satellite-gravity",
+      "field": "Earth science",
+      "title": "Moving water changes Earth’s gravity",
+      "year": 2004,
+      "result": "NASA’s GRACE satellites recorded monthly changes in gravity over the Amazon basin as water moved across and beneath the land.",
+      "source": {
+        "title": "Water Flow in the Amazon · NASA Earth Observatory",
+        "url": "https://science.nasa.gov/earth/earth-observatory/water-flow-in-the-amazon-4820/"
+      },
+      "applications": [
+        {
+          "title": "Monitor aquifers where wells are scarce",
+          "area": "Water",
+          "stage": "Field",
+          "evidence": "Researchers use regional gravity measurements with estimates of other water stores to infer groundwater changes.",
+          "barrier": "Overlapping water signals",
+          "constraint": "Gravity responds to all stored water, so errors in estimating snow or soil moisture can look like a change in groundwater.",
+          "test": "Hide well records in a monitored basin and reject the satellite estimate if it predicts seasonal water-level changes no better than a model without gravity data.",
+          "source": {
+            "title": "Monitoring groundwater in data-scarce regions · NASA",
+            "url": "https://ntrs.nasa.gov/citations/20120015017"
+          },
+          "id": "aquifers",
+          "kind": "Measurement"
+        },
+        {
+          "title": "Map drought below the surface",
+          "area": "Climate",
+          "stage": "In use",
+          "evidence": "NASA combines gravity observations and land models to make weekly maps of moisture in the root zone and shallow groundwater.",
+          "barrier": "Local model accuracy",
+          "constraint": "The maps rely on a model to translate regional changes in water mass into moisture estimates at different depths.",
+          "test": "Compare weekly root-zone drought alerts with independent probes and reject the added gravity data if they miss as many dry spells at the same false alarm rate.",
+          "source": {
+            "title": "Groundwater and soil moisture conditions from GRACE · NASA Goddard",
+            "url": "https://earth.gsfc.nasa.gov/hydro/data/groundwater-and-soil-moisture-conditions-grace-data-assimilation"
+          },
+          "id": "drought",
+          "kind": "Measurement"
+        },
+        {
+          "id": "local-drought",
+          "via": [
+            "drought",
+            "soil"
+          ],
+          "title": "Check satellite drought maps with telecom cables",
+          "area": "Water",
+          "stage": "Proposed",
+          "evidence": "Satellite models estimate moisture over large areas. Buried fibers could check how well those estimates describe a specific neighborhood.",
+          "barrier": "Mismatched scales",
+          "constraint": "A cable follows one narrow route and may sample a different soil depth from the satellite model.",
+          "test": "Hold out probe readings from a second district. Compare weekly predictions with and without cable data and drop the addition if it fails to reduce moisture error.",
+          "kind": "Validation",
+          "prior": {
+            "context": "A comparison of satellite, field and model data calls for validation before combining soil moisture estimates. Can cable readings improve local accuracy?",
+            "title": "Soil moisture comparisons · NOAA archive",
+            "url": "https://repository.library.noaa.gov/view/noaa/37597/noaa_37597_DS1.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tandem-solar",
+      "field": "Energy",
+      "title": "Stacking two solar cells",
+      "year": 2015,
+      "result": "Researchers combined perovskite and silicon in one square centimetre of solar cell and converted 13.7% of the incoming light into electricity.",
+      "source": {
+        "title": "Mailoa et al. · Applied Physics Letters (2015)",
+        "url": "https://dspace.mit.edu/entities/publication/7ab48583-3ae4-42bf-9eba-7c8bbd56d213"
+      },
+      "applications": [
+        {
+          "title": "Generate more power on hot rooftops",
+          "area": "Energy",
+          "stage": "Field",
+          "evidence": "A team tested tandem cells outdoors in a hot, sunny climate after they reached 25% efficiency under standard conditions.",
+          "barrier": "Heat changes the current balance",
+          "constraint": "The two layers respond differently to heat, so the design that works best in a standard test can lose output above 55°C.",
+          "test": "Compare year-round electricity per square metre against silicon panels on the same roof and reject the proposed advantage if the tandem panels produce no more.",
+          "source": {
+            "title": "Aydin et al. · Nature Energy (2020)",
+            "url": "https://www.nature.com/articles/s41560-020-00687-4"
+          },
+          "id": "roofs",
+          "kind": "Local conditions"
+        },
+        {
+          "title": "Charge electric cars from sunlight",
+          "area": "Transport",
+          "stage": "Field",
+          "evidence": "A full-size tandem module mounted on a car delivered 1.19 kilowatt-hours per square metre per day over a 51-day trial.",
+          "barrier": "Durability on the road",
+          "constraint": "The full-size module retained 91.5% of its starting performance after 51 days, leaving its useful life uncertain.",
+          "test": "Run equal-area tandem and silicon modules on matched driving routes for a year and reject the tandem upgrade if it delivers no more energy to the battery.",
+          "source": {
+            "title": "Automotive tandem solar modules · Nature (2026)",
+            "url": "https://www.nature.com/articles/s41586-026-11296-8"
+          },
+          "id": "cars",
+          "kind": "Durability"
+        }
+      ]
+    },
+    {
+      "id": "pulsar-timing",
+      "field": "Astronomy",
+      "title": "Pulsars keep remarkably regular time",
+      "year": 1968,
+      "result": "Astronomers reported a radio source whose pulses repeated about every 1.34 seconds with extraordinary regularity.",
+      "source": {
+        "title": "Observation of a Rapidly Pulsating Radio Source · Nature",
+        "url": "https://www.nature.com/articles/217709a0"
+      },
+      "applications": [
+        {
+          "title": "Navigate spacecraft without GPS",
+          "area": "Transport",
+          "stage": "Field",
+          "evidence": "NASA’s SEXTANT experiment used X-ray pulses from four pulsars to estimate the space station’s position to within 10 miles in eight hours.",
+          "barrier": "Detector size and power",
+          "constraint": "Smaller spacecraft need instruments that collect enough faint X-rays within a tighter mass and power budget.",
+          "test": "Simulate a smaller detector by thinning the recorded photons and rule it out if it misses the original 10-mile target after eight hours against GPS.",
+          "source": {
+            "title": "X-ray navigation in space · NASA Goddard",
+            "url": "https://www.nasa.gov/centers-and-facilities/goddard/nasa-team-first-to-demonstrate-x-ray-navigation-in-space/"
+          },
+          "id": "navigate",
+          "kind": "Resource limits"
+        },
+        {
+          "title": "Listen for slow ripples in spacetime",
+          "area": "Astronomy",
+          "stage": "In use",
+          "evidence": "NANOGrav found that tiny changes in pulse arrival times across the sky follow a pattern expected from a background of gravitational waves.",
+          "barrier": "Uncertain cosmic sources",
+          "constraint": "The measured pattern still leaves room for different explanations of what produced the waves.",
+          "test": "Compare competing source models on later timing data and leave the origin unresolved if neither predicts the new spectrum better than the other.",
+          "source": {
+            "title": "Evidence for a Gravitational-Wave Background · NANOGrav",
+            "url": "https://nanograv.org/15yr/Summary/Background"
+          },
+          "id": "waves",
+          "kind": "Validation"
+        }
+      ]
+    },
+    {
+      "id": "tree-canopy",
+      "title": "Tree cover cools whole blocks",
+      "field": "Ecology",
+      "year": 2019,
+      "result": "On summer bike surveys in Madison, Wisconsin, daytime air temperatures fell most sharply where trees covered more than 40% of the surrounding area.",
+      "source": {
+        "title": "Ziter et al. · PNAS (2019)",
+        "url": "https://doi.org/10.1073/pnas.1817561116"
+      },
+      "applications": [
+        {
+          "title": "Shade the hottest streets",
+          "area": "Climate",
+          "stage": "Field",
+          "evidence": "Researchers in Melbourne compared air temperature and pedestrian comfort on streets with different tree cover and building heights.",
+          "barrier": "Street geometry",
+          "constraint": "Buildings already shade some streets. The local cooling from adding trees varies with the shape of the street and the weather.",
+          "test": "Compare hot afternoons on matched streets with and without tree shade. Reject a universal canopy target if it fails to reduce heat exposure in narrow streets.",
+          "source": {
+            "title": "Coutts et al. · Theoretical and Applied Climatology (2016)",
+            "url": "https://research.monash.edu/en/publications/temperature-and-human-thermal-comfort-effects-of-street-trees-acr/"
+          },
+          "id": "shade",
+          "kind": "Local conditions"
+        },
+        {
+          "id": "shaded-roads",
+          "via": [
+            "shade",
+            "walk"
+          ],
+          "title": "Combine shade with reflective paving",
+          "area": "Climate",
+          "stage": "Proposed",
+          "evidence": "Tree shade might limit the extra radiation people receive from a reflective street while keeping some of its surface cooling.",
+          "barrier": "Overlapping effects",
+          "constraint": "Shade itself cools the road, so reflective paving may add little on a tree-lined block.",
+          "test": "Compare shaded and exposed blocks with both ordinary and reflective paving. Reject the combination if it cannot beat shade alone on midday pedestrian heat exposure.",
+          "kind": "Local conditions",
+          "prior": {
+            "context": "A Los Angeles simulation predicted better thermal comfort at some shaded locations near reflective roads. Test whether pedestrians see that benefit on real streets.",
+            "title": "Los Angeles neighborhood simulation · Environmental Research Letters (2016)",
+            "url": "https://doi.org/10.1088/1748-9326/11/2/024003"
+          }
+        }
+      ]
+    },
+    {
+      "id": "carbonated-concrete",
+      "field": "Materials",
+      "title": "Binding carbon dioxide in concrete",
+      "year": 2016,
+      "result": "In a factory trial, fresh concrete absorbed about 88% of the injected carbon dioxide, yet the estimated footprint of the blocks fell by only 1.4%.",
+      "source": {
+        "title": "Monkman and MacDonald · Construction and Building Materials (2016)",
+        "url": "https://www.sciencedirect.com/science/article/pii/S0950061816311461"
+      },
+      "applications": [
+        {
+          "title": "Cut the carbon footprint of construction",
+          "area": "Climate",
+          "stage": "Field",
+          "evidence": "A study of 99 experimental comparisons found that concrete made with added carbon dioxide was weaker than conventional concrete in 31 cases.",
+          "barrier": "Extra cement",
+          "constraint": "Adding cement to restore strength can release more carbon dioxide than the concrete stores.",
+          "test": "Compare full production emissions for blocks meeting the same strength and durability requirements and reject the climate benefit if the treated blocks emit as much or more.",
+          "source": {
+            "title": "Life-cycle assessment of CO₂ in concrete · Nature Communications (2021)",
+            "url": "https://www.nature.com/articles/s41467-021-21148-w"
+          },
+          "id": "blocks",
+          "kind": "Cost and tradeoffs"
+        }
+      ]
+    },
+    {
+      "id": "ungauged-rivers",
+      "field": "Hydrology",
+      "title": "Predicting floods on rivers without gauges",
+      "year": 2024,
+      "result": "In tests that withheld local flow records, an AI model forecast extreme river floods up to five days ahead with reliability comparable to a global system’s same-day estimates.",
+      "source": {
+        "title": "Nearing et al. · Nature (2024)",
+        "url": "https://www.nature.com/articles/s41586-024-07145-1"
+      },
+      "applications": [
+        {
+          "title": "Extend flood forecasts to unmonitored rivers",
+          "area": "Water",
+          "stage": "In use",
+          "evidence": "Google’s Flood Hub offers forecasts for rivers without local sensors and labels unvalidated locations separately for expert users.",
+          "barrier": "Missing local measurements",
+          "constraint": "Without historical river flow measurements, forecasters cannot directly check reliability at a particular site.",
+          "test": "Compare archived five-day forecasts with same-day global estimates at newly monitored sites and reject the claimed lead time if it misses more floods at equal false alarm rates.",
+          "source": {
+            "title": "Google Research · Global flood forecast evaluation (2024)",
+            "url": "https://research.google/blog/a-flood-forecasting-ai-model-trained-and-evaluated-globally/"
+          },
+          "id": "floods",
+          "kind": "Validation"
+        }
+      ]
+    },
+    {
+      "id": "sodium-storage",
+      "field": "Energy",
+      "title": "Storing sodium in hard carbon",
+      "year": 2000,
+      "result": "A hard carbon electrode stored and released sodium at room temperature with a reversible capacity of 300 milliamp-hours per gram of carbon.",
+      "source": {
+        "title": "Stevens and Dahn · Journal of The Electrochemical Society (2000)",
+        "url": "https://iopscience.iop.org/article/10.1149/1.1393348"
+      },
+      "applications": [
+        {
+          "title": "Power short-range electric vehicles",
+          "area": "Transport",
+          "stage": "In use",
+          "evidence": "China introduced a sodium-ion electric car in late 2023, and the International Energy Agency identifies short urban trips as a potential fit.",
+          "barrier": "Battery volume",
+          "constraint": "Sodium-ion cells store less energy per litre than lithium-ion cells, limiting range when vehicles have a fixed space for batteries.",
+          "test": "Compare sodium and lithium packs of equal volume on the same delivery routes and rule out a direct swap if only the sodium vehicles need a mid-shift charge.",
+          "source": {
+            "title": "International Energy Agency · Global EV Outlook (2026)",
+            "url": "https://www.iea.org/reports/global-ev-outlook-2026/electric-vehicle-batteries"
+          },
+          "id": "vehicles",
+          "kind": "Resource limits"
+        }
+      ]
+    }
+  ]
+}

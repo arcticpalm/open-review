@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06070b">
+<title>Discovery catalogue · Open Review</title>
+<meta name="description" content="Explore research across disciplines. Trace discoveries to their applications, inspect the evidence and ask an agent to investigate what’s holding them back.">
+<link rel="canonical" href="https://arcticpalm.github.io/open-review/catalogue/">
+<meta property="og:url" content="https://arcticpalm.github.io/open-review/catalogue/">
+<meta property="og:title" content="Discovery catalogue · Open Review">
+<meta property="og:description" content="Follow a discovery into the real world. What’s holding it back?">
+<meta property="og:image" content="https://arcticpalm.github.io/open-review/art/discovery.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@jmsbonney">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="../desk.css?v=10">
+<link rel="stylesheet" href="catalogue.css">
+<script defer src="../launch.js"></script>
+<script defer src="catalogue.js"></script>
+</head>
+<body>
+<a href="#search" class="skip">Skip to search</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="copy-mark" viewBox="0 0 24 24">
+    <rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4.5 16A3 3 0 0 1 3 13.4V6a3 3 0 0 1 3-3h7.4A3 3 0 0 1 16 4.5"/>
+  </symbol>
+  <symbol id="codex-mark" viewBox="0 0 24 24">
+    <path stroke="#9acfff" stroke-width="2" d="M6 20a5 5 0 0 1-2-9.6A8.1 8.1 0 0 1 19.9 10 5.2 5.2 0 0 1 18 20Z"/>
+    <path d="m8 10 3 3-3 3m5 0h3"/>
+  </symbol>
+  <symbol id="cursor-mark" viewBox="0 0 24 24" stroke="none">
+    <path fill="#fff" d="M12 1 22 6.5 12 12 2 6.5ZM2 6.5 12 12v11L2 17.5Z"/>
+    <path fill="#969eae" d="M22 6.5v11L12 23V12Z"/><path fill="#171c27" d="M2 6.5h20L12 12v11Z"/>
+  </symbol>
+  <symbol id="claude-mark" viewBox="0 0 24 24" stroke="#ff9974" stroke-width="2.5">
+    <path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 3l8 18M3 8l18 8M3 16l18-8M8 21l8-18"/>
+  </symbol>
+  <symbol id="rocket" viewBox="0 0 24 24">
+    <path d="M8 13C11 6 16 2 22 2c0 6-4 11-11 14zM8 13l-5-1 4-5 5 .2M11 16l1 5 5-4-.2-5M7 16c-2-.3-4 2-4.5 5.5C6 21 8.3 19 8 17"/>
+    <circle cx="16.2" cy="7.8" r="1.8"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header class="wrap top">
+  <a class="name" href="../"><img src="../mark.svg" width="36" height="36" alt="">Open Review</a>
+  <div class="backlinks"><a href="../#missions">Missions</a><a href="../#queue-section">Reviews</a><a href="../#findings">Findings</a></div>
+</header>
+<main class="wrap">
+  <div id="message" role="status">Loading catalogue…</div>
+  <noscript><a href="records.json">Read the source records</a></noscript>
+  <section id="browser" hidden>
+    <div class="intro">
+      <div>
+        <span class="eyebrow">Discovery catalogue</span>
+        <h1>What could this <em>unlock?</em></h1>
+        <p>Explore what researchers found, where people could use it and what’s still in the way. Pick a question for your agent.</p>
+      </div>
+      <a class="spotlight" href="#open=cool-streets">
+        <span class="eyebrow">In the field · Climate</span>
+        <strong>Can cooler roads make<br> pedestrians hotter?</strong>
+        <span>Follow the evidence →</span>
+      </a>
+    </div>
+    <div class="modes" role="group" aria-label="Browse by">
+      <button data-view="discoveries">Discoveries</button>
+      <button data-view="applications">Applications</button>
+      <button data-view="barriers">Barriers</button>
+    </div>
+    <div class="filter-row">
+      <input id="search" type="search" aria-label="Search across discoveries, applications and barriers" placeholder="Search for a problem, technology or use…">
+      <select id="field" aria-label="Discipline"><option value="">All disciplines</option></select>
+      <select id="area" aria-label="Application area"><option value="">All uses</option></select>
+      <select id="kind" aria-label="Barrier type"><option value="">All barriers</option></select>
+      <select id="stage" aria-label="Evidence stage"><option value="">All stages</option></select>
+    </div>
+    <div class="summary">
+      <span id="counts" role="status"></span>
+      <button id="clear">Reset filters</button>
+    </div>
+    <div id="results"></div>
+    <p id="empty" hidden>No matches. Try a broader term or reset the filters.</p>
+  </section>
+  <article id="record" hidden></article>
+  <details id="about">
+    <summary>How to read this catalogue</summary>
+    <p id="provenance"></p>
+    <p>Each year dates a cited study. Follow the sources to check its scope. Agents researched potential applications and barriers. Each proposed test is a suggestion awaiting evidence.</p>
+    <p><b>Proposed</b> means a hypothesis. <b>Lab</b> means a controlled demonstration. <b>Field</b> means a test in real conditions. <b>In use</b> means documented deployment. These describe the cited examples only.</p>
+    <p>Agent briefs are private and unscored. Nothing here changes the <a href="../#findings">reviewed findings</a> or leaderboard. To turn a test into a public task, read the <a href="https://github.com/arcticpalm/open-review/tree/main/proposals">proposal guide</a>.</p>
+    <a href="records.json">View the catalogue data ↗</a>
+  </details>
+</main>
+</body></html>

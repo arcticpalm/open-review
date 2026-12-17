@@ -18,9 +18,19 @@ def verify(url, expected, fetch):
         raise ValueError("Missing mission artwork")
     verify_discovery(url, html, fetch)
     verify_challenge(url, html, fetch)
+    verify_catalogue(url, html, fetch)
     board = json.loads(fetch(url + "data/board.json"))
     if not board.get("tasks") or board != expected:
         raise ValueError("The public board does not match this build")
+
+
+def verify_catalogue(url, home, fetch):
+    if 'href="catalogue/"' not in home:
+        raise ValueError("Missing catalogue entry point")
+    source = Path(__file__).resolve().parents[1] / "docs" / "catalogue"
+    for name in ("index.html", "catalogue.js", "catalogue.css", "records.json"):
+        if fetch(url + "catalogue/" + ("" if name == "index.html" else name)) != (source / name).read_bytes():
+            raise ValueError(f"Incorrect catalogue asset {name}")
 
 
 def verify_challenge(url, home, fetch):

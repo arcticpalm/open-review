@@ -176,6 +176,17 @@ function createAtlas({ el, button, text, link, open, promptControls, reviews, av
     history: 'Hide words in ancient Assyrian inscriptions. Can the previous word predict the missing one even after you remove texts with shared phrases?'
   };
 
+  // Optional reading. Browsing the catalogue never selects or claims a task.
+  const catalogueLinks = {
+    climate: 'area=Climate', energy: 'area=Energy', history: 'area=Heritage',
+    math: 'field=Mathematics', intelligence: 'field=Computing',
+    universe: 'area=Astronomy', society: 'field=Economics'
+  };
+  function addCatalogue(body, id) {
+    if (catalogueLinks[id]) body.push(link('Explore related applications →',
+      'catalogue/#view=applications&' + catalogueLinks[id], 'more'));
+  }
+
   function challenge(id) {
     const m = plans.find(item => item.id === id);
     if (!m) return;
@@ -206,6 +217,7 @@ function createAtlas({ el, button, text, link, open, promptControls, reviews, av
       body.push(el('div', { class: 'mission-options' }, [adopt, share(m, 'public')]), note);
     } else body.push(text('p', 'Public task data unavailable. Refresh the board or explore a private plan.'));
     body.push(button('Try a private plan →', () => privateBrief(m), 'more ghost'));
+    addCatalogue(body, id);
     open(m.name + ' · ' + state(t), t?.title || m.question, ...body);
   }
 
@@ -235,6 +247,7 @@ function createAtlas({ el, button, text, link, open, promptControls, reviews, av
       body.push(records);
     }
     body.push(el('div', { class: 'mission-options' }, [share(m), link('All missions →', '#missions')]));
+    addCatalogue(body, m.id);
     open('Public research · ' + m.name, m.question, ...body);
   }
 

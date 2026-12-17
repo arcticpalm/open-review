@@ -1,0 +1,99 @@
+// Exercise the Pages UI without a network connection or an installed agent.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const {spawnSync} = require('node:child_process');
+
+async function check() {
+  const get = id => document.getElementById(id);
+  const one = css => document.querySelector(css);
+  const all = css => [...document.querySelectorAll(css)];
+  const expect = (value, message) => { if (!value) throw Error(message); };
+  const visit = async url => {
+    const changed = new Promise(resolve => window.addEventListener('hashchange', resolve, {once:true}));
+    location.hash = url;
+    await changed;
+  };
+  try {
+    const rows = window.fixture.discoveries.flatMap(d => d.applications.map(a => [d,a]));
+    expect(all('.entry').length === window.fixture.discoveries.length, 'discovery count');
+    one('[data-view=applications]').click();
+    expect(all('.entry').length === rows.length, 'missing applications');
+    get('stage').value = 'Proposed';
+    get('stage').onchange();
+    expect(all('.entry').length === rows.filter(([,a]) => a.via).length, 'stage filter');
+    get('search').value = 'cable';
+    get('search').oninput();
+    expect(one('.entry').dataset.use === 'local-drought', 'search did not select proposal');
+    const filtered = location.hash;
+    await visit(one('.entry').hash);
+    expect(all('.evidence .via').length >= 2 && one('.prior'), 'missing underlying research');
+    await visit(one('.return').hash);
+    expect(location.hash === filtered && get('stage').value === 'Proposed', 'lost filters');
+    get('search').value = '<img src=x onerror=alert(1)>';
+    get('search').oninput();
+    expect(!get('empty').hidden && !one('#results img'), 'empty search');
+    get('clear').click();
+    one('[data-view=barriers]').click();
+    get('kind').value = 'Measurement';
+    get('kind').onchange();
+    expect(all('.entry').length === rows.filter(([,a]) => a.kind==='Measurement').length, 'barrier type filter');
+    await visit(one('.entry').hash);
+    expect(one('[data-job=solve]').getAttribute('aria-pressed') === 'true', 'wrong barrier handoff');
+    await visit('#open=cool-streets&use=whales');
+    expect(!get('message').hidden && get('record').hidden, 'invalid link should not offer another job');
+    for (const [d,a] of rows) {
+      await visit('#open='+d.id+'&use='+a.id);
+      expect(one('#record h1').textContent === d.title && one('.test').textContent.includes(a.test), 'wrong evidence '+a.id);
+      const prompts = new Set();
+      for (const b of all('[data-job]')) {
+        b.click();
+        const draft = get('research-addr').value;
+        prompts.add(draft);
+        for (const word of [d.source.url, a.title, a.barrier, 'Wait for my approval', 'No claims', 'private brief']) {
+          expect(draft.includes(word) && !draft.includes('/claim'), 'prompt lost context '+a.id);
+        }
+        if (b.dataset.job === 'solve') expect(draft.includes(a.test), 'lost proposed test');
+        expect(all('.handoff a').length === 3, 'missing launcher');
+        for (const link of all('.handoff a')) {
+          const url = new URL(link.href);
+          const param = {'codex:':'prompt','cursor:':'text','claude:':'q'}[url.protocol];
+          expect(link.href.length < 2048 && url.searchParams.get(param) === draft, 'broken handoff '+a.id+' '+b.dataset.job+' '+link.href.length);
+        }
+      }
+      expect(prompts.size === 3, 'duplicate briefs');
+    }
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async () => {throw Error('blocked');}}});
+    await get('research-copy').onclick();
+    expect(one('.prompt-preview').open && document.activeElement === get('research-addr'), 'manual copy');
+    document.title = 'Catalogue passed';
+  } catch(e) { document.title = 'Failure ' + e.message; }
+}
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(),'catalogue-test-'));
+try {
+  const docs = path.resolve(__dirname,'../docs');
+  const root = path.join(docs,'catalogue');
+  const fixture = fs.readFileSync(path.join(root,'records.json'),'utf8').replaceAll('<','\\u003c');
+  const html = fs.readFileSync(path.join(root,'index.html'),'utf8')
+    .replace('<head>', () => '<head><script>window.fixture='+fixture+';window.fetch=async()=>({ok:true,json:async()=>fixture});</script>')
+    .replace('</body>', () => '<script>window.addEventListener("load",'+check.toString()+')</script></body>');
+  for (const name of ['launch.js','desk.css','catalogue/catalogue.css','catalogue/catalogue.js']) {
+    fs.mkdirSync(path.join(dir,'catalogue'),{recursive:true});
+    fs.copyFileSync(path.join(docs,name),path.join(dir,name));
+  }
+  const file = path.join(dir,'catalogue/index.html');
+  fs.writeFileSync(file,html);
+  const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
+    ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome');
+  const run = spawnSync(chrome,['--headless','--disable-gpu','--disable-background-networking','--window-size=390,760',
+    '--user-data-dir='+path.join(dir,'profile'),'--virtual-time-budget=5000','--dump-dom','file://'+file],
+    {timeout:30000,encoding:'utf8',maxBuffer:5000000});
+  if (run.error?.code === 'ENOENT' && !process.env.CI) console.log('Set CHROME_BIN for catalogue checks.');
+  else {
+    assert.equal(run.status,0,String(run.error || run.stderr));
+    assert.equal(run.stdout.match(/<title>(.*?)<\/title>/)?.[1], 'Catalogue passed');
+    console.log('catalogue browser checks passed');
+  }
+} finally { fs.rmSync(dir,{recursive:true,force:true}); }

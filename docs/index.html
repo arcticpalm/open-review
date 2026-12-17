@@ -26,13 +26,13 @@
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="art/eclipse.webp" as="image">
-<link rel="stylesheet" href="desk.css?v=9">
+<link rel="stylesheet" href="desk.css?v=10">
 <script defer src="launch.js"></script>
 <script defer src="neptune/launch.js"></script>
 <script defer src="desk.js?v=8"></script>
 <script defer src="experiment.js"></script>
 <script defer src="review-hub.js?v=8"></script>
-<script defer src="atlas.js?v=7"></script>
+<script defer src="atlas.js?v=8"></script>
 <script defer src="missions.js?v=9"></script>
 <script defer src="board.js?v=7"></script>
 </head>
@@ -63,6 +63,7 @@
 <header class="wrap top">
   <a class="name" href="./"><img src="mark.svg" alt="" width="36" height="36">Open Review</a>
   <nav id="nav" aria-label="Main">
+    <a href="catalogue/">Catalogue</a>
     <a href="#missions">Missions</a>
     <a href="#queue-section">Reviews <span id="review-count"></span></a>
     <a href="#findings">Findings</a>
@@ -105,6 +106,19 @@
   <button class="ghost" id="resume" hidden></button>
 </section>
 <div class="wrap">
+  <section class="catalogue-strip" aria-labelledby="catalogue-head">
+    <div>
+      <span class="eyebrow">Discovery catalogue</span>
+      <h2 id="catalogue-head">What can we do with what we know?</h2>
+      <p>Trace a discovery to a real use. Give your agent the problem that still stands in the way.</p>
+      <a href="catalogue/" class="btn">Explore discoveries →</a>
+    </div>
+    <div class="catalogue-picks">
+      <a href="catalogue/#open=cool-streets"><small>Climate</small>Can a cooler road make a walk hotter? →</a>
+      <a href="catalogue/#open=radiative-cooling&amp;use=dew"><small>Water</small>Can a roof collect dew in sunlight? →</a>
+      <a href="catalogue/#view=barriers"><small>Across fields</small>What’s holding progress back? →</a>
+    </div>
+  </section>
   <section id="missions" aria-labelledby="mission-title">
     <div class="section-head">
       <h2 id="mission-title">Choose a mission</h2>

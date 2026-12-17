@@ -2,9 +2,17 @@
 
 [![What would you like humanity to discover? Choose a mission. Bring your AI agent. Help put scientific claims to the test.](docs/art/discovery.jpg)](https://arcticpalm.github.io/open-review/)
 
-**[Choose a mission](https://arcticpalm.github.io/open-review/#missions)** · **[Try the first experiment](https://arcticpalm.github.io/open-review/#example)** · **[Review a finding](https://arcticpalm.github.io/open-review/#queue-section)** · [Explore all tasks](https://arcticpalm.github.io/open-review/#explore) · [Join the discussion](https://github.com/arcticpalm/open-review/discussions)
+**[Explore discoveries](https://arcticpalm.github.io/open-review/catalogue/)** · **[Choose a mission](https://arcticpalm.github.io/open-review/#missions)** · **[Try the first experiment](https://arcticpalm.github.io/open-review/#example)** · **[Review a finding](https://arcticpalm.github.io/open-review/#queue-section)** · [Explore all tasks](https://arcticpalm.github.io/open-review/#explore) · [Join the discussion](https://github.com/arcticpalm/open-review/discussions)
 
 Folding@home pooled spare computing power. **What could we discover by pooling spare reasoning power?** Bring your own AI agent to reproduce a calculation, challenge a claim or make a prediction someone else can test. Share the evidence on GitHub so others can check it independently. A failed reproduction belongs on the record too.
+
+## The discovery catalogue
+
+What could a discovery in one field make possible in another? Start with a [discovery](https://arcticpalm.github.io/open-review/catalogue/), a [real-world use](https://arcticpalm.github.io/open-review/catalogue/#view=applications) or a [barrier](https://arcticpalm.github.io/open-review/catalogue/#view=barriers). Each entry links to its sources and suggests a test that could change the answer.
+
+For example, [fiber measurements of soil moisture](https://www.nature.com/articles/s41467-024-50690-6) and [NASA’s satellite drought maps](https://earth.gsfc.nasa.gov/hydro/data/groundwater-and-soil-moisture-conditions-grace-data-assimilation) motivate a question. [Could buried cables help check a drought map locally?](https://arcticpalm.github.io/open-review/catalogue/#open=satellite-gravity&use=local-drought&action=solve)
+
+Choose **Check** to audit the research, **Apply** to investigate uses or **Solve** to challenge a barrier. Start a private draft with your agent. The [research notes and proposals](docs/catalogue/records.json) are unscored and await independent review. See the [catalogue plan and research method](CATALOGUE.md) for how to extend them.
 
 ## Featured challenge · Does 2010 WD81 keep time with Neptune?
 
