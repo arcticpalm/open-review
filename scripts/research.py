@@ -127,6 +127,11 @@ def render(report, data):
              "Private research notes for review. Proposed tests have not been run. "
              "Only direct follow-ups concern the original project. Comparisons concern other work.", "",
              " · ".join(f"{LABELS[k]} ({counts[k]})" for k in LABELS if counts[k]), ""]
+    if "direct" in report:
+        lines.extend(["[Direct source watch](direct.md) · " + report["direct"], "",
+                      "Notices await source checks and carry no ranking or progress credit.", ""])
+    if report.get("directReview"):
+        lines.extend(["[What changed and what to check next](direct-review.md)", ""])
     order = ("follow-up", "blocked", "context", "comparison", "lead", "no change")
     for row in sorted(rows, key=lambda r: order.index(r["status"])):
         lines.extend([f"## {row['field']} · {row['title']}", "", f"**{LABELS[row['status']]}**", "",
@@ -197,6 +202,12 @@ def main():
     validate(rows, fields, today, known)
     check_assignments(rows, fields, data, today)
     report = {"date": today.isoformat(), "records": rows}
+    if (folder / "direct.json").exists():
+        direct = read(folder / "direct.json")
+        if direct["date"] != report["date"]:
+            raise ValueError("Stale direct source watch")
+        report["direct"] = direct["summary"]
+        report["directReview"] = (folder / "direct-review.md").is_file()
     markdown = render(report, data)
     save(folder / "report.json", report)
     (folder / "report.md").write_text(markdown, encoding="utf-8")
