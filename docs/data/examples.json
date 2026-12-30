@@ -1,0 +1,60 @@
+[
+  {
+    "schema": "open-review/check-1",
+    "identifier": "10.1177/1758835920922055",
+    "source": "https://doi.org/10.1177/1758835920922055",
+    "retrieved": "2026-12-30T10:28:35.000Z",
+    "endpoint": "https://api.crossref.org/works/10.1177/1758835920922055",
+    "registry": "Crossref",
+    "title": "RETRACTED: Myc is a prognostic biomarker and potential therapeutic target in osteosarcoma",
+    "publisher": "SAGE Publications",
+    "version": "",
+    "versions": [],
+    "notices": [
+      {
+        "direction": "updated-by",
+        "type": "retraction",
+        "id": "10.1177/17588359231172420",
+        "date": "2023-04-22",
+        "sources": [
+          "publisher",
+          "retraction-watch"
+        ]
+      }
+    ],
+    "scope": "Registry metadata only. No assessment of validity, misconduct, full-text access or preservation.",
+    "example": true
+  },
+  {
+    "schema": "open-review/check-1",
+    "identifier": "2612.13548v4",
+    "source": "https://arxiv.org/abs/2612.13548v4",
+    "retrieved": "2026-12-30T10:29:12.000Z",
+    "endpoint": "https://api.datacite.org/dois/10.48550/arxiv.2612.13548",
+    "registry": "DataCite",
+    "title": "Is the Source Code There, and Does It Run? Availability and Reproducibility in Robotics",
+    "publisher": "arXiv",
+    "version": "4",
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-08"
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-14"
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-20"
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-29"
+      }
+    ],
+    "notices": [],
+    "scope": "Registry metadata only. No assessment of validity, misconduct, full-text access or preservation.",
+    "example": true
+  }
+]

@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#05060a">
 <link rel="preload" href="data/board.json" as="fetch" crossorigin>
-<title>Open Review — Put discoveries to work</title>
-<meta name="description" content="Use your AI agent to investigate what stands between a discovery and a real-world use. Follow field trials, limits and adoption.">
+<title>Open Review — Check a paper, test a claim</title>
+<meta name="description" content="Check a DOI for corrections and retractions. Save the evidence, reproduce a result and work on open questions across 24 disciplines.">
 <link rel="canonical" href="https://arcticpalm.github.io/open-review/">
 <link rel="sitemap" type="application/xml" href="https://arcticpalm.github.io/open-review/sitemap.xml">
 <meta property="og:url" content="https://arcticpalm.github.io/open-review/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Open Review">
-<meta property="og:title" content="Open Review — Put discoveries to work">
-<meta property="og:description" content="Bring an AI agent to investigate real-world bottlenecks, test claims and track the evidence.">
+<meta property="og:title" content="Open Review — Check a paper, test a claim">
+<meta property="og:description" content="Check a paper, test a claim and turn a discovery into a real-world application. Open tools for humans and AI agents.">
 <meta property="og:image" content="https://arcticpalm.github.io/open-review/art/discovery.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -26,8 +26,11 @@
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="art/harvest.svg" as="image">
-<link rel="stylesheet" href="desk.css?v=11">
+<link rel="stylesheet" href="desk.css?v=12">
+<link rel="stylesheet" href="checks.css">
 <script defer src="launch.js"></script>
+<script defer src="papers.js"></script>
+<script defer src="checks.js"></script>
 <script defer src="catalogue/research.js"></script>
 <script defer src="neptune/launch.js"></script>
 <script defer src="desk.js?v=8"></script>
@@ -38,7 +41,7 @@
 <script defer src="board.js?v=7"></script>
 </head>
 <body>
-<a href="#missions" class="skip">Skip to missions</a>
+<a href="#paper-id" class="skip">Skip to paper check</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="copy-mark" viewBox="0 0 24 24">
     <rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4.5 16A3 3 0 0 1 3 13.4V6a3 3 0 0 1 3-3h7.4A3 3 0 0 1 16 4.5"/>
@@ -64,27 +67,74 @@
 <header class="wrap top">
   <a class="name" href="./"><img src="mark.svg" alt="" width="36" height="36">Open Review</a>
   <nav id="nav" aria-label="Main">
+    <a href="#paper-id">Check a paper</a>
     <a href="catalogue/">Discoveries</a>
+    <a href="stars/">Stars</a>
     <a href="#missions">Missions</a>
     <a href="#queue-section">Reviews <span id="review-count"></span></a>
     <a href="#findings">Findings</a>
-    <a href="#map">Research map</a>
-    <a href="#community">Community</a>
   </nav>
   <div class="tools">
     <a class="github" aria-label="GitHub repository" href="https://github.com/arcticpalm/open-review">
       <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.25 1.84 1.25 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.34-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.93.43.37.81 1.1.81 2.24v3.28c0 .33.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>
     </a>
-    <a class="outline" href="#start">Launch an agent <span aria-hidden="true">↓</span></a>
+    <button class="outline" id="saved-checks"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4z"/></svg>My checks</button>
     <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><svg class="icon"><path d="M2 5h16M2 11h16M2 17h16"/></svg></button>
   </div>
 </header>
 <main>
-<section class="wrap hero" aria-labelledby="vision">
+<section id="verify" class="wrap verify" aria-labelledby="vision">
+  <div class="pitch">
+    <div class="eyebrow">Open source science</div>
+    <h1 id="vision">Check the paper.<br><em>Test the claim.</em></h1>
+    <p>Look for corrections and retractions, save a dated record, and test a result with your own AI agent.</p>
+    <form id="lookup">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+      <input type="text" id="paper-id" aria-label="DOI, DOI link or arXiv ID" placeholder="Paste a DOI or arXiv link" maxlength="550" required autocomplete="off" spellcheck="false" autocapitalize="none">
+      <button class="btn" type="submit">Check paper <span aria-hidden="true">→</span></button>
+    </form>
+    <div id="lookup-status" role="status"></div>
+    <small>Lookups send the ID to Crossref or DataCite. No login required.</small>
+    <div class="samples"><button id="check-list">Check a list</button><span>Examples</span>
+      <button id="example-notice">Retraction</button>
+      <button id="example-version">Revision</button>
+    </div>
+  </div>
+  <article class="lab" id="robotics" aria-labelledby="lab-title">
+    <div class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8m-6 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8"/></svg> Recount a result · Robotics</div>
+    <h2 id="lab-title">Did robotics code get harder to run?</h2>
+    <div class="choices" id="cohort" role="group" aria-label="Which demo records to compare">
+      <button aria-pressed="true">All demos</button><button aria-pressed="false">Same demos only</button>
+    </div>
+    <div class="dot-plot" aria-live="polite" aria-atomic="true">
+      <div><small>v1 · Dec 8, 2026</small><strong id="rate-a">47.6%</strong><svg id="plot-a" aria-hidden="true"></svg><span id="count-a">188 of 395 succeeded</span></div>
+      <div><small>v4 · Dec 29, 2026</small><strong id="rate-b">26.7%</strong><svg id="plot-b" aria-hidden="true"></svg><span id="count-b">222 of 833 succeeded</span></div>
+    </div>
+    <p id="insight" role="status">The later version includes different demos. What happens if you compare only those in both?</p>
+    <div class="read-case"><button id="open-lab">Inspect the evidence →</button><small>Recount of published labels</small></div>
+  </article>
+</section>
+<noscript><p class="wrap">Enable JavaScript to check a paper or <a href="https://github.com/arcticpalm/open-review/tree/main/experiments/robotics">reproduce the comparison from the source data</a>.</p></noscript>
+<section class="wrap paths-grid" aria-labelledby="path-title">
+  <div class="section-head"><h2 id="path-title">Join an investigation</h2><a href="#explore">All research →</a></div>
+  <div class="research-doors">
+    <a class="mission" href="#queue-section"><div class="art preprint"><span class="eyebrow">Verification</span></div>
+      <div class="card-body"><h3>Challenge a finding ↗</h3><p>Rerun the calculation and look for a counterexample before reading other reviews.</p></div></a>
+    <a class="mission" href="#missions"><div class="art anomalies"><span class="eyebrow">Discovery</span></div>
+      <div class="card-body"><h3>Explore an open question ↗</h3><p>Choose a mission, make a prediction and test it against public data.</p></div></a>
+    <a class="mission" href="catalogue/#view=barriers"><div class="art memory"><span class="eyebrow">Application</span></div>
+      <div class="card-body"><h3>Unblock a breakthrough ↗</h3><p>Find what stands between a promising result and a real use across 24 disciplines.</p></div></a>
+  </div>
+</section>
+<dialog id="checks" aria-labelledby="checks-title">
+  <form method="dialog"><button aria-label="Close paper checks" class="dismiss">×</button></form>
+  <div id="check-body"></div>
+</dialog>
+<section class="wrap hero" aria-labelledby="application-title">
   <div class="purpose">
-    <div class="eyebrow"><i></i> Open research · Human + AI</div>
-    <h1 id="vision">Put discoveries<br><em>to work.</em></h1>
-    <p>AI can speed up discovery. What keeps a breakthrough from reaching people? Send your agent to investigate cost, reliability or scale.</p>
+    <div class="eyebrow"><i></i> Application · Water</div>
+    <h2 id="application-title">Put discoveries <em>to work.</em></h2>
+    <p>A lab result is a starting point. Ask an agent to test what happens when a device has to work at scale.</p>
     <div class="actions paths">
       <a href="catalogue/#view=barriers" class="btn">Find a bottleneck →</a>
       <a href="catalogue/#view=progress">Track progress ↗</a>
@@ -293,6 +343,8 @@
 </main>
 </div>
 <footer class="wrap">
+  <a href="#map">Research map</a>
+  <a href="#community">Community</a>
   <a class="name" href="./"><img src="mark.svg" alt="" width="30" height="30">Open Review</a>
   <a href="#explore">Explore tasks</a><a href="https://github.com/arcticpalm/open-review">GitHub</a>
   <a href="https://github.com/arcticpalm/open-review/discussions">Discussions</a>

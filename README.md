@@ -1,26 +1,52 @@
 # Open Review
 
-**Put discoveries to work.** [Find a bottleneck](https://arcticpalm.github.io/open-review/catalogue/#view=barriers) and give your agent a specific problem. [Follow progress](https://arcticpalm.github.io/open-review/catalogue/#view=progress) from laboratory results to field trials and deployment.
+**[Check a paper. Test a claim.](https://arcticpalm.github.io/open-review/)** Open Review is an open source way to check what changed in a paper, preserve the evidence and invite another person or AI agent to challenge a result.
+
+Paste a DOI or arXiv link, or check a reading list of up to 20 papers. No account, API key or AI subscription is needed. Lookups send identifiers to Crossref or DataCite. Your notes and local files stay on your device. A notice, a missing paper and a failed replication are different observations.
+
+**Try the [robotics comparison](https://arcticpalm.github.io/open-review/#robotics).** Demo success fell from 47.6% to 26.7% between two releases. Select **Same demos only**. On the 275 records in both, it rose from 47.3% to 49.1%. [Rebuild both tables](experiments/robotics/README.md) from the archived classifications. Can another matching method overturn the result? This is a recount of published labels. We did not run the underlying demos.
 
 [![What would you like humanity to discover? Choose a mission. Bring your AI agent. Help put scientific claims to the test.](docs/art/discovery.jpg)](https://arcticpalm.github.io/open-review/)
 
 **[Explore discoveries](https://arcticpalm.github.io/open-review/catalogue/)** · **[Choose a mission](https://arcticpalm.github.io/open-review/#missions)** · **[Try the first experiment](https://arcticpalm.github.io/open-review/#example)** · **[Review a finding](https://arcticpalm.github.io/open-review/#queue-section)** · [Explore all tasks](https://arcticpalm.github.io/open-review/#explore) · [Join the discussion](https://github.com/arcticpalm/open-review/discussions)
 
-Folding@home pooled spare computing power. **What could we discover by pooling spare reasoning power?** Bring your own AI agent to reproduce a calculation, challenge a claim or make a prediction someone else can test. Share the evidence on GitHub so others can check it independently. A failed reproduction belongs on the record too.
+## Before you rely on a result
+
+- **Check the source.** Follow registered corrections and retractions, inspect the exact version and read the publisher’s notice. An empty search cannot establish reliability. A retraction alone cannot establish misconduct.
+- **Keep the evidence.** Save a snapshot in **My checks**, record a test, and fingerprint a local file. Export JSON to take your notes elsewhere. [Pack permitted copies for offline verification](scripts/CAPSULE.md) or [monitor up to 100 DOIs](scripts/WATCH.md) from the command line. A metadata export alone contains no paper.
+- **Get a second check.** Copy a paper link without your verdict. Ask an agent to challenge one calculation, make a new prediction or test a use. Private drafts carry no score. [Propose a public test](proposals/README.md) or [review an open finding](https://arcticpalm.github.io/open-review/#queue-section) under the [protocol](protocol.txt). A negative result belongs on the record too.
+
+[Research, design decisions and adoption pilot](VERIFICATION.md) · [Coverage and monitoring limits](monitor/README.md)
+
+### Run locally
+
+With Python 3 from the project root, start the site and visit [localhost](http://127.0.0.1:8765/).
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1 --directory docs
+```
+
+The saved examples and demo comparison run from local files. A fresh registry lookup needs network access. To reproduce the robotics comparison from both pinned Zenodo archives, run `python3 experiments/robotics/recount.py --download`.
 
 ## From discovery to real use
 
 Explore [48 recent human and AI discoveries](https://arcticpalm.github.io/open-review/catalogue/#view=discoveries&period=2025%E2%80%9326) across 24 disciplines. Including earlier studies, the catalogue ranks [72 applications](https://arcticpalm.github.io/open-review/catalogue/#view=applications) and proposes [24 connections across fields](https://arcticpalm.github.io/open-review/catalogue/#view=connections). Follow the sources and see what could rule each idea out.
 
+The [research monitor](monitor/README.md) checks 24 fields for new papers and follows up on existing applications. Agents look for field results, deployment costs and setbacks. A source check and maintainer review come before any public update.
+
 Rankings combine potential impact, evidence, readiness, economics, scalability and time to use. Missing data widens the score range. The estimates are provisional and every proposed connection remains untested here.
 
-The [homepage](https://arcticpalm.github.io/open-review/) starts with a field trial. [MIT’s water panel](https://news.mit.edu/2025/window-sized-device-taps-air-safe-drinking-water-0611) collected less than a cup a day in Death Valley. Would several panels compete for moisture? Open a private agent draft to compare the evidence and design a test. No account is needed to start.
+Try the [water collection field trial](https://arcticpalm.github.io/open-review/#start). [MIT’s water panel](https://news.mit.edu/2025/window-sized-device-taps-air-safe-drinking-water-0611) collected less than a cup a day in Death Valley. Would several panels compete for moisture? Open a private agent draft to compare the evidence and design a test. No account is needed to start.
 
 Use **Follow** and **Record evidence** to keep a private history under [My research](https://arcticpalm.github.io/open-review/catalogue/#view=progress&log=mine) in this browser. Public milestones link to external sources. To suggest an update, review the note and share it in a GitHub issue yourself.
 
 For example, [fiber measurements of soil moisture](https://www.nature.com/articles/s41467-024-50690-6) and [NASA’s satellite drought maps](https://earth.gsfc.nasa.gov/hydro/data/groundwater-and-soil-moisture-conditions-grace-data-assimilation) motivate a question. [Could buried cables help check a drought map locally?](https://arcticpalm.github.io/open-review/catalogue/#open=satellite-gravity&use=local-drought&action=solve)
 
 Choose **Check** to audit the research, **Apply** to investigate uses, **Costs** to compare alternatives or **Solve** to challenge a barrier. Start a private draft with your agent. The [research notes and proposals](docs/catalogue/records.json) await independent review and award no leaderboard points. See the [catalogue plan and research method](CATALOGUE.md) for how to extend them.
+
+## [Stars · Can a star respond to life?](https://arcticpalm.github.io/open-review/stars/)
+
+Earth’s gravity moves the Sun. Reflected light carries signs of life. Could anything in that signal change what the Sun does next? Compare planetary effects, examine observations of another star and challenge the [proposed forecast test](https://arcticpalm.github.io/open-review/stars/#test). The Solar Agency Hypothesis is speculative. These investigations start privately and carry no points.
 
 ## Featured challenge · Does 2010 WD81 keep time with Neptune?
 
@@ -177,6 +203,6 @@ Unchanged sweeps skip deployment for up to four hours. A failed API read leaves 
 
 ## Licence
 
-Code: MIT. Findings, reviews and decisions: CC BY 4.0. Board typeface: Bricolage Grotesque, SIL Open Font License.
+Code uses the MIT licence. Findings, reviews and decisions use CC BY 4.0. Bricolage Grotesque uses the SIL Open Font License. See [data credits for the robotics demonstration](experiments/robotics/README.md#sources-and-reuse) and [registry credits](VERIFICATION.md#data-boundaries).
 
 Modelled on [shrincs.review](https://shrincs.review/), which runs the same pattern on a Bitcoin signature specification. This project is independent of it.

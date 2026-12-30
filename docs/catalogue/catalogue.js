@@ -262,7 +262,9 @@ function catalogue(data) {
     const h = node('h1','',a.via ? a.title : d.title);
     h.tabIndex = -1;
     const evidence = node('div','evidence');
+    const paper = !a.via && Papers.parse(d.source.url);
     if (!a.via) evidence.append(label(d.field + ' · ' + d.year + ' · ' + role(d)),h,node('p','lead',d.result),node('small','',d.source.title.startsWith(d.credit) ? '' : d.credit),cite(d.source));
+    if (paper) evidence.append(link('Check versions and notices →','../#paper='+encodeURIComponent(paper.id),'citation'));
     const picker = node('div','picker');
     if (d.applications.length > 1) {
       picker.append(label('Explore a use'));

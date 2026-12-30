@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06070b">
+<title>Stars · Can a star respond to life? · Open Review</title>
+<meta name="description" content="Explore the Solar Agency Hypothesis. Measure the Sun’s motion, compare planets and design a test for feedback from Earth.">
+<link rel="canonical" href="https://arcticpalm.github.io/open-review/stars/">
+<meta property="og:url" content="https://arcticpalm.github.io/open-review/stars/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open Review">
+<meta property="og:title" content="Stars · Can a star respond to life?">
+<meta property="og:description" content="Earth moves the Sun. Could a star respond to the living world that orbits it? Explore the evidence and challenge the hypothesis.">
+<meta property="og:image" content="https://arcticpalm.github.io/open-review/stars/sun.jpg">
+<meta property="og:image:alt" content="A solar prominence observed by NASA’s Solar Dynamics Observatory">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@jmsbonney">
+<link rel="icon" href="../mark.svg">
+<link rel="preload" href="../fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../desk.css?v=12">
+<link rel="stylesheet" href="stars.css">
+<script defer src="../launch.js"></script>
+<script defer src="stars.js"></script>
+</head>
+<body>
+<a href="#evidence" class="skip">Skip to evidence</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="copy-mark" viewBox="0 0 24 24">
+    <rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4.5 16A3 3 0 0 1 3 13.4V6a3 3 0 0 1 3-3h7.4A3 3 0 0 1 16 4.5"/>
+  </symbol>
+  <symbol id="codex-mark" viewBox="0 0 24 24">
+    <path stroke="#9acfff" stroke-width="2" d="M6 20a5 5 0 0 1-2-9.6A8.1 8.1 0 0 1 19.9 10 5.2 5.2 0 0 1 18 20Z"/>
+    <path d="m8 10 3 3-3 3m5 0h3"/>
+  </symbol>
+  <symbol id="cursor-mark" viewBox="0 0 24 24" stroke="none">
+    <path fill="#fff" d="M12 1 22 6.5 12 12 2 6.5ZM2 6.5 12 12v11L2 17.5Z"/>
+    <path fill="#969eae" d="M22 6.5v11L12 23V12Z"/><path fill="#171c27" d="M2 6.5h20L12 12v11Z"/>
+  </symbol>
+  <symbol id="claude-mark" viewBox="0 0 24 24" stroke="#ff9974" stroke-width="2.5">
+    <path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 3l8 18M3 8l18 8M3 16l18-8M8 21l8-18"/>
+  </symbol>
+  <symbol id="rocket" viewBox="0 0 24 24">
+    <path d="M8 13C11 6 16 2 22 2c0 6-4 11-11 14zM8 13l-5-1 4-5 5 .2M11 16l1 5 5-4-.2-5M7 16c-2-.3-4 2-4.5 5.5C6 21 8.3 19 8 17"/>
+    <circle cx="16.2" cy="7.8" r="1.8"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header class="wrap top">
+  <a class="name" href="../"><img src="../mark.svg" width="36" height="36" alt="">Open Review</a>
+  <nav id="nav" aria-label="Main">
+    <a href="../catalogue/">Discoveries</a>
+    <a href="./" aria-current="page">Stars</a>
+    <a href="../#missions">Missions</a>
+    <a href="../#queue-section">Reviews</a>
+    <a href="../#findings">Findings</a>
+    <a href="../#map">Research map</a>
+    <a href="../#community">Community</a>
+  </nav>
+  <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><svg class="icon"><path d="M2 5h16M2 11h16M2 17h16"/></svg></button>
+</header>
+<main>
+  <section class="cover" aria-labelledby="title">
+    <div class="plate">
+      <img src="sun.jpg" width="1600" height="1600" alt="A plume of plasma rises off the left edge of the Sun in an extreme ultraviolet observation." fetchpriority="high">
+    </div>
+    <div class="wrap">
+      <div class="eyebrow"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M3.5 3.5l3 3m11 11 3 3m0-17-3 3m-11 11-3 3"/></svg> Stars <span>/</span> Open hypothesis</div>
+      <h1 id="title">Can a star<br>respond to <em>life?</em></h1>
+      <p>Earth pulls on the Sun. Even the light we send back carries signs of life. Could any of it change what the Sun does next?</p>
+      <div class="actions">
+        <a class="btn" href="#evidence">Explore the evidence <span aria-hidden="true">↓</span></a>
+        <a href="#test" class="play" data-investigate="feedback"><svg class="icon" aria-hidden="true"><use href="#rocket"/></svg>Launch an agent</a>
+      </div>
+      <a class="credit" href="#sources">SDO / AIA 304 Å &nbsp; · &nbsp; 31 DEC 2012 ↘</a>
+    </div>
+  </section>
+  <div class="contents">
+    <div class="wrap" role="navigation" aria-label="On this page">
+      <a href="#evidence">Evidence</a><a href="#hypothesis">The hypothesis</a><a href="#test">First experiment</a><a href="#investigations">Investigations</a><a href="#plan">90-day plan</a><a href="#sources">Sources</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <section id="evidence" class="split chapter">
+      <div>
+        <div class="eyebrow">01 &nbsp; / &nbsp; Gravity</div>
+        <h2>Earth moves the Sun.</h2>
+        <p>Earth makes up only about <strong>0.00030%</strong> of the solar system’s mass. Still, both bodies orbit a shared center of mass. With Earth alone, the Sun’s center would trace a circle about <strong>449 km</strong> in radius.</p>
+        <p>Moving the Sun and stretching it are two different effects. Jupiter moves the Sun’s center about 1,650 times as far as Earth does. Yet its tidal pull across one solar radius is only <strong>2.26 times</strong> Earth’s. Nearby Venus nearly matches Jupiter.</p>
+        <p>A lifeless planet with Earth’s mass and orbit would cause the same motion. To find a signature of life, we need a signal that changes when life does.</p>
+        <details>
+          <summary>Where do those numbers come from?</summary>
+          <p>Using <a href="https://ssd.jpl.nasa.gov/astro_par.html">JPL’s gravitational parameters</a>, the listed planetary systems, including the Moon and Pluto, total about 0.134% of their combined mass with the Sun. Earth alone accounts for 0.224% of that planetary share. Multiplying the fractions gives the much smaller overall percentage. Minor bodies are omitted.</p>
+          <p>For separation <i>a</i> and mass fraction <i>f</i> = M<sub>planet</sub> / (M<sub>Sun</sub> + M<sub>planet</sub>), the Sun’s orbital radius is <i>af</i>. Its speed is <i>f</i> times the square root of G(M<sub>Sun</sub> + M<sub>planet</sub>) / <i>a</i>. We use <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">approximate orbital sizes</a>, with Earth at 1 AU.</p>
+          <p>The tidal acceleration is the difference between the planet’s pull at the Sun’s near surface and at its center. To first order it is 2GM<sub>planet</sub>R<sub>Sun</sub> / <i>a</i>³, using the <a href="https://arxiv.org/abs/1605.09788">IAU nominal solar radius</a> of 695,700 km. Distance matters enormously. The estimate describes a force per unit mass. Whether it affects solar activity is a separate question.</p>
+          <p>The model isolates one planet at a time and assumes a circular orbit viewed edge-on. The actual Sun responds to all the planets together. Separating Earth’s small contribution from solar surface activity is a difficult measurement.</p>
+        </details>
+      </div>
+      <figure class="instrument" aria-labelledby="model-title">
+        <figcaption id="model-title">The Sun’s motion <span>Two-body model</span></figcaption>
+        <div id="planets" role="group" aria-label="Choose a planet" hidden>
+          <button type="button" aria-pressed="true">Earth</button><button type="button" aria-pressed="false">Venus</button><button type="button" aria-pressed="false">Jupiter</button>
+        </div>
+        <noscript>Earth · One planet in a circular orbit</noscript>
+        <div class="values" aria-live="polite" aria-atomic="true">
+          <div>Orbital radius<strong id="radius">449 km</strong></div>
+          <div>Peak radial speed<strong id="speed">8.95 cm/s</strong></div>
+        </div>
+        <svg id="curve" role="img" aria-label="The Sun’s projected velocity over one orbit" viewBox="0 0 500 134" hidden>
+          <defs><linearGradient id="shading" x2="0" y2="1"><stop stop-color="#ffb36a" stop-opacity=".24"/><stop offset=".5" stop-color="#ffb36a" stop-opacity="0"/><stop offset="1" stop-color="#ffb36a" stop-opacity=".24"/></linearGradient></defs>
+          <path d="M0 11H500M0 123H500M125 0V134M250 0V134M375 0V134" stroke="#37353a" stroke-dasharray="3 5"/>
+          <path d="M0 67H500" stroke="#67616a"/>
+          <path id="signal" fill="url(#shading)" stroke="#ffb474" stroke-width="2.8"/>
+          <path id="guide" stroke="#c9c6ce" stroke-dasharray="4 3"/>
+          <circle id="point" r="6" fill="#fff4df" stroke="#ff9b49" stroke-width="3"/>
+        </svg>
+        <div id="orbit-control" hidden>
+          <input aria-label="Days into the orbit" id="phase" type="range" min="0" max="1000" value="250">
+          <div class="readout"><output for="phase" id="day"></output><output for="phase" id="velocity"></output></div>
+        </div>
+        <small hidden id="instructions">Slide through one orbit to see the Sun move toward or away from a distant observer. Each curve uses its own scale.</small>
+        <div class="tide" aria-live="polite">Tidal acceleration across one solar radius<strong id="tide">166 pm/s²</strong><small>One picometer is a trillionth of a meter.</small></div>
+      </figure>
+    </section>
+    <section class="chapter" aria-labelledby="channels">
+      <div class="eyebrow">02 &nbsp; / &nbsp; Beyond gravity</div>
+      <h2 id="channels">What can travel back to a star?</h2>
+      <div class="cases">
+        <article><span class="tag">Light · Observed</span>
+          <h3>One pixel reveals life.</h3>
+          <p>Aboard a spacecraft between Earth and the Sun, NASA’s NISTAR instrument saw the entire sunlit face of Earth as one pixel. By comparing reflected light in different wavelength bands, the team detected a signature of vegetation.</p>
+          <p>Information about life travels sunward. The detector was roughly a million miles from Earth, far short of the Sun. Whether the Sun responds to that light remains unknown.</p>
+          <a href="https://doi.org/10.1029/2019GL083736">The NISTAR study ↗</a>
+          <a href="https://www.nature.com/articles/nature10778">Earthshine observations ↗</a>
+          <a href="https://www.nature.com/articles/s41586-026-11395-6">Earth from deep space ↗</a>
+        </article>
+        <article><span class="tag">Magnetism · Evidence</span>
+          <h3>A planet may trigger flares.</h3>
+          <p>Over five years, astronomers found 15 flares on the young star HIP 67522 clustered near the point when its inner planet crossed in front of it. That planet orbits in just seven days.</p>
+          <p>The authors propose a magnetic connection. Earth orbits far beyond the Sun’s usual Alfvén surface, where the wind carries such waves outward faster than they can travel back.</p>
+          <a href="https://www.nature.com/articles/s41586-025-09236-z">The HIP 67522 study ↗</a>
+          <a href="https://science.nasa.gov/blogs/science-news/2025/12/12/nasas-parker-solar-probe-helps-map-suns-outer-boundary/">Parker Solar Probe ↗</a>
+        </article>
+        <article><span class="tag">Timing · Disputed</span>
+          <h3>Two clocks can agree by chance.</h3>
+          <p>Researchers once reported a close match between planetary tides and long cycles in solar activity. A reanalysis changed how the search was counted and how random fluctuations were simulated.</p>
+          <p>Similar matches appeared in 7.5% of the red-noise trials. The evidence for that particular link fell away. Any new test has to survive the same scrutiny.</p>
+          <a href="https://arxiv.org/abs/1307.5988">Cameron &amp; Schüssler’s reanalysis ↗</a>
+        </article>
+      </div>
+    </section>
+    <aside class="replicate" id="vegetation" aria-labelledby="replicate-title">
+      <div>
+        <div class="eyebrow">Replication challenge · NISTAR</div>
+        <h3 id="replicate-title">Can we pick out vegetation in a year the study never saw?</h3>
+        <p>Reproduce the published NISTAR band C to band B ratio. Freeze a model using the original study period. On a later year, test whether independently mapped vegetation improves its prediction of that ratio beyond clouds, snow, ocean, viewing geometry and season. Compare against shuffled vegetation maps that preserve latitude. Check instrument drift. This tests what light carries toward the Sun. It cannot establish a solar response.</p>
+        <a href="https://doi.org/10.1029/2019GL083736">Read the study ↗</a>
+      </div>
+      <button type="button" class="outline" data-investigate="vegetation" hidden>Launch a replication</button>
+    </aside>
+    <section id="hypothesis" class="chapter split">
+      <div>
+        <div class="eyebrow">03 &nbsp; / &nbsp; The Solar Agency Hypothesis</div>
+        <h2>Could the Sun guide the evolution of consciousness?</h2>
+        <p>This is the speculative claim at the heart of this investigation. No evidence here shows that the Sun has intentions. What observation would separate guidance from ordinary physics?</p>
+        <p><a href="https://sheldrake.org/files/pdfs/papers/Is_the_Sun_Conscious.pdf">Rupert Sheldrake’s essay</a> asks whether the Sun has experiences of its own. A different philosophical possibility puts consciousness in the whole Sun–Earth system. Neither idea currently supplies a distinctive prediction for this test.</p>
+      </div>
+      <div class="hypotheses">
+        <article><span>H0</span><div><h3>Ordinary stellar influence</h3><p>Sunlight supplies energy. Evolution and physical interactions account for the observations without a response specific to life. This is the baseline.</p></div></article>
+        <article><span>H1</span><div><h3>Feedback from life</h3><p>Changes in the biosphere influence later solar activity. We would need a physical path, a delay and a repeatable effect beyond known solar and orbital cycles.</p></div></article>
+        <article><span>H2</span><div><h3>Intentional guidance</h3><p>The response selectively favors a defined biological outcome. Even helpful feedback can arise naturally. What could an intentional system predict that a mindless one could not?</p></div></article>
+      </div>
+    </section>
+    <section id="test" class="chapter">
+      <div class="eyebrow">04 &nbsp; / &nbsp; First experiment · Proposed</div>
+      <h2>Can Earth improve next month’s sunspot forecast?</h2>
+      <div class="split">
+        <div>
+          <p>Start with heat. Earth radiates infrared light in all directions. At the Sun’s distance, a square meter facing Earth receives roughly <strong>0.44 microwatts</strong> of it. Clouds and temperature affect that number even on a lifeless world. Could such a faint signal matter?</p>
+          <details>
+            <summary>Estimate the signal</summary>
+            <p>From <a href="https://science.nasa.gov/earth/earth-observatory/climate-and-earths-energy-budget/">NASA’s energy budget</a>, Earth absorbs about 71% of 340 W/m². In balance, it emits roughly 240 W/m² as heat. Spread that power uniformly over a sphere with a radius of one astronomical unit.</p>
+            <p>240 W/m² × (<a href="https://ssd.jpl.nasa.gov/planets/phys_par.html">6,371 km</a> / 149,597,871 km)² ≈ 0.44 μW/m². This is a geometric estimate of the total flux, ignoring differences between day and night. It gives no mechanism for changing solar activity.</p>
+          </details>
+        </div>
+        <div>
+          <p>Make two predictions for each month in the historical record. Give both the Sun’s recent history. Give one the extra information about Earth’s heat. Which one misses by less?</p>
+          <p>Even a win could mean that Earth remembers solar changes our model missed. We would still need to explain how the signal gets back and isolate a contribution from life.</p>
+          <a href="#protocol" class="btn" data-investigate="feedback"><svg class="icon" aria-hidden="true"><use href="#rocket"/></svg>Plan this test with an agent</a>
+        </div>
+      </div>
+      <details id="protocol">
+        <summary>Read the proposed test protocol</summary>
+        <div class="spec">
+          <p><strong>Freeze the data.</strong> Record versions and checksums for <a href="https://www.sidc.be/SILSO/infosnmtot">SILSO monthly sunspots</a> and <a href="https://ceres.larc.nasa.gov/data/">CERES EBAF</a> global monthly all-sky outgoing longwave flux at the top of the atmosphere. Flag any missing months. This retrospective test uses revised data. A live forecast would need to account for publication delays.</p>
+          <p><strong>Fit once.</strong> Use January 2001 through December 2015 as training data, starting targets after 12 months of history. Predict next month’s mean sunspot number with linear regression on the previous 12 monthly counts and annual sine and cosine terms. Add only the most recent month’s flux minus its training calendar-month mean to the second model. Include a simple forecast that repeats the last count.</p>
+          <p><strong>Score once.</strong> Freeze coefficients before scoring January 2016 through December 2025. Use only earlier months for each prediction. Require a 5% drop in mean absolute error against both baselines and a positive gain in each five-year half. These are proposed thresholds. Lock them before inspecting outcomes.</p>
+          <p><strong>Try to break it.</strong> Shuffle whole years of the flux series within each split, refit and repeat 1,000 times with a fixed seed. Require a gain above the 95th percentile of these controls. Blocks preserve seasonality but cut longer correlations. Check sensitivity to longer blocks, solar irradiance and reversed prediction direction. Report every test, including failures.</p>
+        </div>
+        <p>With only a few solar cycles available, any apparent gain would need replication on future data. A miss only rules against this specific prediction.</p>
+      </details>
+    </section>
+    <section id="investigations" class="chapter split">
+      <div>
+        <div class="eyebrow">05 &nbsp; / &nbsp; Investigations</div>
+        <h2>Six ways to challenge the idea.</h2>
+        <p>Choose a question to draft a private research plan. Each starts with a way the idea could fail. These explorations carry no points and require no GitHub account.</p>
+      </div>
+      <div id="questions">
+        <details id="feedback">
+          <summary><span>01</span>Can Earth help predict the Sun?</summary>
+          <p>Test whether Earth’s outgoing heat improves next month’s sunspot prediction. Drop this lead if it fails against solar history or shuffled years. Quantify how a shared solar driver could mimic feedback.</p>
+          <a href="#protocol">Read the test protocol ↑</a>
+        </details>
+        <details id="regulation">
+          <summary><span>02</span>Does the Sun counteract cooling on Earth?</summary>
+          <p>After large volcanic eruptions, is solar output systematically higher than expected at that point in the solar cycle? Use space-based irradiance to avoid confusing clearer skies with a brighter Sun. Compare matched dates without eruptions. Check whether there are enough independent events to test this at all.</p>
+          <a href="https://lasp.colorado.edu/lisird/">Solar irradiance records ↗</a>
+        </details>
+        <details id="comparison">
+          <summary><span>03</span>Do other stars respond to their planets?</summary>
+          <p>Check whether flares cluster at the same orbital phase in later HIP 67522 observations. Account for rotation and gaps in telescope coverage. A disappearing peak would weaken the case. A comparison by presence of life must wait for independently confirmed biospheres.</p>
+          <a href="https://www.nature.com/articles/s41586-025-09236-z">Original flare study ↗</a>
+        </details>
+        <details id="chemistry">
+          <summary><span>04</span>Was the young Sun unusual?</summary>
+          <p>Review published estimates of ultraviolet light relevant to prebiotic chemistry. Compare the young Sun with stars of similar age and mass. If ordinary stars provide similar conditions, the Sun needs no special explanation.</p>
+          <a href="https://doi.org/10.1126/sciadv.aar3302">Starlight and the origin of life ↗</a>
+        </details>
+        <details id="transitions">
+          <summary><span>05</span>Could we detect a link to evolution?</summary>
+          <p>Compare dating uncertainty for a major sensory transition with the resolution and reach of solar records. Stop if the timescales cannot be matched. Neural complexity, sensory integration, learning, behavioral flexibility and metacognition are imperfect clues to experience. Evolution has no assumed direction here.</p>
+          <a href="https://doi.org/10.1016/j.tics.2020.07.007">Dimensions of animal consciousness ↗</a>
+        </details>
+        <details id="radiation">
+          <summary><span>06</span>What do radiation records really show?</summary>
+          <p>Audit historical claims linking solar events to genetic change using published summaries. A spike in tree-ring carbon-14 records atmospheric production. It cannot by itself show a heritable mutation, a benefit or intent. Identify any independent evidence and compare ordinary radiation and selection explanations.</p>
+          <a href="https://www.nature.com/articles/nature11123">The 774–775 tree-ring record ↗</a>
+        </details>
+      </div>
+    </section>
+    <section id="plan" class="chapter">
+      <div class="eyebrow">06 &nbsp; / &nbsp; Proposed 90-day plan</div>
+      <h2>What would change our minds?</h2>
+      <ol class="timeline">
+        <li><span>Days 01–15</span><h3>Check the physics</h3><p>Independently review the literature. Put a number on each possible signal and the noise it must overcome.</p></li>
+        <li><span>Days 16–35</span><h3>Build a baseline</h3><p>Align the monthly records. Measure how well the Sun predicts itself using training data alone.</p></li>
+        <li><span>Days 36–60</span><h3>Lock the test</h3><p>Preregister the prediction, exclusions, controls and thresholds. Then score the reserved decade once.</p></li>
+        <li><span>Days 61–75</span><h3>Attack the result</h3><p>Have a second operator reproduce the analysis and simulate a world where only the Sun affects Earth.</p></li>
+        <li><span>Days 76–90</span><h3>Open the record</h3><p>Prepare data references, code, all outcomes and limitations for public review, even if nothing survives.</p></li>
+      </ol>
+    </section>
+    <section id="sources" class="chapter split">
+      <div>
+        <div class="eyebrow">07 &nbsp; / &nbsp; Sources</div>
+        <h2>Go to the observations.</h2>
+        <p>Start with the original measurements. Check the instrument, cadence and record length before joining two datasets.</p>
+      </div>
+      <div class="archives">
+        <p>Solar activity <span><a href="https://www.sidc.be/SILSO/infosnmtot">SILSO ↗</a> <a href="https://sdo.gsfc.nasa.gov/data/">SDO ↗</a> <a href="https://soho.nascom.nasa.gov/data/">SOHO ↗</a></span></p>
+        <p>Wind and particles <span><a href="https://omniweb.gsfc.nasa.gov/">OMNIWeb ↗</a> <a href="https://www.ncei.noaa.gov/products/goes-space-environment-monitor">GOES ↗</a></span></p>
+        <p>Earth’s energy <a href="https://ceres.larc.nasa.gov/data/">NASA CERES ↗</a></p>
+        <p>Other stars <span><a href="https://archive.stsci.edu/missions-and-data/tess">TESS ↗</a> <a href="https://exoplanetarchive.ipac.caltech.edu/">Exoplanet Archive ↗</a></span></p>
+      </div>
+    </section>
+    <p class="byline"><a href="https://svs.gsfc.nasa.gov/4038/">Solar Prominence Dance, December 31, 2012 ↗</a><br>NASA’s Goddard Space Flight Center Scientific Visualization Studio, the SDO Science Team, and the Virtual Solar Observatory.</p>
+    <footer><a href="../">← Open Review</a><a href="../catalogue/">Explore Discoveries →</a></footer>
+  </div>
+</main>
+<dialog id="launch" aria-labelledby="modal-title">
+  <button type="button" id="close" aria-label="Close">×</button>
+  <div id="content">
+    <div class="eyebrow">Stars / Private research plan</div>
+    <h2 id="modal-title"></h2>
+    <p>Open a draft in your app or copy it to any agent. You decide when to send it. Your model’s normal usage fees may apply.</p>
+    <div id="controls"></div>
+  </div>
+</dialog>
+</body>
+</html>

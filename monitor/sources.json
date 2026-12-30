@@ -1,0 +1,18 @@
+[
+  {"name":"Anthropic Research","kind":"lab","format":"articles","url":"https://www.anthropic.com/research","team":"methods"},
+  {"name":"Google DeepMind","kind":"lab","url":"https://deepmind.google/blog/rss.xml","team":"methods"},
+  {"name":"OpenAI","kind":"lab","url":"https://openai.com/news/rss.xml","team":"methods"},
+  {"name":"Claude Conjectures","events":true,"kind":"platform","url":"https://conjectures.claude.com/rss.xml","team":"science"},
+  {"name":"Hugging Face Papers","kind":"platform","format":"papers","url":"https://huggingface.co/api/daily_papers?limit=50","team":"methods","limit":50},
+  {"name":"NSF","kind":"funding","url":"https://www.nsf.gov/rss/rss_www_funding.xml","team":"materials"},
+  {"name":"UKRI","kind":"funding","url":"https://www.ukri.org/opportunity/feed/","team":"science"},
+  {"name":"MIT Research","kind":"institution","url":"https://news.mit.edu/rss/research","team":"materials"},
+  {"name":"NASA","kind":"institution","url":"https://www.nasa.gov/feed/","team":"observation"},
+  {"name":"ESA Science","kind":"institution","url":"https://www.esa.int/rss/science.rss","team":"observation"},
+  {"name":"arXiv Mathematics","kind":"preprint","url":"https://rss.arxiv.org/rss/math+stat","team":"science","limit":2000},
+  {"name":"arXiv Physical Sciences","kind":"preprint","url":"https://rss.arxiv.org/rss/physics+astro-ph+cond-mat+quant-ph+nucl-ex+nucl-th","team":"materials","limit":2000},
+  {"name":"arXiv Computing","kind":"preprint","url":"https://rss.arxiv.org/rss/cs.AI+cs.RO+cs.LG+cs.DS+cs.HC+cs.IT+eess","team":"methods","limit":2000},
+  {"name":"OSF Preprints","kind":"preprint","format":"osf","url":"https://api.osf.io/v2/preprints/?sort=-date_published","team":"observation","limit":10},
+  {"name":"bioRxiv","kind":"preprint","format":"rxiv","url":"https://api.biorxiv.org/details/biorxiv/{start}/{end}/{cursor}/json","team":"science","maxPages":24},
+  {"name":"medRxiv","kind":"preprint","format":"rxiv","url":"https://api.medrxiv.org/details/medrxiv/{start}/{end}/{cursor}/json","team":"science","maxPages":24}
+]
