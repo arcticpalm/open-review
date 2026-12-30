@@ -153,7 +153,7 @@ try {
   const html = fs.readFileSync(path.join(root,'index.html'),'utf8')
     .replace('<head>', () => '<head><script>window.fixture='+fixture+';window.fetch=async()=>({ok:true,json:async()=>fixture});</script>')
     .replace('</body>', () => '<script>window.addEventListener("load",'+check.toString()+')</script></body>');
-  for (const name of ['launch.js','desk.css','catalogue/catalogue.css','catalogue/research.js','catalogue/progress.js','catalogue/catalogue.js']) {
+  for (const name of ['launch.js','papers.js','desk.css','catalogue/catalogue.css','catalogue/research.js','catalogue/progress.js','catalogue/catalogue.js']) {
     fs.mkdirSync(path.join(dir,'catalogue'),{recursive:true});
     fs.copyFileSync(path.join(docs,name),path.join(dir,name));
   }

@@ -16,12 +16,29 @@ def verify(url, expected, fetch):
             raise ValueError(f"Missing board asset {asset}")
     if not fetch(url + "art/missions.webp") or not fetch(url + "art/atlas.webp"):
         raise ValueError("Missing mission artwork")
+    verify_papers(url, html, fetch)
     verify_discovery(url, html, fetch)
     verify_challenge(url, html, fetch)
     verify_catalogue(url, html, fetch)
+    if 'href="stars/"' not in html:
+        raise ValueError("Missing Stars entry point")
+    stars = Path(__file__).resolve().parents[1] / "docs" / "stars"
+    for name in ("index.html", "stars.js", "stars.css", "sun.jpg"):
+        if fetch(url + "stars/" + ("" if name == "index.html" else name)) != (stars / name).read_bytes():
+            raise ValueError(f"Incorrect Stars asset {name}")
     board = json.loads(fetch(url + "data/board.json"))
     if not board.get("tasks") or board != expected:
         raise ValueError("The public board does not match this build")
+
+
+def verify_papers(url, html, fetch):
+    source = Path(__file__).resolve().parents[1] / "docs"
+    for token in ('id="lookup"', 'id="cohort"', 'id="saved-checks"', 'checks.js', 'papers.js', 'checks.css'):
+        if token not in html:
+            raise ValueError(f"Missing paper check entry point {token}")
+    for asset in ("checks.js", "papers.js", "checks.css", "data/robotics.json", "data/examples.json"):
+        if fetch(url + asset) != (source / asset).read_bytes():
+            raise ValueError(f"Incorrect paper check asset {asset}")
 
 
 def verify_catalogue(url, home, fetch):

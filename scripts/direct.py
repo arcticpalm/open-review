@@ -15,8 +15,9 @@ from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-from monitor import ROOT, FIELDS, text, words
-from research import TEAMS, read, source_id
+from direct_versions import NOTICE, WATCH, check_versions, paced, revision
+from monitor import ROOT, CATALOGUE, FIELDS, text, words
+from research import TEAMS, history, read, source_id
 
 SOURCES = ROOT / "monitor/sources.json"
 SIGNAL = re.compile(r"\b(retract\w*|withdraw\w*|correction to|failed|replication|replicated|"
@@ -61,7 +62,7 @@ class Articles(HTMLParser):
             self.rows.append((self.title, self.link, self.date, ""))
 
 
-def parse(source, payload):
+def parse(source, payload, page=None):
     fmt = source.get("format", "rss")
     if fmt == "articles":
         parser = Articles()
@@ -88,13 +89,16 @@ def parse(source, payload):
         return [(p["attributes"]["title"], p["links"]["html"], p["attributes"]["date_published"], "")
                 for p in data["data"]]
     if fmt == "rxiv" and data["messages"][0]["status"] == "ok":
-        return [(p["title"], "https://doi.org/" + p["doi"], p["date"], str(p["version"]))
+        if page is not None:
+            page.update(data["messages"][0])
+        return [(p.get("title"), "https://doi.org/" + str(p.get("doi")), p.get("date"),
+                 str(p.get("version")), str(p.get("type", ""))) if isinstance(p, dict) else ()
                 for p in data["collection"]]
     raise ValueError("Unsupported response")
 
 
-def entry(source, row):
-    title, url, stamp, version = row
+def entry(source, row, watched=()):
+    title, url, stamp, version = row[:4]
     if not url or not stamp or not title or not all(isinstance(v, str) for v in row):
         raise ValueError("Incomplete notice")
     url = urljoin(source["url"], url).split("#")[0]
@@ -114,8 +118,23 @@ def entry(source, row):
     if not title:
         raise ValueError("Empty headline")
     # Status announcements can share a permanent link. Stable GUIDs identify repeat listings.
-    return key, {"title": title, "url": url, "date": date.isoformat(),
-                 "version": version[:240], "from": [source["name"]], "kind": source["kind"]}
+    item = {"title": title, "url": url, "date": date.isoformat(),
+            "version": version[:240], "from": [source["name"]], "kind": source["kind"]}
+    if NOTICE.search(title):
+        item["alert"] = "Check headline"
+    if host == "rss.arxiv.org":
+        revision(item, watched)
+    elif source.get("format") == "rxiv":
+        if not (re.fullmatch(r"https://doi.org/10\.[0-9]{4,9}/[-._a-zA-Z0-9]+", url)
+                and re.fullmatch(r"[1-9][0-9]{0,3}", version)):
+            raise ValueError("Missing DOI or version")
+        item["versionUrl"] = (f"https://www.{host.removeprefix('api.')}/content/"
+                              f"{url.removeprefix('https://doi.org/')}v{version}")
+        if version != "1":
+            item["revision"] = True
+        if row[4].strip().casefold() in ("withdrawn", "retracted"):
+            item["alert"] = "Feed marks " + row[4].strip().lower()
+    return key, item
 
 
 def fetch(url):
@@ -130,11 +149,11 @@ def fetch(url):
     return data
 
 
-def retrieve(source, url, loader):
+def retrieve(source, url, loader, page=None):
     for attempt in range(2):
         try:
-            rows = parse(source, loader(url))
-            if not rows and source.get("format", "rss") != "rss":
+            rows = parse(source, loader(url), page)
+            if not rows and source.get("format", "rss") not in ("rss", "rxiv"):
                 return [], "Empty or unrecognized feed"
             return rows, None
         except (OSError, HTTPException, ValueError, ET.ParseError, KeyError, IndexError,
@@ -148,23 +167,57 @@ def retrieve(source, url, loader):
             time.sleep(2)
 
 
-def collect(config, today, prior, loader=fetch):
+def pages(src, today, loader, job):
+    """Advance by the actual returned count. Never follow a feed-supplied URL."""
+    if src.get("format") != "rxiv":
+        return retrieve(src, job["url"], loader)
+    rows, versions = [], set()
+    for _ in range(src["maxPages"]):
+        cursor, page = len(rows), {}
+        url = src["url"].format(start=today-dt.timedelta(days=1), end=today, cursor=cursor)
+        batch, error = retrieve(src, url, loader, page)
+        if error:
+            return rows, f"Cursor {cursor} · {error}"
+        job["pages"] = job.get("pages", 0) + 1
+        rows.extend(batch)
+        if not all(re.fullmatch(r"[0-9]{1,10}", str(page.get(k))) for k in ("cursor", "count", "total")):
+            return rows, f"Cursor {cursor} · pagination metadata missing"
+        total = job.setdefault("expected", int(page["total"]))
+        if (int(page["cursor"]) != cursor or int(page["count"]) != len(batch)
+                or total != int(page["total"]) or len(rows) > total):
+            return rows, f"Cursor {cursor} · inconsistent pagination"
+        for row in batch:
+            if not row:
+                continue
+            version = (row[1].casefold(), row[3])
+            if version in versions:
+                return rows, f"Cursor {cursor} · duplicate version"
+            versions.add(version)
+        if len(rows) == total:
+            return rows, None
+        if not batch:
+            return rows, f"Cursor {cursor} · empty page before reported total"
+    return rows, "Page limit reached"
+
+
+def collect(config, today, prior, loader=fetch, watched=(), retry=None):
+    if loader is fetch:
+        loader = paced(loader)
     cutoff = (today - dt.timedelta(days=30)).isoformat()
     seen = {k:v for k,v in prior.get("seen", {}).items() if v >= cutoff}
     jobs, items = [], {}
     for src in config:
-        url = src["url"].format(start=today-dt.timedelta(days=1), end=today)
+        url = src["url"].format(start=today-dt.timedelta(days=1), end=today, cursor=0)
         job = dict(name=src["name"], kind=src["kind"], url=url, received=0, rejected=0, recent=0)
         jobs.append(job)
-        rows, error = retrieve(src, url, loader)
+        rows, error = pages(src, today, loader, job)
         if error:
             job["error"] = error
-            continue
         job["received"] = len(rows)
         job["sample"] = bool(src.get("limit") and len(rows) >= src["limit"])
         for row in rows:
             try:
-                key, item = entry(src, row)
+                key, item = entry(src, row, watched)
             except (ValueError, TypeError, AttributeError, OverflowError, IndexError):
                 job["rejected"] += 1
                 continue
@@ -174,7 +227,14 @@ def collect(config, today, prior, loader=fetch):
             # Preserve separate status events for the same record on a platform.
             if src.get("events"):
                 key += "|" + item["version"] + "|" + item["date"]
+            if item.get("versionUrl"):
+                # A platform can link to an unversioned arXiv page first.
+                if key in items:
+                    item["from"].extend(items.pop(key)["from"])
+                key += "|" + item["version"]
             if key in items:
+                if item.get("alert") and (not items[key].get("alert") or item["alert"].startswith("Feed marks ")):
+                    items[key]["alert"] = item["alert"]
                 if src["name"] not in items[key]["from"]:
                     items[key]["from"].append(src["name"])
                 continue
@@ -198,6 +258,8 @@ def collect(config, today, prior, loader=fetch):
     fresh = []
     for key, item in items.items():
         event = key + "|" + item["date"] + "|" + item["title"]
+        if item.get("alert"):
+            event += "|" + item["alert"]
         if item.get("related"):
             # Collection membership survives a temporarily missing launch page.
             for link in item["related"]:
@@ -207,7 +269,18 @@ def collect(config, today, prior, loader=fetch):
         if event not in seen:
             fresh.append(item)
         seen[event] = item["date"]
-    return {"date": today.isoformat(), "jobs": jobs, "items": fresh, "seen": seen}
+    result = {"date": today.isoformat(), "jobs": jobs, "items": fresh, "seen": seen}
+    if retry:
+        # Same-day retries can straddle changing feed windows. Keep earlier
+        # versions in the queue even if a replacement has left the index.
+        lost = {j["name"] for j in jobs if j.get("error") or j["rejected"]}
+        ids = {(i["url"], i["version"]) for i in fresh}
+        fresh.extend(i.copy() for i in retry["items"]
+                     if (i.get("versionUrl") or lost.intersection(i["from"]))
+                     and (i["url"], i["version"]) not in ids)
+        seen.update(retry["seen"])
+    check_versions(result, loader, retry)
+    return result
 
 
 def shortlist(result, config, fields):
@@ -227,12 +300,22 @@ def shortlist(result, config, fields):
         # merely because the title lacks the word "grant".
         if src["kind"] == "funding":
             important, score = True, 0
-        candidates.append(((bool(item.get("related")), item["date"] >= recent, important, score, item["date"]),
+        # Alerts and watched versions first. Keep potentially hundreds of other
+        # replacements together at the end without using ordinary source slots.
+        if item.get("alert") in ("arXiv withdrawal banner", "Feed marks withdrawn", "Feed marks retracted"):
+            priority = 3
+        elif item.get("alert") or item.get("watched"):
+            priority = 2
+        else:
+            priority = -1 if item.get("revision") else 0
+        candidates.append(((priority, bool(item.get("related")), item["date"] >= recent, important, score, item["date"]),
                            dict(item, team=team)))
     count = Counter()
-    for _, item in sorted(candidates, key=lambda pair: pair[0], reverse=True):
+    for rank, item in sorted(candidates, key=lambda pair: pair[0], reverse=True):
         name = item["from"][0]
-        if count[name] < 3 or by_name[name].get("events") or item["kind"] == "funding":
+        if rank[0] or by_name[name].get("events") or item["kind"] == "funding":
+            yield item
+        elif count[name] < 3:
             yield item
             count[name] += 1
 
@@ -245,6 +328,15 @@ def summary(result):
     samples = sum(bool(j.get("sample")) for j in jobs)
     if samples:
         line += f" · {samples} limited samples"
+    alerts = sum(bool(i.get("alert")) for i in result["items"])
+    if alerts:
+        line += f" · {alerts} notices to inspect"
+    if checks := result.get("versionChecks"):
+        metadata = checks["total"] - checks["unchecked"] - checks["pages"]
+        line += (f" · arXiv replacements {checks['total']} · {checks['unchecked']} unchecked · {metadata} metadata only"
+                 f" · {checks['pages']} version pages read · {checks['pending']} priority pages outstanding")
+        if checks["errors"]:
+            failures.append("arXiv version checks")
     if failures:
         line += ". Coverage gaps at " + ", ".join(failures)
     return line
@@ -266,15 +358,34 @@ def digest(result):
             notes.append(f"{job['rejected']} unreadable")
         if job.get("sample"):
             notes.append("Limited sample")
+        if "expected" in job:
+            notes.append(f"{job['pages']} pages · {job['expected']} expected")
         lines.append(f"| [{job['name']}]({job['url']}) | {job['kind']} | {job['received']} | "
                      f"{job['recent']} | {', '.join(notes) or 'Read'} |")
+    if checks := result.get("versionChecks"):
+        lines += ["", "## arXiv replacements", "",
+                  "Metadata alone cannot rule out a withdrawal. Inspect the exact version page. "
+                  "A flag may concern one result only. It does not establish misconduct.", ""]
+        lines.extend("- " + issue for issue in checks["errors"])
     lines += ["", "## Review queue", ""]
+    others = False
     for item in result["queue"]:
+        if item.get("revision") and not item.get("alert") and not item.get("watched") and not others:
+            lines += ["", "<details><summary>Other revised preprints</summary>", ""]
+            others = True
         title = re.sub(r"[][<>*_!\\`]", " ", item["title"])
         source = " + ".join(item["from"])
         related = "".join(f" · [Catalogue](<{link}>)" for link in item.get("related", []))
-        lines.append(f"- {item['date']} · {source} · [{title}](<{item['url']}>)"
+        link = item.get("versionUrl", item["url"])
+        flags = [item.get("alert"), "watched" if item.get("watched") else "",
+                 "revision" if item.get("revision") else "", item.get("versionStatus")]
+        if item.get("versionUrl"):
+            flags.append("v" + link.rsplit("v", 1)[-1])
+        label = "".join(flag + " · " for flag in flags if flag)
+        lines.append(f"- {label}{item['date']} · {source} · [{title}](<{link}>)"
                      f"{related} · {item['team']}")
+    if others:
+        lines += ["", "</details>"]
     if not result["queue"]:
         lines.append("No new notices from the sources that responded.")
     return "\n".join(lines) + "\n"
@@ -291,7 +402,18 @@ def write_outputs(result, folder):
 
 
 def incomplete(result):
-    return any(j.get("error") or j["rejected"] for j in result["jobs"])
+    return (any(j.get("error") or j["rejected"] for j in result["jobs"])
+            or bool(result.get("versionChecks", {}).get("errors")))
+
+
+def watchlist(archive, today, prior):
+    sources, _ = history(archive, today, read(CATALOGUE))
+    # Previous operator reports and catalogue citations matter more than raw feed hits.
+    sources.update(i["url"] for i in prior.get("queue", []) if not i.get("revision"))
+    for path in sorted(archive.glob("????-??-??/direct-review.md")):
+        if path.parent.name < today.isoformat():
+            sources.add(path.read_text(encoding="utf-8"))
+    return {paper.casefold() for value in sources for paper in WATCH.findall(value)}
 
 
 def run(archive, today, loader=fetch):
@@ -304,16 +426,7 @@ def run(archive, today, loader=fetch):
                          if p.parent.name < folder.name)
         prior = read(earlier[-1]) if earlier else {}
         config = read(SOURCES)
-        refreshed = collect(config, today, prior, loader)
-        if result:
-            # A retry must not erase successful notices when a different source goes offline.
-            lost = {j["name"] for j in refreshed["jobs"] if j.get("error")}
-            if lost:
-                urls = {i["url"] for i in refreshed["items"]}
-                refreshed["items"].extend(i for i in result["items"]
-                                          if lost.intersection(i["from"]) and i["url"] not in urls)
-                refreshed["seen"].update(result["seen"])
-        result = refreshed
+        result = collect(config, today, prior, loader, watchlist(archive, today, prior), result)
     result["queue"] = list(shortlist(result, read(SOURCES), read(FIELDS)))
     result["summary"] = summary(result)
     temp = path.with_suffix(".tmp")

@@ -17,7 +17,7 @@ function checkUI() {
   const challengeKeys = window.testBoard.groups.filter(g => g.role === 'challenge').map(g => g.key);
   const projects = new Set(tasks.filter(t => !challengeKeys.includes(t.group)).map(t => t.group));
   check(get('matches').children.length === tasks.length, 'missing tasks');
-  check(window.reads.sort().join(',') === 'catalogue/records.json,data/board.json', 'unexpected network request');
+  check(window.reads.sort().join(',') === 'catalogue/records.json,data/board.json,data/robotics.json', 'unexpected network request');
   check(get('fresh').textContent.startsWith('Updated ') && get('notice').hidden, 'snapshot freshness');
   check(get('working').textContent.includes('Ada') && get('working').textContent.includes('left'), 'missing lease');
   check(get('working').querySelector('a').href === 'https://github.com/arcticpalm/open-review/issues/177', 'wrong issue URL');
@@ -385,6 +385,7 @@ try {
       window.fetch = async url => {
         window.reads.push(url);
         if (url === 'catalogue/records.json') return {ok:true,json:async()=>(${fs.readFileSync(path.join(docs,'catalogue/records.json'),'utf8').replaceAll('<','\\u003c')})};
+        if (url === 'data/robotics.json') return {ok:true,json:async()=>(${fs.readFileSync(path.join(docs,'data/robotics.json'),'utf8')})};
         if (url !== 'data/board.json') throw Error('Unexpected request ' + url);
         return { ok: true, json: async () => window.testBoard };
       };
@@ -392,7 +393,7 @@ try {
     .replace('</body>', () => '<script>window.addEventListener("load",' + checkUI.toString() + ')</script></body>');
   fs.mkdirSync(path.join(dir, 'neptune'));
   fs.mkdirSync(path.join(dir, 'catalogue'));
-  for (const asset of ['launch.js', 'catalogue/research.js', 'neptune/launch.js', 'desk.js', 'desk.css', 'experiment.js', 'review-hub.js', 'atlas.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
+  for (const asset of ['launch.js', 'papers.js', 'checks.js', 'checks.css', 'catalogue/research.js', 'neptune/launch.js', 'desk.js', 'desk.css', 'experiment.js', 'review-hub.js', 'atlas.js', 'board.js', 'missions.js']) fs.copyFileSync(path.join(docs, asset), path.join(dir, asset));
   const file = path.join(dir, 'index.html');
   fs.writeFileSync(file, html);
   const run = spawnSync(chrome, ['--headless', '--window-size=390,720', '--disable-gpu', '--disable-background-networking',

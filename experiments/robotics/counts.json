@@ -1,0 +1,67 @@
+{
+  "all": {
+    "before": {
+      "success": 188,
+      "total": 395
+    },
+    "after": {
+      "success": 222,
+      "total": 833
+    }
+  },
+  "matched": {
+    "before": {
+      "success": 130,
+      "total": 275
+    },
+    "after": {
+      "success": 135,
+      "total": 275
+    }
+  },
+  "onlyBefore": {
+    "success": 58,
+    "total": 120
+  },
+  "onlyAfter": {
+    "success": 87,
+    "total": 558
+  },
+  "transitions": [
+    [
+      130,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      109,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      18,
+      0,
+      0
+    ],
+    [
+      3,
+      7,
+      2,
+      4,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ]
+}

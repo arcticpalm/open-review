@@ -516,10 +516,14 @@ textarea{font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:20px 0}
  .hero{padding-bottom:36px}
 }
 
-/* A second way into research, alongside the missions. */
+/* Keep all sections on one line above the mobile navigation breakpoint. */
 #nav{gap:clamp(12px,1.8vw,32px)}
 @media(min-width:981px) and (max-width:1130px){
  #nav{gap:11px}#nav a{font-size:13px}.top .tools{gap:10px}.top{gap:10px}
+}
+@media(min-width:981px) and (max-width:1050px){
+ .top .github{display:none}
+ .top .tools .outline{padding-inline:9px;font-size:13px}
 }
 .hero{display:grid;grid-template-columns:1.1fr minmax(420px,1fr);column-gap:6%;align-content:center;padding:44px 0 60px}
 .purpose{align-self:end}

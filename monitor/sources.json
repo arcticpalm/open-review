@@ -13,6 +13,6 @@
   {"name":"arXiv Physical Sciences","kind":"preprint","url":"https://rss.arxiv.org/rss/physics+astro-ph+cond-mat+quant-ph+nucl-ex+nucl-th","team":"materials","limit":2000},
   {"name":"arXiv Computing","kind":"preprint","url":"https://rss.arxiv.org/rss/cs.AI+cs.RO+cs.LG+cs.DS+cs.HC+cs.IT+eess","team":"methods","limit":2000},
   {"name":"OSF Preprints","kind":"preprint","format":"osf","url":"https://api.osf.io/v2/preprints/?sort=-date_published","team":"observation","limit":10},
-  {"name":"bioRxiv","kind":"preprint","format":"rxiv","url":"https://api.biorxiv.org/details/biorxiv/{start}/{end}/0/json","team":"science","limit":30},
-  {"name":"medRxiv","kind":"preprint","format":"rxiv","url":"https://api.medrxiv.org/details/medrxiv/{start}/{end}/0/json","team":"science","limit":30}
+  {"name":"bioRxiv","kind":"preprint","format":"rxiv","url":"https://api.biorxiv.org/details/biorxiv/{start}/{end}/{cursor}/json","team":"science","maxPages":24},
+  {"name":"medRxiv","kind":"preprint","format":"rxiv","url":"https://api.medrxiv.org/details/medrxiv/{start}/{end}/{cursor}/json","team":"science","maxPages":24}
 ]
